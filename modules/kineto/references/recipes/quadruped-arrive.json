@@ -1,0 +1,26 @@
+{
+  "name": "arrive", "fps": 30, "frames": 36, "loop": false,
+  "notes": "Boss entrance, 1.2 s. Drops in from above with paws dangling and ears blown up, lands heavy (event land: the game shakes the screen), squashes deep, springs back up and glares with a snarl, then settles into its stance.",
+  "poses": {
+    "fall": { "root": { "x": 0, "y": 520, "sx": 0.94, "sy": 1.08 }, "@hip": { "y": 0, "rotate": 4 }, "@head": { "rotate": -4 }, "@ear_l[0]": { "rotate": -16 }, "@ear_r[0]": { "rotate": -18 }, "@tail[0]": { "rotate": -14 },
+      "@foot_bl_target": { "x": -6, "y": -10 }, "@foot_br_target": { "x": -6, "y": -10 }, "@foot_fl_target": { "x": 4, "y": -12 }, "@foot_fr_target": { "x": 4, "y": -12 } },
+    "impact": { "root": { "x": 0, "y": 0, "sx": 1.16, "sy": 0.8 }, "@hip": { "y": -34, "rotate": -3 }, "@head": { "rotate": 6 }, "@ear_l[0]": { "rotate": 26 }, "@ear_r[0]": { "rotate": 30 }, "@tail[0]": { "rotate": 12 },
+      "@foot_bl_target": { "x": 0, "y": 0 }, "@foot_br_target": { "x": 0, "y": 0 }, "@foot_fl_target": { "x": 0, "y": 0 }, "@foot_fr_target": { "x": 0, "y": 0 } },
+    "spring": { "root": { "sx": 0.96, "sy": 1.05 }, "@hip": { "y": -2, "rotate": 3 }, "@head": { "rotate": -6 }, "@ear_l[0]": { "rotate": -6 }, "@ear_r[0]": { "rotate": -8 } },
+    "glare": { "root": { "sx": 1, "sy": 1 }, "@hip": { "y": -12, "rotate": -4 }, "@chest": { "rotate": -3 }, "@head": { "rotate": -7 }, "@ear_l[0]": { "rotate": 14 }, "@ear_r[0]": { "rotate": 16 } }
+  },
+  "keys": [
+    { "frame": 0, "pose": ["rest", "fall"] },
+    { "frame": 9, "pose": "impact", "ease": "in" },
+    { "frame": 15, "pose": "spring", "ease": "out" },
+    { "frame": 22, "pose": ["glare", "shout"], "ease": "inOut" },
+    { "frame": 36, "pose": "rest", "ease": "inOut" }
+  ],
+  "layers": [
+    { "type": "overlap", "chain": ["@hip", "@chest", "@head"], "delay": 2 },
+    { "type": "shake", "bone": "@hip", "from": 9, "to": 13, "amp": 3 },
+    { "type": "settle", "bone": "@head", "frame": 10, "amp": 5, "freq": 3, "decay": 6 },
+    { "type": "swap", "slot": "mouth", "keys": [{ "frame": 0, "part": "mouth" }, { "frame": 20, "part": "mouth--open" }, { "frame": 30, "part": "mouth" }] },
+    { "type": "event", "frame": 9, "name": "land" }
+  ]
+}

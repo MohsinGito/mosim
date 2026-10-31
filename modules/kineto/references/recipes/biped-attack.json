@@ -1,0 +1,44 @@
+{
+  "name": "attack",
+  "fps": 30,
+  "frames": 26,
+  "loop": false,
+  "notes": "Front-arm swipe. Anticipation 7f (crouch + wind back), strike 2f (snap), follow-through overshoot, recover 10f.",
+  "poses": {
+    "rest": {
+      "@hip": { "x": 0, "y": 0 }, "@trunk[0]": { "rotate": 0 }, "@head": { "rotate": 0 },
+      "@arm_f[0]": { "rotate": 0 }, "@arm_f[1]": { "rotate": 0 },
+      "@arm_b[0]": { "rotate": 0 }, "@foot_f_target": { "x": 0 }
+    },
+    "windup": {
+      "@hip": { "x": -6, "y": -9 }, "@trunk[0]": { "rotate": 12 }, "@head": { "rotate": 6 },
+      "@arm_f[0]": { "rotate": -150 }, "@arm_f[1]": { "rotate": -30 },
+      "@arm_b[0]": { "rotate": 25 }
+    },
+    "strike": {
+      "@hip": { "x": 8, "y": -6 }, "@trunk[0]": { "rotate": -16 }, "@head": { "rotate": -8 },
+      "@arm_f[0]": { "rotate": 70 }, "@arm_f[1]": { "rotate": 20 },
+      "@arm_b[0]": { "rotate": -30 }, "@foot_f_target": { "x": 8 }
+    },
+    "follow": {
+      "@hip": { "x": 9, "y": -7 }, "@trunk[0]": { "rotate": -19 }, "@head": { "rotate": -4 },
+      "@arm_f[0]": { "rotate": 85 }, "@arm_f[1]": { "rotate": 34 },
+      "@arm_b[0]": { "rotate": -34 }
+    }
+  },
+  "keys": [
+    { "frame": 0, "pose": "rest" },
+    { "frame": 7, "pose": "windup", "ease": "inOut" },
+    { "frame": 9, "pose": "strike", "ease": "in" },
+    { "frame": 13, "pose": "follow", "ease": "out" },
+    { "frame": 26, "pose": "rest", "ease": "inOut" }
+  ],
+  "layers": [
+    { "type": "overlap", "chain": ["@arm_f[0]", "@arm_f[1]"], "delay": 1 },
+    { "type": "squash", "bone": "@trunk[0]", "at": [{ "frame": 6, "amount": 0.06 }, { "frame": 9, "amount": -0.05, "width": 3 }] },
+    { "type": "settle", "bone": "@head", "frame": 9, "amp": 5, "freq": 4, "decay": 7 },
+    { "type": "shake", "bone": "@hip", "from": 9, "to": 13, "amp": 2 },
+    { "type": "swap", "slot": "eyes", "keys": [{ "frame": 0, "part": "eyes" }, { "frame": 8, "part": "eyes--closed" }, { "frame": 12, "part": "eyes" }] },
+    { "type": "event", "frame": 9, "name": "hit" }
+  ]
+}

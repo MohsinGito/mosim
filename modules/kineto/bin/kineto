@@ -1,0 +1,11 @@
+#!/bin/sh
+# Kineto CLI, part of Klin. Dependencies live in Klin's root node_modules.
+set -e
+self="$0"
+while [ -L "$self" ]; do
+  link="$(readlink "$self")"
+  case "$link" in /*) self="$link" ;; *) self="$(dirname "$self")/$link" ;; esac
+done
+klin="$(cd "$(dirname "$self")/../../.." && pwd)"
+[ -d "$klin/node_modules/sharp" ] || (cd "$klin" && bun install --silent)
+exec bun "$klin/modules/kineto/tools/kineto.ts" "$@"

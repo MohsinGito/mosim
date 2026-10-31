@@ -1,0 +1,36 @@
+{
+ "fps": 30,
+ "frames": 6,
+ "loop": false,
+ "notes": "Eyes only: one blink. Layer it on track 1.",
+ "poses": {
+  "p": {
+   "eyes": {
+    "x": 0
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": "p"
+  }
+ ],
+ "layers": [
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 5,
+     "part": "eyes"
+    }
+   ]
+  }
+ ],
+ "name": "blink"
+}

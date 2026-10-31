@@ -1,0 +1,603 @@
+{
+ "name": "death",
+ "fps": 30,
+ "frames": 64,
+ "loop": false,
+ "notes": "Death, 2.1 s. A heavy hit snaps him back; he staggers a step, the knees go, and he drops to one knee with the katana driven point-first into the ground (plant). Head bows, the visor goes dark (fade), and he slumps over the hilt (land). Still.",
+ "poses": {
+  "f0": {
+   "hip": {
+    "x": 15,
+    "y": -72,
+    "rotate": -8
+   },
+   "torso": {
+    "rotate": -8
+   },
+   "chest": {
+    "rotate": -4
+   },
+   "head": {
+    "rotate": 26
+   },
+   "upperarm_f": {
+    "rotate": 1.6
+   },
+   "forearm_f": {
+    "rotate": 10.3
+   },
+   "hand_f": {
+    "rotate": -7.2
+   },
+   "upperarm_b": {
+    "rotate": 28.0
+   },
+   "forearm_b": {
+    "rotate": 73.8
+   },
+   "hand_b": {
+    "rotate": -8.0
+   },
+   "foot_f_target": {
+    "x": 75,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -95,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f2": {
+   "hip": {
+    "x": -40,
+    "y": -55,
+    "rotate": 14
+   },
+   "torso": {
+    "rotate": 12
+   },
+   "chest": {
+    "rotate": 10
+   },
+   "head": {
+    "rotate": -6
+   },
+   "upperarm_f": {
+    "rotate": 45.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -54.2
+   },
+   "upperarm_b": {
+    "rotate": -147.5
+   },
+   "forearm_b": {
+    "rotate": 68.1
+   },
+   "hand_b": {
+    "rotate": 20
+   },
+   "foot_f_target": {
+    "x": 60,
+    "y": 30,
+    "rotate": 15
+   },
+   "foot_b_target": {
+    "x": -110,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f8": {
+   "hip": {
+    "x": -78,
+    "y": -68,
+    "rotate": 10
+   },
+   "torso": {
+    "rotate": 8
+   },
+   "chest": {
+    "rotate": 6
+   },
+   "head": {
+    "rotate": -6
+   },
+   "upperarm_f": {
+    "rotate": 27.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -44.2
+   },
+   "upperarm_b": {
+    "rotate": -123.3
+   },
+   "forearm_b": {
+    "rotate": 82.1
+   },
+   "hand_b": {
+    "rotate": 20
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -160,
+    "y": 45,
+    "rotate": -10
+   }
+  },
+  "f12": {
+   "hip": {
+    "x": -85,
+    "y": -82,
+    "rotate": 6
+   },
+   "torso": {
+    "rotate": 6
+   },
+   "chest": {
+    "rotate": 4
+   },
+   "head": {
+    "rotate": -4
+   },
+   "upperarm_f": {
+    "rotate": 5.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -34.2
+   },
+   "upperarm_b": {
+    "rotate": -83.1
+   },
+   "forearm_b": {
+    "rotate": 86.3
+   },
+   "hand_b": {
+    "rotate": 12.0
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -175,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f17": {
+   "hip": {
+    "x": -60,
+    "y": -192,
+    "rotate": -10
+   },
+   "torso": {
+    "rotate": -14
+   },
+   "chest": {
+    "rotate": -10
+   },
+   "head": {
+    "rotate": 20
+   },
+   "upperarm_f": {
+    "rotate": 10.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -59.2
+   },
+   "upperarm_b": {
+    "rotate": 41.5
+   },
+   "forearm_b": {
+    "rotate": 46.4
+   },
+   "hand_b": {
+    "rotate": -4.0
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -175,
+    "y": -15,
+    "rotate": -60
+   }
+  },
+  "f24": {
+   "hip": {
+    "x": -60,
+    "y": -186,
+    "rotate": -8
+   },
+   "torso": {
+    "rotate": -12
+   },
+   "chest": {
+    "rotate": -8
+   },
+   "head": {
+    "rotate": 18
+   },
+   "upperarm_f": {
+    "rotate": 5.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -59.2
+   },
+   "upperarm_b": {
+    "rotate": 36.3
+   },
+   "forearm_b": {
+    "rotate": 48.2
+   },
+   "hand_b": {
+    "rotate": -3.2
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -175,
+    "y": -15,
+    "rotate": -60
+   }
+  },
+  "f40": {
+   "hip": {
+    "x": -60,
+    "y": -196,
+    "rotate": -14
+   },
+   "torso": {
+    "rotate": -16
+   },
+   "chest": {
+    "rotate": -16
+   },
+   "head": {
+    "rotate": 8
+   },
+   "upperarm_f": {
+    "rotate": 21.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -59.2
+   },
+   "upperarm_b": {
+    "rotate": 58.6
+   },
+   "forearm_b": {
+    "rotate": 44.8
+   },
+   "hand_b": {
+    "rotate": -8.0
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -175,
+    "y": -15,
+    "rotate": -60
+   }
+  },
+  "f50": {
+   "hip": {
+    "x": -72,
+    "y": -236,
+    "rotate": -18
+   },
+   "torso": {
+    "rotate": -26
+   },
+   "chest": {
+    "rotate": -22
+   },
+   "head": {
+    "rotate": 8
+   },
+   "upperarm_f": {
+    "rotate": 69.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -60
+   },
+   "upperarm_b": {
+    "rotate": 82.7
+   },
+   "forearm_b": {
+    "rotate": 38.0
+   },
+   "hand_b": {
+    "rotate": -4.0
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -175,
+    "y": -15,
+    "rotate": -60
+   }
+  },
+  "f54": {
+   "hip": {
+    "x": -70,
+    "y": -232,
+    "rotate": -17
+   },
+   "torso": {
+    "rotate": -24
+   },
+   "chest": {
+    "rotate": -20
+   },
+   "head": {
+    "rotate": 7
+   },
+   "upperarm_f": {
+    "rotate": 64.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -60
+   },
+   "upperarm_b": {
+    "rotate": 77.5
+   },
+   "forearm_b": {
+    "rotate": 37.1
+   },
+   "hand_b": {
+    "rotate": -3.2
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -175,
+    "y": -15,
+    "rotate": -60
+   }
+  },
+  "f64": {
+   "hip": {
+    "x": -71,
+    "y": -234,
+    "rotate": -18
+   },
+   "torso": {
+    "rotate": -25
+   },
+   "chest": {
+    "rotate": -21
+   },
+   "head": {
+    "rotate": 8
+   },
+   "upperarm_f": {
+    "rotate": 67.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -60
+   },
+   "upperarm_b": {
+    "rotate": 81.2
+   },
+   "forearm_b": {
+    "rotate": 36.7
+   },
+   "hand_b": {
+    "rotate": -4.0
+   },
+   "foot_f_target": {
+    "x": 40,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -175,
+    "y": -15,
+    "rotate": -60
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": "f0"
+  },
+  {
+   "frame": 2,
+   "pose": "f2",
+   "ease": "out"
+  },
+  {
+   "frame": 8,
+   "pose": "f8"
+  },
+  {
+   "frame": 12,
+   "pose": "f12",
+   "ease": "out"
+  },
+  {
+   "frame": 17,
+   "pose": "f17"
+  },
+  {
+   "frame": 24,
+   "pose": "f24",
+   "ease": "out"
+  },
+  {
+   "frame": 40,
+   "pose": "f40",
+   "ease": "hold"
+  },
+  {
+   "frame": 50,
+   "pose": "f50",
+   "ease": "in"
+  },
+  {
+   "frame": 54,
+   "pose": "f54",
+   "ease": "out"
+  },
+  {
+   "frame": 64,
+   "pose": "f64",
+   "ease": "out"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "torso",
+    "chest",
+    "head"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "upperarm_b",
+    "forearm_b",
+    "hand_b"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "settle",
+   "bone": "head",
+   "frame": 18,
+   "amp": 6,
+   "freq": 3,
+   "decay": 6
+  },
+  {
+   "type": "squash",
+   "bone": "torso",
+   "at": [
+    {
+     "frame": 17,
+     "amount": 0.07,
+     "width": 3
+    },
+    {
+     "frame": 50,
+     "amount": 0.05,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "settle",
+   "bone": "head",
+   "frame": 50,
+   "amp": 4,
+   "freq": 3,
+   "decay": 6
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 1,
+     "part": "eyes--hurt"
+    },
+    {
+     "frame": 36,
+     "part": "eyes--closed"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 1,
+   "name": "hurt"
+  },
+  {
+   "type": "event",
+   "frame": 12,
+   "name": "step"
+  },
+  {
+   "type": "event",
+   "frame": 17,
+   "name": "plant"
+  },
+  {
+   "type": "event",
+   "frame": 36,
+   "name": "fade"
+  },
+  {
+   "type": "event",
+   "frame": 50,
+   "name": "land"
+  },
+  {
+   "type": "ik",
+   "name": "grip",
+   "keys": [
+    {
+     "frame": 0,
+     "mix": 0
+    }
+   ]
+  }
+ ]
+}

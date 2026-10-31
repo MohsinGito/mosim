@@ -1,0 +1,408 @@
+{
+ "name": "cast",
+ "fps": 30,
+ "frames": 46,
+ "loop": false,
+ "notes": "Spell, 1.5 s. Dips, then lifts the staff high and leans back, wings spread wide, eyes on the lantern while it charges (gather). A held, trembling beat. Snaps the staff forward in 3 frames and fires (release), body surging after it, then floats back to the hover.",
+ "poses": {
+  "dip": {
+   "@hip": {
+    "wx": 6,
+    "wy": 56,
+    "rotate": -5
+   },
+   "@trunk[0]": {
+    "rotate": -3
+   },
+   "@head": {
+    "rotate": -4
+   },
+   "@arm_f[0]": {
+    "rotate": -12
+   },
+   "@arm_f[1]": {
+    "rotate": -6
+   },
+   "@hand_f": {
+    "rotate": 20
+   },
+   "@arm_b[0]": {
+    "rotate": 18
+   },
+   "@arm_b[1]": {
+    "rotate": 14
+   }
+  },
+  "raise": {
+   "@hip": {
+    "wx": -12,
+    "wy": 96,
+    "rotate": 9
+   },
+   "@trunk[0]": {
+    "rotate": 4,
+    "sx": 1.03,
+    "sy": 1.04
+   },
+   "@head": {
+    "rotate": 12
+   },
+   "@arm_f[0]": {
+    "rotate": 104
+   },
+   "@arm_f[1]": {
+    "rotate": 28
+   },
+   "@hand_f": {
+    "rotate": -130
+   },
+   "@arm_b[0]": {
+    "rotate": -42
+   },
+   "@arm_b[1]": {
+    "rotate": -24
+   },
+   "@leg_f[0]": {
+    "rotate": 14
+   },
+   "@leg_f[1]": {
+    "rotate": -20
+   },
+   "@foot_f": {
+    "rotate": -18
+   },
+   "@leg_b[0]": {
+    "rotate": 4
+   },
+   "@leg_b[1]": {
+    "rotate": -16
+   },
+   "@foot_b": {
+    "rotate": -16
+   },
+   "@ear_f[0]": {
+    "rotate": 10
+   },
+   "@ear_b[0]": {
+    "rotate": 12
+   }
+  },
+  "spread": {
+   "@wing_f[0]": {
+    "rotate": -26,
+    "sx": 1.04,
+    "sy": 1.02
+   },
+   "@wing_f[1]": {
+    "rotate": -6
+   },
+   "@wing_f[2]": {
+    "rotate": -4
+   },
+   "@wing_b[0]": {
+    "rotate": 24,
+    "sx": 1.04,
+    "sy": 1.02
+   },
+   "@wing_b[1]": {
+    "rotate": 6
+   },
+   "@wing_b[2]": {
+    "rotate": 4
+   }
+  },
+  "fire": {
+   "@hip": {
+    "wx": 24,
+    "wy": 74,
+    "rotate": -16
+   },
+   "@trunk[0]": {
+    "rotate": -6,
+    "sx": 0.97,
+    "sy": 1.03
+   },
+   "@head": {
+    "rotate": 4
+   },
+   "@arm_f[0]": {
+    "rotate": 62
+   },
+   "@arm_f[1]": {
+    "rotate": 2
+   },
+   "@hand_f": {
+    "rotate": -97
+   },
+   "@arm_b[0]": {
+    "rotate": -30
+   },
+   "@arm_b[1]": {
+    "rotate": -10
+   },
+   "@leg_f[0]": {
+    "rotate": -14
+   },
+   "@leg_f[1]": {
+    "rotate": -26
+   },
+   "@foot_f": {
+    "rotate": -24
+   },
+   "@leg_b[0]": {
+    "rotate": -26
+   },
+   "@leg_b[1]": {
+    "rotate": -20
+   },
+   "@foot_b": {
+    "rotate": -22
+   },
+   "@ear_f[0]": {
+    "rotate": 18
+   },
+   "@ear_b[0]": {
+    "rotate": 20
+   }
+  },
+  "follow": {
+   "@hip": {
+    "wx": 18,
+    "wy": 80,
+    "rotate": -11
+   },
+   "@arm_f[0]": {
+    "rotate": 54
+   },
+   "@arm_f[1]": {
+    "rotate": -4
+   },
+   "@hand_f": {
+    "rotate": -78
+   },
+   "@head": {
+    "rotate": 2
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "hover",
+    "wings_up",
+    "calm"
+   ]
+  },
+  {
+   "frame": 6,
+   "pose": [
+    "dip",
+    "wings_down"
+   ],
+   "ease": "out"
+  },
+  {
+   "frame": 16,
+   "pose": [
+    "raise",
+    "spread",
+    "focus"
+   ],
+   "ease": "out"
+  },
+  {
+   "frame": 26,
+   "pose": "raise",
+   "amount": 1,
+   "ease": "hold"
+  },
+  {
+   "frame": 29,
+   "pose": [
+    "fire",
+    "wings_down"
+   ],
+   "ease": "in"
+  },
+  {
+   "frame": 34,
+   "pose": "follow",
+   "ease": "out"
+  },
+  {
+   "frame": 46,
+   "pose": [
+    "rest",
+    "hover",
+    "wings_up",
+    "calm"
+   ],
+   "ease": "inOut"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@trunk[0]",
+    "@head"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@arm_f[0]",
+    "@arm_f[1]",
+    "@hand_f"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@arm_b[0]",
+    "@arm_b[1]"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@wing_f[0]",
+    "@wing_f[1]",
+    "@wing_f[2]"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@wing_b[0]",
+    "@wing_b[1]",
+    "@wing_b[2]"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@leg_f[0]",
+    "@leg_f[1]",
+    "@foot_f"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@leg_b[0]",
+    "@leg_b[1]",
+    "@foot_b"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@wing_f[2]"
+   ],
+   "amp": 3,
+   "period": 4,
+   "from": 16,
+   "to": 27
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@wing_b[2]"
+   ],
+   "amp": 3,
+   "period": 4,
+   "phase": 90,
+   "from": 16,
+   "to": 27
+  },
+  {
+   "type": "shake",
+   "bone": "@hand_f",
+   "from": 17,
+   "to": 27,
+   "amp": 1.5,
+   "channels": [
+    "rotate"
+   ]
+  },
+  {
+   "type": "drift",
+   "bones": [
+    "@head",
+    "@trunk[0]"
+   ],
+   "from": 16,
+   "to": 27,
+   "amp": 1
+  },
+  {
+   "type": "squash",
+   "bone": "@trunk[0]",
+   "at": [
+    {
+     "frame": 29,
+     "amount": -0.05,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "settle",
+   "bone": "@hand_f",
+   "frame": 30,
+   "amp": 6,
+   "freq": 4,
+   "decay": 7
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@ear_f"
+   ],
+   "amp": 4,
+   "period": 23,
+   "lag": 2
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 4,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 7,
+     "part": "eyes"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 10,
+   "name": "gather"
+  },
+  {
+   "type": "event",
+   "frame": 29,
+   "name": "release"
+  }
+ ]
+}

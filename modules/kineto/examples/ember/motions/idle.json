@@ -1,0 +1,239 @@
+{
+ "name": "idle",
+ "fps": 30,
+ "frames": 90,
+ "loop": true,
+ "notes": "Proud fire wolf at rest, 3 s. Two slow breaths (the second deeper, with a nose-up sniff). Mane and tail flames lick on stacked waves. Far ear flicks, one blink. Paws planted.",
+ "poses": {
+  "exhale": {
+   "@hip": {
+    "y": -10,
+    "rotate": -0.5
+   },
+   "@trunk[0]": {
+    "rotate": -0.5
+   },
+   "@chest": {
+    "rotate": -1
+   },
+   "@neck": {
+    "rotate": -1.5
+   },
+   "@head": {
+    "rotate": -1
+   },
+   "@tail[0]": {
+    "rotate": 3
+   }
+  },
+  "inhale": {
+   "@hip": {
+    "y": -4,
+    "rotate": 0.5
+   },
+   "@trunk[0]": {
+    "rotate": 0.5
+   },
+   "@chest": {
+    "rotate": 1
+   },
+   "@neck": {
+    "rotate": 0.5
+   },
+   "@head": {
+    "rotate": 1
+   },
+   "@tail[0]": {
+    "rotate": -3
+   }
+  },
+  "sniff": {
+   "@hip": {
+    "y": -6,
+    "rotate": 0
+   },
+   "@trunk[0]": {
+    "rotate": 0.5
+   },
+   "@chest": {
+    "rotate": 0.5
+   },
+   "@neck": {
+    "rotate": 3.5
+   },
+   "@head": {
+    "rotate": 7
+   },
+   "@tail[0]": {
+    "rotate": -6
+   }
+  },
+  "settle": {
+   "@hip": {
+    "y": -9,
+    "rotate": -0.5
+   },
+   "@neck": {
+    "rotate": -1
+   },
+   "@head": {
+    "rotate": -2
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "exhale"
+   ]
+  },
+  {
+   "frame": 24,
+   "pose": "inhale"
+  },
+  {
+   "frame": 42,
+   "pose": "exhale"
+  },
+  {
+   "frame": 62,
+   "pose": "sniff",
+   "ease": "hold"
+  },
+  {
+   "frame": 66,
+   "pose": "sniff",
+   "amount": 0.9
+  },
+  {
+   "frame": 78,
+   "pose": "settle"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@chest",
+    "@neck",
+    "@head"
+   ],
+   "delay": 3
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@head",
+    "@ear_l[0]"
+   ],
+   "delay": 4,
+   "gain": -0.8
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@head",
+    "@ear_r[0]"
+   ],
+   "delay": 6,
+   "gain": -0.6
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@ear_l"
+   ],
+   "amp": 1.2,
+   "period": 45,
+   "phase": 40
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@mane"
+   ],
+   "amp": 3.5,
+   "period": 30,
+   "lag": 3,
+   "gain": 1.4
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@mane"
+   ],
+   "amp": 1.8,
+   "period": 18,
+   "lag": 2,
+   "gain": 1.5,
+   "phase": 90
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@mane[2]"
+   ],
+   "channel": "sy",
+   "amp": 0.06,
+   "period": 15
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@tail"
+   ],
+   "amp": 4,
+   "period": 45,
+   "lag": 5,
+   "gain": 1.25
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@tail"
+   ],
+   "amp": 1.5,
+   "period": 18,
+   "lag": 3,
+   "gain": 1.4,
+   "phase": 60
+  },
+  {
+   "type": "settle",
+   "bone": "@ear_r[0]",
+   "frame": 50,
+   "amp": 14,
+   "freq": 5,
+   "decay": 9
+  },
+  {
+   "type": "settle",
+   "bone": "@head",
+   "frame": 64,
+   "amp": 1.5,
+   "freq": 3,
+   "decay": 6
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 80,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 84,
+     "part": "eyes"
+    }
+   ]
+  }
+ ]
+}

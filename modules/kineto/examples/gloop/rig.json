@@ -1,0 +1,410 @@
+{
+ "name": "gloop",
+ "canvas": [
+  1536,
+  1024
+ ],
+ "origin": [
+  855,
+  918
+ ],
+ "scale": 1,
+ "fps": 30,
+ "bones": [
+  {
+   "name": "base",
+   "parent": "root",
+   "at": [
+    855,
+    918
+   ],
+   "to": [
+    855,
+    790
+   ]
+  },
+  {
+   "name": "body",
+   "parent": "base",
+   "at": [
+    855,
+    790
+   ],
+   "to": [
+    855,
+    600
+   ]
+  },
+  {
+   "name": "top",
+   "parent": "body",
+   "at": [
+    855,
+    600
+   ],
+   "to": [
+    855,
+    350
+   ]
+  },
+  {
+   "name": "flank_b_1",
+   "parent": "base",
+   "at": [
+    590,
+    895
+   ],
+   "to": [
+    585,
+    745
+   ]
+  },
+  {
+   "name": "flank_b_2",
+   "parent": "body",
+   "at": [
+    585,
+    745
+   ],
+   "to": [
+    690,
+    470
+   ]
+  },
+  {
+   "name": "flank_f_1",
+   "parent": "base",
+   "at": [
+    1125,
+    895
+   ],
+   "to": [
+    1140,
+    745
+   ]
+  },
+  {
+   "name": "flank_f_2",
+   "parent": "body",
+   "at": [
+    1140,
+    745
+   ],
+   "to": [
+    1040,
+    470
+   ]
+  },
+  {
+   "name": "eyes",
+   "parent": "top",
+   "at": [
+    936,
+    510
+   ]
+  },
+  {
+   "name": "mouth",
+   "parent": "top",
+   "at": [
+    970,
+    568
+   ]
+  },
+  {
+   "name": "crown",
+   "parent": "top",
+   "at": [
+    830,
+    400
+   ],
+   "to": [
+    830,
+    100
+   ],
+   "inherit": "noScale"
+  },
+  {
+   "name": "arm_b_1",
+   "parent": "body",
+   "at": [
+    572,
+    653
+   ],
+   "to": [
+    480,
+    653
+   ],
+   "inherit": "noScale"
+  },
+  {
+   "name": "arm_b_2",
+   "parent": "arm_b_1",
+   "at": [
+    480,
+    653
+   ],
+   "to": [
+    375,
+    653
+   ]
+  },
+  {
+   "name": "arm_b_3",
+   "parent": "arm_b_2",
+   "at": [
+    375,
+    653
+   ],
+   "to": [
+    272,
+    653
+   ]
+  },
+  {
+   "name": "arm_f_1",
+   "parent": "body",
+   "at": [
+    1142,
+    653
+   ],
+   "to": [
+    1230,
+    653
+   ],
+   "inherit": "noScale"
+  },
+  {
+   "name": "arm_f_2",
+   "parent": "arm_f_1",
+   "at": [
+    1230,
+    653
+   ],
+   "to": [
+    1320,
+    653
+   ]
+  },
+  {
+   "name": "arm_f_3",
+   "parent": "arm_f_2",
+   "at": [
+    1320,
+    653
+   ],
+   "to": [
+    1398,
+    653
+   ]
+  },
+  {
+   "name": "bubble",
+   "parent": "body",
+   "at": [
+    757,
+    757
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "part": "crown",
+   "bone": "crown"
+  },
+  {
+   "part": "body",
+   "bone": "body",
+   "mesh": {
+    "bones": [
+     "base",
+     "body",
+     "top",
+     "flank_b_1",
+     "flank_b_2",
+     "flank_f_1",
+     "flank_f_2",
+     "arm_b_1",
+     "arm_b_2",
+     "arm_b_3",
+     "arm_f_1",
+     "arm_f_2",
+     "arm_f_3"
+    ],
+    "detail": 18,
+    "soft": 40,
+    "pin": false
+   }
+  },
+  {
+   "name": "jelly_mask",
+   "bone": "body",
+   "clip": {
+    "end": "bubble",
+    "polygon": [
+     [
+      897,
+      362
+     ],
+     [
+      1022,
+      410
+     ],
+     [
+      1085,
+      500
+     ],
+     [
+      1128,
+      600
+     ],
+     [
+      1165,
+      700
+     ],
+     [
+      1192,
+      800
+     ],
+     [
+      1155,
+      895
+     ],
+     [
+      565,
+      895
+     ],
+     [
+      520,
+      800
+     ],
+     [
+      556,
+      700
+     ],
+     [
+      604,
+      600
+     ],
+     [
+      660,
+      500
+     ],
+     [
+      752,
+      410
+     ]
+    ]
+   }
+  },
+  {
+   "part": "bubble",
+   "bone": "bubble",
+   "hidden": true
+  },
+  {
+   "part": "eyes",
+   "bone": "eyes"
+  },
+  {
+   "part": "mouth",
+   "bone": "mouth"
+  }
+ ],
+ "physics": [
+  {
+   "bone": "body",
+   "rotate": 0.6,
+   "inertia": 0.4,
+   "strength": 170,
+   "damping": 0.86
+  },
+  {
+   "bone": "top",
+   "rotate": 1,
+   "x": 0.4,
+   "inertia": 0.5,
+   "strength": 130,
+   "damping": 0.85
+  },
+  {
+   "bone": "crown",
+   "rotate": 1,
+   "inertia": 0.5,
+   "strength": 120,
+   "damping": 0.82
+  },
+  {
+   "bone": "arm_b_1",
+   "rotate": 1,
+   "inertia": 0.35,
+   "strength": 150,
+   "damping": 0.82
+  },
+  {
+   "bone": "arm_b_2",
+   "rotate": 1,
+   "inertia": 0.45,
+   "strength": 110,
+   "damping": 0.8
+  },
+  {
+   "bone": "arm_b_3",
+   "rotate": 1,
+   "inertia": 0.55,
+   "strength": 80,
+   "damping": 0.78
+  },
+  {
+   "bone": "arm_f_1",
+   "rotate": 1,
+   "inertia": 0.35,
+   "strength": 150,
+   "damping": 0.82
+  },
+  {
+   "bone": "arm_f_2",
+   "rotate": 1,
+   "inertia": 0.45,
+   "strength": 110,
+   "damping": 0.8
+  },
+  {
+   "bone": "arm_f_3",
+   "rotate": 1,
+   "inertia": 0.55,
+   "strength": 80,
+   "damping": 0.78
+  }
+ ],
+ "roles": {
+  "hip": "base",
+  "trunk": [
+   "body",
+   "top"
+  ],
+  "head": "top",
+  "eyes": "eyes",
+  "mouth": "mouth",
+  "crown": "crown",
+  "arm_f": [
+   "arm_f_1",
+   "arm_f_2",
+   "arm_f_3"
+  ],
+  "arm_b": [
+   "arm_b_1",
+   "arm_b_2",
+   "arm_b_3"
+  ]
+ },
+ "events": {
+  "step": {},
+  "land": {},
+  "hit": {},
+  "hurt": {},
+  "melt": {},
+  "toss": {},
+  "catch": {}
+ }
+}

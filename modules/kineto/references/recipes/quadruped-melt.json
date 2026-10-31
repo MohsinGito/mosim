@@ -1,0 +1,246 @@
+{
+ "name": "melt",
+ "fps": 30,
+ "frames": 40,
+ "loop": false,
+ "notes": "Defeat (nobody dies), 1.33 s, holds the last frame. A last jolt, a dizzy wobble, then the whole bunny sags: legs fold, ears flop, it squashes flat and wide onto the ground and turns icy pale. The game adds steam and the puddle.",
+ "poses": {
+  "jolt": {
+   "root": {
+    "x": -8,
+    "sx": 1,
+    "sy": 1
+   },
+   "@hip": {
+    "y": -8,
+    "rotate": 8
+   },
+   "@head": {
+    "rotate": 12
+   },
+   "@ear_l[0]": {
+    "rotate": 18
+   },
+   "@ear_r[0]": {
+    "rotate": 20
+   }
+  },
+  "wobble": {
+   "root": {
+    "x": -4
+   },
+   "@hip": {
+    "y": -16,
+    "rotate": -3
+   },
+   "@head": {
+    "rotate": -8
+   },
+   "@ear_l[0]": {
+    "rotate": 10
+   },
+   "@ear_r[0]": {
+    "rotate": 30
+   }
+  },
+  "sag": {
+   "root": {
+    "x": -2,
+    "sx": 1.08,
+    "sy": 0.88
+   },
+   "@hip": {
+    "y": -48,
+    "rotate": -2
+   },
+   "@head": {
+    "rotate": -10,
+    "sx": 1.06,
+    "sy": 0.92
+   },
+   "@ear_l[0]": {
+    "rotate": 45
+   },
+   "@ear_r[0]": {
+    "rotate": 60
+   },
+   "@tail[0]": {
+    "rotate": 20
+   }
+  },
+  "flat": {
+   "root": {
+    "x": -2,
+    "sx": 1.22,
+    "sy": 0.62
+   },
+   "@hip": {
+    "y": -62,
+    "rotate": 0
+   },
+   "@head": {
+    "rotate": -6,
+    "sx": 1.1,
+    "sy": 0.86
+   },
+   "@ear_l[0]": {
+    "rotate": 60
+   },
+   "@ear_r[0]": {
+    "rotate": 72
+   },
+   "@tail[0]": {
+    "rotate": 24
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": "rest"
+  },
+  {
+   "frame": 4,
+   "pose": [
+    "jolt",
+    "hurt"
+   ],
+   "ease": "out"
+  },
+  {
+   "frame": 12,
+   "pose": "wobble",
+   "ease": "hold"
+  },
+  {
+   "frame": 24,
+   "pose": "sag",
+   "ease": "in"
+  },
+  {
+   "frame": 28,
+   "pose": "flat",
+   "amount": 0.85,
+   "ease": "out"
+  },
+  {
+   "frame": 40,
+   "pose": "flat",
+   "ease": "inOut"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@chest",
+    "@head"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "settle",
+   "bone": "@head",
+   "frame": 26,
+   "amp": 4,
+   "freq": 3,
+   "decay": 5
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 2,
+     "part": "eyes--hurt"
+    },
+    {
+     "frame": 20,
+     "part": "eyes--closed"
+    }
+   ]
+  },
+  {
+   "type": "swap",
+   "slot": "mouth",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "mouth"
+    },
+    {
+     "frame": 2,
+     "part": "mouth--open"
+    },
+    {
+     "frame": 14,
+     "part": "mouth"
+    }
+   ]
+  },
+  {
+   "type": "color",
+   "slot": "body",
+   "keys": [
+    {
+     "frame": 0,
+     "color": "ffffffff"
+    },
+    {
+     "frame": 16,
+     "color": "ffffffff"
+    },
+    {
+     "frame": 40,
+     "color": "d6ecffff"
+    }
+   ]
+  },
+  {
+   "type": "color",
+   "slot": "head",
+   "keys": [
+    {
+     "frame": 0,
+     "color": "ffffffff"
+    },
+    {
+     "frame": 16,
+     "color": "ffffffff"
+    },
+    {
+     "frame": 40,
+     "color": "d6ecffff"
+    }
+   ]
+  },
+  {
+   "type": "color",
+   "slot": "chest",
+   "keys": [
+    {
+     "frame": 0,
+     "color": "ffffffff"
+    },
+    {
+     "frame": 16,
+     "color": "ffffffff"
+    },
+    {
+     "frame": 40,
+     "color": "d6ecffff"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 27,
+   "name": "land"
+  }
+ ]
+}

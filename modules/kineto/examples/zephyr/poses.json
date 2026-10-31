@@ -1,0 +1,276 @@
+{
+ "rest": {
+  "@hip": {
+   "wx": 0,
+   "wy": 0,
+   "rotate": 0
+  },
+  "@head": {
+   "rotate": 0
+  },
+  "@jaw": {
+   "rotate": 0
+  }
+ },
+ "body_stream": {
+  "seg_1": {
+   "rotate": -59.7
+  },
+  "seg_2": {
+   "rotate": 31.5
+  },
+  "seg_3": {
+   "rotate": 37.5
+  },
+  "seg_4": {
+   "rotate": -52.4
+  },
+  "seg_5": {
+   "rotate": -72.8
+  },
+  "seg_6": {
+   "rotate": 64.8
+  },
+  "seg_7": {
+   "rotate": 46.5
+  },
+  "seg_8": {
+   "rotate": 22.4
+  },
+  "seg_9": {
+   "rotate": -22.8
+  }
+ },
+ "body_coil": {
+  "seg_1": {
+   "rotate": 20.3
+  },
+  "seg_2": {
+   "rotate": -21.5
+  },
+  "seg_3": {
+   "rotate": -20.2
+  },
+  "seg_4": {
+   "rotate": 14.2
+  },
+  "seg_5": {
+   "rotate": 27.8
+  },
+  "seg_6": {
+   "rotate": -14.9
+  },
+  "seg_7": {
+   "rotate": -17.9
+  },
+  "seg_8": {
+   "rotate": -12.1
+  },
+  "seg_9": {
+   "rotate": 8.0
+  }
+ },
+ "body_rear": {
+  "seg_1": {
+   "rotate": 50.3
+  },
+  "seg_2": {
+   "rotate": -10.7
+  },
+  "seg_3": {
+   "rotate": -10.1
+  },
+  "seg_4": {
+   "rotate": 7.1
+  },
+  "seg_5": {
+   "rotate": 13.9
+  },
+  "seg_6": {
+   "rotate": -7.5
+  },
+  "seg_7": {
+   "rotate": -8.9
+  },
+  "seg_8": {
+   "rotate": -6.1
+  },
+  "seg_9": {
+   "rotate": 4.0
+  }
+ },
+ "body_strike": {
+  "seg_1": {
+   "rotate": -102.7
+  },
+  "seg_2": {
+   "rotate": 63.5
+  },
+  "seg_3": {
+   "rotate": 61.5
+  },
+  "seg_4": {
+   "rotate": -45.4
+  },
+  "seg_5": {
+   "rotate": -90.8
+  },
+  "seg_6": {
+   "rotate": 46.8
+  },
+  "seg_7": {
+   "rotate": 61.5
+  },
+  "seg_8": {
+   "rotate": 37.4
+  },
+  "seg_9": {
+   "rotate": -24.8
+  }
+ },
+ "body_hurt": {
+  "seg_1": {
+   "rotate": 35.3
+  },
+  "seg_2": {
+   "rotate": -7.2
+  },
+  "seg_3": {
+   "rotate": -6.8
+  },
+  "seg_4": {
+   "rotate": 4.7
+  },
+  "seg_5": {
+   "rotate": 9.3
+  },
+  "seg_6": {
+   "rotate": -5.0
+  },
+  "seg_7": {
+   "rotate": -6.0
+  },
+  "seg_8": {
+   "rotate": -4.0
+  },
+  "seg_9": {
+   "rotate": 2.7
+  }
+ },
+ "body_ground": {
+  "seg_1": {
+   "rotate": -112.7
+  },
+  "seg_2": {
+   "rotate": 65.5
+  },
+  "seg_3": {
+   "rotate": 75.5
+  },
+  "seg_4": {
+   "rotate": -49.4
+  },
+  "seg_5": {
+   "rotate": -99.8
+  },
+  "seg_6": {
+   "rotate": 56.8
+  },
+  "seg_7": {
+   "rotate": 63.5
+  },
+  "seg_8": {
+   "rotate": 31.4
+  },
+  "seg_9": {
+   "rotate": -29.8
+  }
+ },
+ "body_droop": {
+  "seg_1": {
+   "rotate": -39.7
+  },
+  "seg_2": {
+   "rotate": 18.5
+  },
+  "seg_3": {
+   "rotate": 17.2
+  },
+  "seg_4": {
+   "rotate": -17.2
+  },
+  "seg_5": {
+   "rotate": -30.8
+  },
+  "seg_6": {
+   "rotate": 11.9
+  },
+  "seg_7": {
+   "rotate": 14.8
+  },
+  "seg_8": {
+   "rotate": 9.1
+  },
+  "seg_9": {
+   "rotate": -11.0
+  }
+ },
+ "body_rest": {
+  "seg_1": {
+   "rotate": 0
+  },
+  "seg_2": {
+   "rotate": 0
+  },
+  "seg_3": {
+   "rotate": 0
+  },
+  "seg_4": {
+   "rotate": 0
+  },
+  "seg_5": {
+   "rotate": 0
+  },
+  "seg_6": {
+   "rotate": 0
+  },
+  "seg_7": {
+   "rotate": 0
+  },
+  "seg_8": {
+   "rotate": 0
+  },
+  "seg_9": {
+   "rotate": 0
+  }
+ },
+ "body_ring": {
+  "seg_1": {
+   "rotate": -104.7
+  },
+  "seg_2": {
+   "rotate": 49.5
+  },
+  "seg_3": {
+   "rotate": 45.5
+  },
+  "seg_4": {
+   "rotate": -69.4
+  },
+  "seg_5": {
+   "rotate": -114.8
+  },
+  "seg_6": {
+   "rotate": 27.8
+  },
+  "seg_7": {
+   "rotate": 37.5
+  },
+  "seg_8": {
+   "rotate": 18.4
+  },
+  "seg_9": {
+   "rotate": -48.8
+  }
+ }
+}

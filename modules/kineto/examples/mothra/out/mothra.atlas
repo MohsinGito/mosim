@@ -1,0 +1,41 @@
+mothra.png
+size: 2048, 2048
+filter: Linear, Linear
+staff
+bounds: 2, 2, 217, 755
+wing_b
+bounds: 221, 2, 395, 566
+wing_f
+bounds: 618, 2, 486, 535
+head
+bounds: 1106, 2, 535, 391
+torso
+bounds: 1643, 2, 316, 362
+wing_f--folded
+bounds: 2, 759, 125, 316
+leg_b
+bounds: 129, 759, 166, 304
+leg_f
+bounds: 297, 759, 155, 304
+arm_f
+bounds: 454, 759, 190, 273
+arm_b
+bounds: 646, 759, 189, 268
+antenna_f
+bounds: 837, 759, 122, 245
+antenna_b
+bounds: 961, 759, 181, 238
+hand_f--open
+bounds: 1144, 759, 70, 74
+eyes
+bounds: 1216, 759, 180, 72
+hand_f
+bounds: 1398, 759, 61, 71
+eyes--happy
+bounds: 1461, 759, 180, 34
+mouth--open
+bounds: 1643, 759, 30, 29
+eyes--closed
+bounds: 1675, 759, 180, 28
+mouth
+bounds: 1857, 759, 30, 16

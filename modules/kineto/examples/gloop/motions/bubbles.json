@@ -1,0 +1,20 @@
+{
+ "name": "bubbles",
+ "fps": 30,
+ "frames": 60,
+ "loop": true,
+ "notes": "Layer on track 1. A bubble swells as it rises through the jelly and is cut off by the clipping mask at the top.",
+ "poses": {
+  "low": { "bubble": { "wy": -110, "wx": 20, "sx": 0.5, "sy": 0.5 } },
+  "mid": { "bubble": { "wy": 140, "wx": -10, "sx": 0.85, "sy": 0.85 } },
+  "high": { "bubble": { "wy": 420, "wx": 60, "sx": 1.15, "sy": 1.15 } }
+ },
+ "keys": [
+  { "frame": 0, "pose": "low", "ease": "linear" },
+  { "frame": 30, "pose": "mid" },
+  { "frame": 59, "pose": "high", "ease": "stepped" }
+ ],
+ "layers": [
+  { "type": "swap", "slot": "bubble", "keys": [{ "frame": 0, "part": "bubble" }] }
+ ]
+}

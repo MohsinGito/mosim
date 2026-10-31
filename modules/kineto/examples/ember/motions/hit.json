@@ -1,0 +1,221 @@
+{
+ "name": "hit",
+ "fps": 30,
+ "frames": 16,
+ "loop": false,
+ "notes": "Hit from the front, 0.53 s. No anticipation: knocked back in 2 frames, head thrown up, eyes shut, ears flat, front paws pop off the ground. Mane gutters then flares back. Lands, catches itself low, settles back to the stance. Cue: hurt (0).",
+ "poses": {
+  "recoil": {
+   "@hip": {
+    "x": -24,
+    "y": -20,
+    "rotate": 5
+   },
+   "@trunk[0]": {
+    "rotate": 1
+   },
+   "@chest": {
+    "rotate": 2
+   },
+   "@neck": {
+    "rotate": 12
+   },
+   "@head": {
+    "rotate": 10
+   },
+   "@ear_l[0]": {
+    "rotate": 30
+   },
+   "@ear_r[0]": {
+    "rotate": 34
+   },
+   "@tail[0]": {
+    "rotate": 14
+   },
+   "@mane[0]": {
+    "rotate": 14,
+    "sx": 0.94,
+    "sy": 0.84
+   },
+   "@foot_fl_target": {
+    "x": -16,
+    "y": 16,
+    "rotate": -12
+   },
+   "@foot_fr_target": {
+    "x": -12,
+    "y": 12,
+    "rotate": -10
+   },
+   "@foot_bl_target": {
+    "x": 0,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": 0,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "catch": {
+   "@hip": {
+    "x": -14,
+    "y": -24,
+    "rotate": 0
+   },
+   "@trunk[0]": {
+    "rotate": 0
+   },
+   "@chest": {
+    "rotate": -2
+   },
+   "@neck": {
+    "rotate": -3
+   },
+   "@head": {
+    "rotate": 2
+   },
+   "@ear_l[0]": {
+    "rotate": 10
+   },
+   "@ear_r[0]": {
+    "rotate": 12
+   },
+   "@tail[0]": {
+    "rotate": 4
+   },
+   "@mane[0]": {
+    "rotate": -4,
+    "sx": 1.04,
+    "sy": 1.1
+   },
+   "@foot_fl_target": {
+    "x": -12,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": -8,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "recover": {
+   "@hip": {
+    "x": -4,
+    "y": -12,
+    "rotate": 0
+   },
+   "@neck": {
+    "rotate": -1
+   },
+   "@head": {
+    "rotate": -1
+   },
+   "@mane[0]": {
+    "rotate": 1,
+    "sx": 1,
+    "sy": 1
+   },
+   "@foot_fl_target": {
+    "x": -2,
+    "y": 6,
+    "rotate": -4
+   },
+   "@foot_fr_target": {
+    "x": -8,
+    "y": 0
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "calm"
+   ]
+  },
+  {
+   "frame": 2,
+   "pose": [
+    "recoil",
+    "hurt"
+   ],
+   "ease": "snap"
+  },
+  {
+   "frame": 6,
+   "pose": "catch",
+   "ease": "out"
+  },
+  {
+   "frame": 8,
+   "pose": "calm"
+  },
+  {
+   "frame": 11,
+   "pose": "recover"
+  },
+  {
+   "frame": 16,
+   "pose": [
+    "rest",
+    "calm"
+   ],
+   "ease": "inOut"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@chest",
+    "@neck",
+    "@head"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "settle",
+   "bone": "@head",
+   "frame": 2,
+   "amp": 5,
+   "freq": 4,
+   "decay": 7
+  },
+  {
+   "type": "squash",
+   "bone": "@head",
+   "at": [
+    {
+     "frame": 2,
+     "amount": 0.07,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@mane"
+   ],
+   "amp": 1.5,
+   "period": 8,
+   "lag": 1,
+   "gain": 1.4
+  },
+  {
+   "type": "event",
+   "frame": 6,
+   "name": "step"
+  },
+  {
+   "type": "event",
+   "frame": 0,
+   "name": "hurt"
+  }
+ ]
+}

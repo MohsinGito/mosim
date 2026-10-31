@@ -1,0 +1,726 @@
+{
+ "name": "run",
+ "fps": 30,
+ "frames": 16,
+ "loop": true,
+ "notes": "Cheetah-style rotary gallop, in place, 0.53 s. Front pair lands one after the other and the body vaults over them; long gathered flight with the spine arched hard and the hind paws swinging up past the front ones; hind pair lands far forward and drives; extended flight with the body stretched flat, front legs reaching, hind legs trailing. Planted paws slide back at one ground speed. The neck cancels the spine so the head stays level, ears pinned, tail and mane stream back.",
+ "poses": {
+  "f0": {
+   "@foot_fl_target": {
+    "x": [
+     130.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": 130.0,
+    "y": 14.0,
+    "rotate": 8.0
+   },
+   "@foot_bl_target": {
+    "x": -100.0,
+    "y": 52.0,
+    "rotate": -50.0
+   },
+   "@foot_br_target": {
+    "x": -100.0,
+    "y": 40.88,
+    "rotate": -43.8
+   },
+   "root": {
+    "y": 0
+   },
+   "@hip": {
+    "y": -18,
+    "rotate": -9
+   },
+   "@trunk[0]": {
+    "rotate": 3
+   },
+   "@chest": {
+    "rotate": 5
+   },
+   "@neck": {
+    "rotate": -11
+   },
+   "@head": {
+    "rotate": 4
+   },
+   "@ear_l[0]": {
+    "rotate": 26
+   },
+   "@ear_r[0]": {
+    "rotate": 30
+   },
+   "@tail[0]": {
+    "rotate": 18
+   },
+   "@mane[0]": {
+    "rotate": 10,
+    "sx": 1,
+    "sy": 1
+   },
+   "@jaw": {
+    "rotate": -6
+   }
+  },
+  "f1": {
+   "@foot_fl_target": {
+    "x": [
+     87.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": [
+     118.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_bl_target": {
+    "x": -80.62,
+    "y": 69.12,
+    "rotate": -60.0
+   },
+   "@foot_br_target": {
+    "x": -110.0,
+    "y": 52.0,
+    "rotate": -50.0
+   }
+  },
+  "f2": {
+   "@foot_fl_target": {
+    "x": [
+     45.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": [
+     75.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_bl_target": {
+    "x": -40.0,
+    "y": 84.0,
+    "rotate": -65.0
+   },
+   "@foot_br_target": {
+    "x": -90.62,
+    "y": 69.12,
+    "rotate": -60.0
+   },
+   "@hip": {
+    "y": -34,
+    "rotate": -6
+   },
+   "@trunk[0]": {
+    "rotate": 0
+   },
+   "@chest": {
+    "rotate": -2
+   },
+   "@neck": {
+    "rotate": -4
+   },
+   "@head": {
+    "rotate": 4
+   }
+  },
+  "f3": {
+   "@foot_fl_target": {
+    "x": [
+     2.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": [
+     33.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_bl_target": {
+    "x": 21.88,
+    "y": 90.12,
+    "rotate": -55.6
+   },
+   "@foot_br_target": {
+    "x": -50.0,
+    "y": 84.0,
+    "rotate": -65.0
+   }
+  },
+  "f4": {
+   "@foot_fl_target": {
+    "x": [
+     -40.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": [
+     -9.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_bl_target": {
+    "x": 90.0,
+    "y": 88.0,
+    "rotate": -40.0
+   },
+   "@foot_br_target": {
+    "x": 11.88,
+    "y": 90.12,
+    "rotate": -55.6
+   }
+  },
+  "f5": {
+   "@foot_fl_target": {
+    "x": -73.75,
+    "y": 15.12,
+    "rotate": -10.8
+   },
+   "@foot_fr_target": {
+    "x": [
+     -52.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_bl_target": {
+    "x": 152.25,
+    "y": 73.25,
+    "rotate": -21.8
+   },
+   "@foot_br_target": {
+    "x": 80.0,
+    "y": 88.0,
+    "rotate": -40.0
+   },
+   "root": {
+    "y": 0
+   },
+   "@hip": {
+    "y": -24,
+    "rotate": 2
+   },
+   "@trunk[0]": {
+    "rotate": -6
+   },
+   "@chest": {
+    "rotate": -4
+   },
+   "@neck": {
+    "rotate": -4
+   },
+   "@head": {
+    "rotate": 4
+   }
+  },
+  "f6": {
+   "@foot_fl_target": {
+    "x": -110.0,
+    "y": 34.0,
+    "rotate": -24.8
+   },
+   "@foot_fr_target": {
+    "x": -85.75,
+    "y": 15.12,
+    "rotate": -8.5
+   },
+   "@foot_bl_target": {
+    "x": 200.0,
+    "y": 54.0,
+    "rotate": -5.0
+   },
+   "@foot_br_target": {
+    "x": 142.25,
+    "y": 73.25,
+    "rotate": -21.8
+   },
+   "root": {
+    "y": 30
+   },
+   "@hip": {
+    "y": -30,
+    "rotate": 8
+   },
+   "@trunk[0]": {
+    "rotate": -12
+   },
+   "@chest": {
+    "rotate": -6
+   },
+   "@neck": {
+    "rotate": -2
+   },
+   "@head": {
+    "rotate": 4
+   }
+  },
+  "f7": {
+   "@foot_fl_target": {
+    "x": -130.0,
+    "y": 49.88,
+    "rotate": -38.0
+   },
+   "@foot_fr_target": {
+    "x": -122.0,
+    "y": 34.0,
+    "rotate": -19.5
+   },
+   "@foot_bl_target": {
+    "x": 214.0,
+    "y": 22.0,
+    "rotate": 8.0
+   },
+   "@foot_br_target": {
+    "x": 190.0,
+    "y": 54.0,
+    "rotate": -5.0
+   },
+   "root": {
+    "y": 26
+   }
+  },
+  "f8": {
+   "@foot_fl_target": {
+    "x": -130.0,
+    "y": 64.0,
+    "rotate": -52.2
+   },
+   "@foot_fr_target": {
+    "x": -142.0,
+    "y": 49.88,
+    "rotate": -29.3
+   },
+   "@foot_bl_target": {
+    "x": [
+     210.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": 204.0,
+    "y": 22.0,
+    "rotate": 8.0
+   },
+   "root": {
+    "y": 0
+   },
+   "@hip": {
+    "y": -28,
+    "rotate": 8
+   },
+   "@trunk[0]": {
+    "rotate": -10
+   },
+   "@chest": {
+    "rotate": -6
+   },
+   "@neck": {
+    "rotate": -4
+   },
+   "@head": {
+    "rotate": 4
+   }
+  },
+  "f9": {
+   "@foot_fl_target": {
+    "x": -94.38,
+    "y": 77.0,
+    "rotate": -71.9
+   },
+   "@foot_fr_target": {
+    "x": -142.0,
+    "y": 64.0,
+    "rotate": -38.9
+   },
+   "@foot_bl_target": {
+    "x": [
+     167.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     200.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f10": {
+   "@foot_fl_target": {
+    "x": -40.0,
+    "y": 84.0,
+    "rotate": -70.0
+   },
+   "@foot_fr_target": {
+    "x": -106.38,
+    "y": 77.0,
+    "rotate": -49.0
+   },
+   "@foot_bl_target": {
+    "x": [
+     125.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     157.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@hip": {
+    "y": -34,
+    "rotate": 2
+   },
+   "@trunk[0]": {
+    "rotate": -2
+   },
+   "@chest": {
+    "rotate": -1
+   },
+   "@neck": {
+    "rotate": -11
+   },
+   "@head": {
+    "rotate": 4
+   }
+  },
+  "f11": {
+   "@foot_fl_target": {
+    "x": 26.75,
+    "y": 78.12,
+    "rotate": -43.1
+   },
+   "@foot_fr_target": {
+    "x": -52.0,
+    "y": 84.0,
+    "rotate": -55.4
+   },
+   "@foot_bl_target": {
+    "x": [
+     82.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     115.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f12": {
+   "@foot_fl_target": {
+    "x": 90.0,
+    "y": 66.0,
+    "rotate": -15.0
+   },
+   "@foot_fr_target": {
+    "x": 14.75,
+    "y": 78.12,
+    "rotate": -43.1
+   },
+   "@foot_bl_target": {
+    "x": [
+     40.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     72.5,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f13": {
+   "@foot_fl_target": {
+    "x": 129.75,
+    "y": 51.25,
+    "rotate": 3.9
+   },
+   "@foot_fr_target": {
+    "x": 78.0,
+    "y": 66.0,
+    "rotate": -15.0
+   },
+   "@foot_bl_target": {
+    "x": -7.5,
+    "y": 13.62,
+    "rotate": -11.7
+   },
+   "@foot_br_target": {
+    "x": [
+     30.0,
+     "linear"
+    ],
+    "y": 0,
+    "rotate": 0
+   },
+   "root": {
+    "y": 0
+   },
+   "@hip": {
+    "y": -20,
+    "rotate": -5
+   },
+   "@trunk[0]": {
+    "rotate": 3
+   },
+   "@chest": {
+    "rotate": 4
+   },
+   "@neck": {
+    "rotate": -14
+   },
+   "@head": {
+    "rotate": 4
+   }
+  },
+  "f14": {
+   "@foot_fl_target": {
+    "x": 152.0,
+    "y": 36.0,
+    "rotate": 15.0
+   },
+   "@foot_fr_target": {
+    "x": 117.75,
+    "y": 51.25,
+    "rotate": 3.9
+   },
+   "@foot_bl_target": {
+    "x": -60.0,
+    "y": 30.0,
+    "rotate": -26.6
+   },
+   "@foot_br_target": {
+    "x": -17.5,
+    "y": 13.62,
+    "rotate": -16.1
+   },
+   "root": {
+    "y": 28
+   },
+   "@hip": {
+    "y": -14,
+    "rotate": -10
+   },
+   "@trunk[0]": {
+    "rotate": 6
+   },
+   "@chest": {
+    "rotate": 8
+   },
+   "@neck": {
+    "rotate": -16
+   },
+   "@head": {
+    "rotate": 4
+   }
+  },
+  "f15": {
+   "@foot_fl_target": {
+    "x": 142.0,
+    "y": 14.0,
+    "rotate": 8.0
+   },
+   "@foot_fr_target": {
+    "x": 140.0,
+    "y": 36.0,
+    "rotate": 15.0
+   },
+   "@foot_bl_target": {
+    "x": -90.0,
+    "y": 40.88,
+    "rotate": -37.6
+   },
+   "@foot_br_target": {
+    "x": -70.0,
+    "y": 30.0,
+    "rotate": -35.0
+   },
+   "root": {
+    "y": 16
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "calm",
+    "f0"
+   ]
+  },
+  {
+   "frame": 1,
+   "pose": "f1"
+  },
+  {
+   "frame": 2,
+   "pose": "f2"
+  },
+  {
+   "frame": 3,
+   "pose": "f3"
+  },
+  {
+   "frame": 4,
+   "pose": "f4"
+  },
+  {
+   "frame": 5,
+   "pose": "f5"
+  },
+  {
+   "frame": 6,
+   "pose": "f6"
+  },
+  {
+   "frame": 7,
+   "pose": "f7"
+  },
+  {
+   "frame": 8,
+   "pose": "f8"
+  },
+  {
+   "frame": 9,
+   "pose": "f9"
+  },
+  {
+   "frame": 10,
+   "pose": "f10"
+  },
+  {
+   "frame": 11,
+   "pose": "f11"
+  },
+  {
+   "frame": 12,
+   "pose": "f12"
+  },
+  {
+   "frame": 13,
+   "pose": "f13"
+  },
+  {
+   "frame": 14,
+   "pose": "f14"
+  },
+  {
+   "frame": 15,
+   "pose": "f15"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@tail[0]",
+    "@tail[1]",
+    "@tail[2]",
+    "@tail[3]"
+   ],
+   "delay": 1,
+   "gain": 0.8
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@mane"
+   ],
+   "amp": 2,
+   "period": 16,
+   "lag": 2,
+   "gain": 1.3
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@mane"
+   ],
+   "amp": 1.4,
+   "period": 8,
+   "lag": 1,
+   "gain": 1.4,
+   "phase": 90
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@tail"
+   ],
+   "amp": 2.5,
+   "period": 16,
+   "lag": 2,
+   "gain": 1.3
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@tail"
+   ],
+   "amp": 1.5,
+   "period": 8,
+   "lag": 2,
+   "gain": 1.3,
+   "phase": 45
+  },
+  {
+   "type": "event",
+   "frame": 0,
+   "name": "step"
+  },
+  {
+   "type": "event",
+   "frame": 8,
+   "name": "step"
+  }
+ ]
+}

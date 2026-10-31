@@ -1,0 +1,253 @@
+{
+ "name": "melt",
+ "fps": 30,
+ "frames": 54,
+ "loop": false,
+ "notes": "Defeat: a last jolt, wings fold, drops with gravity, lands in a squash, bounces once, sinks flat and holds (game adds steam and puddle).",
+ "poses": {
+  "jolt": {
+   "@wing_b[0]": {
+    "rotate": -30.6
+   },
+   "@wing_f[0]": {
+    "rotate": 28.2
+   },
+   "@hip": {
+    "x": -6,
+    "y": 8,
+    "rotate": 10
+   },
+   "@head": {
+    "rotate": 10
+   }
+  },
+  "fall": {
+   "@wing_b[0]": {
+    "rotate": 0
+   },
+   "@wing_f[0]": {
+    "rotate": 0
+   },
+   "@hip": {
+    "x": -4,
+    "y": -84.0,
+    "rotate": -6
+   },
+   "@head": {
+    "rotate": -6
+   },
+   "@trunk[0]": {
+    "sx": 1.08,
+    "sy": 0.94
+   }
+  },
+  "land": {
+   "@foot_f": {
+    "rotate": 70
+   },
+   "@foot_b": {
+    "rotate": -60
+   },
+   "@hip": {
+    "x": -2,
+    "y": -140,
+    "rotate": 0
+   },
+   "@head": {
+    "rotate": -10
+   },
+   "@trunk[0]": {
+    "sx": 0.68,
+    "sy": 1.3
+   }
+  },
+  "bounce": {
+   "@hip": {
+    "y": -130
+   },
+   "@trunk[0]": {
+    "sx": 0.9,
+    "sy": 1.1
+   },
+   "@head": {
+    "rotate": -4
+   }
+  },
+  "flat": {
+   "@foot_f": {
+    "rotate": 70
+   },
+   "@foot_b": {
+    "rotate": -60
+   },
+   "@hip": {
+    "x": -2,
+    "y": -144,
+    "rotate": 0
+   },
+   "@head": {
+    "rotate": -14
+   },
+   "@trunk[0]": {
+    "sx": 0.64,
+    "sy": 1.34
+   }
+  },
+  "breathe": {
+   "@foot_f": {
+    "rotate": 70
+   },
+   "@foot_b": {
+    "rotate": -60
+   },
+   "@hip": {
+    "y": -143
+   },
+   "@trunk[0]": {
+    "sx": 0.66,
+    "sy": 1.32
+   },
+   "@head": {
+    "rotate": -13
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": "flap_up",
+   "amount": 0.3
+  },
+  {
+   "frame": 3,
+   "pose": "jolt",
+   "ease": "out"
+  },
+  {
+   "frame": 9,
+   "pose": "jolt",
+   "amount": 0.8,
+   "ease": "hold"
+  },
+  {
+   "frame": 14,
+   "pose": "fall",
+   "ease": "in"
+  },
+  {
+   "frame": 20,
+   "pose": "land",
+   "ease": "in"
+  },
+  {
+   "frame": 25,
+   "pose": "bounce",
+   "ease": "out"
+  },
+  {
+   "frame": 30,
+   "pose": "land",
+   "amount": 0.95
+  },
+  {
+   "frame": 42,
+   "pose": "flat",
+   "ease": "inOut"
+  },
+  {
+   "frame": 54,
+   "pose": "breathe",
+   "ease": "inOut"
+  }
+ ],
+ "layers": [
+  {
+   "type": "squash",
+   "bone": "@trunk[0]",
+   "at": [
+    {
+     "frame": 20,
+     "amount": 0.08,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "settle",
+   "bone": "@head",
+   "frame": 20,
+   "amp": 6,
+   "freq": 2.5,
+   "decay": 4
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 2,
+     "part": "eyes--hurt"
+    },
+    {
+     "frame": 28,
+     "part": "eyes--closed"
+    }
+   ]
+  },
+  {
+   "type": "swap",
+   "slot": "mouth",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "mouth"
+    },
+    {
+     "frame": 2,
+     "part": "mouth--open"
+    },
+    {
+     "frame": 28,
+     "part": "mouth"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 20,
+   "name": "land"
+  },
+  {
+   "type": "swap",
+   "slot": "wing_b",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "wing_b"
+    },
+    {
+     "frame": 10,
+     "part": "wing_b--folded"
+    }
+   ]
+  },
+  {
+   "type": "swap",
+   "slot": "wing_f",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "wing_f"
+    },
+    {
+     "frame": 10,
+     "part": "wing_f--folded"
+    }
+   ]
+  }
+ ]
+}

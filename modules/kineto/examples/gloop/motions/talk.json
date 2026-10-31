@@ -1,0 +1,46 @@
+{
+ "name": "talk",
+ "fps": 30,
+ "frames": 60,
+ "loop": true,
+ "notes": "Chatty king, 2 s. Bobs on the beat; the front noodle gestures out on the first phrase, the back one on the second. Mouth shapes land off the bob.",
+ "poses": {
+  "a": { "@hip": { "sx": 1.03, "sy": 0.97 }, "@trunk[0]": { "rotate": -2 }, "@head": { "rotate": -3 } },
+  "b": { "@hip": { "sx": 0.98, "sy": 1.02 }, "@trunk[0]": { "rotate": 1 }, "@head": { "rotate": 3 } },
+  "front_point": {
+   "@arm_f[0]": { "rotate": 18 }, "@arm_f[1]": { "rotate": 22 }, "@arm_f[2]": { "rotate": 30 }
+  },
+  "front_open": {
+   "@arm_f[0]": { "rotate": -6 }, "@arm_f[1]": { "rotate": -2 }, "@arm_f[2]": { "rotate": 12 }
+  },
+  "back_up": {
+   "@arm_b[0]": { "rotate": -26 }, "@arm_b[1]": { "rotate": -20 }, "@arm_b[2]": { "rotate": -26 }
+  },
+  "back_open": {
+   "@arm_b[0]": { "rotate": 6 }, "@arm_b[1]": { "rotate": -4 }, "@arm_b[2]": { "rotate": -12 }
+  }
+ },
+ "keys": [
+  { "frame": 0, "pose": ["rest", "a"] },
+  { "frame": 8, "pose": ["b", "front_point"] },
+  { "frame": 16, "pose": ["a", "front_open"] },
+  { "frame": 24, "pose": ["b", "front_point"], "amount": 0.8 },
+  { "frame": 30, "pose": ["rest", "a"], "only": ["arm_f_1", "arm_f_2", "arm_f_3", "base", "body", "top"] },
+  { "frame": 38, "pose": ["b", "back_up"] },
+  { "frame": 46, "pose": ["a", "back_open"] },
+  { "frame": 53, "pose": ["b", "back_up"], "amount": 0.7 }
+ ],
+ "layers": [
+  { "type": "overlap", "chain": ["@arm_f[0]", "@arm_f[1]", "@arm_f[2]"], "delay": 2, "channels": ["rotate"] },
+  { "type": "overlap", "chain": ["@arm_b[0]", "@arm_b[1]", "@arm_b[2]"], "delay": 2, "channels": ["rotate"] },
+  {
+   "type": "swap", "slot": "mouth",
+   "keys": [{ "frame": 0, "part": "mouth--open" }, { "frame": 5, "part": "mouth" }, { "frame": 9, "part": "mouth--o" },
+    { "frame": 15, "part": "mouth--open" }, { "frame": 20, "part": "mouth" }, { "frame": 26, "part": "mouth--o" },
+    { "frame": 30, "part": "mouth" }, { "frame": 36, "part": "mouth--open" }, { "frame": 41, "part": "mouth--o" },
+    { "frame": 46, "part": "mouth--open" }, { "frame": 51, "part": "mouth" }, { "frame": 55, "part": "mouth--open" }]
+  },
+  { "type": "swap", "slot": "eyes", "keys": [{ "frame": 0, "part": "eyes" }, { "frame": 44, "part": "eyes--happy" },
+   { "frame": 52, "part": "eyes" }] }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "attack", "fps": 30, "frames": 30, "loop": false,
+  "notes": "Pounce, 1 s. Crouch low with rump up and tail high, leap in an arc with front paws reaching, slam both front paws down on the target (hit on contact), spring back home and settle.",
+  "poses": {
+    "crouch": { "root": { "x": -10, "y": 0 }, "@hip": { "y": -18, "rotate": -5 }, "@chest": { "rotate": -3 }, "@head": { "rotate": 6 }, "@ear_l[0]": { "rotate": -8 }, "@ear_r[0]": { "rotate": -8 }, "@tail[0]": { "rotate": -18 },
+      "@foot_bl_target": { "x": -4, "y": 0 }, "@foot_br_target": { "x": -4, "y": 0 }, "@foot_fl_target": { "x": -8, "y": 0 }, "@foot_fr_target": { "x": -8, "y": 0 } },
+    "leap": { "root": { "x": 50, "y": 70 }, "@hip": { "y": 0, "rotate": 12 }, "@chest": { "rotate": 3 }, "@head": { "rotate": -10 }, "@ear_l[0]": { "rotate": 18 }, "@ear_r[0]": { "rotate": 20 }, "@tail[0]": { "rotate": 10 },
+      "@foot_bl_target": { "x": -34, "y": 14 }, "@foot_br_target": { "x": -34, "y": 14 }, "@foot_fl_target": { "x": 50, "y": 28 }, "@foot_fr_target": { "x": 50, "y": 34 } },
+    "slam": { "root": { "x": 96, "y": 18 }, "@hip": { "y": 4, "rotate": -12 }, "@chest": { "rotate": -4 }, "@head": { "rotate": 10 }, "@ear_l[0]": { "rotate": 6 }, "@ear_r[0]": { "rotate": 6 }, "@tail[0]": { "rotate": -6 },
+      "@foot_bl_target": { "x": -10, "y": 20 }, "@foot_br_target": { "x": -10, "y": 20 }, "@foot_fl_target": { "x": 60, "y": -18 }, "@foot_fr_target": { "x": 60, "y": -18 } },
+    "pin": { "root": { "x": 96, "y": 0 }, "@hip": { "y": -16, "rotate": -6 }, "@head": { "rotate": 4 },
+      "@foot_bl_target": { "x": 0, "y": 0 }, "@foot_br_target": { "x": 0, "y": 0 }, "@foot_fl_target": { "x": 56, "y": 0 }, "@foot_fr_target": { "x": 56, "y": 0 } },
+    "hopback": { "root": { "x": 44, "y": 40 }, "@hip": { "y": 0, "rotate": 4 }, "@head": { "rotate": -2 }, "@tail[0]": { "rotate": 6 },
+      "@foot_bl_target": { "x": 6, "y": 14 }, "@foot_br_target": { "x": 6, "y": 14 }, "@foot_fl_target": { "x": 14, "y": 18 }, "@foot_fr_target": { "x": 14, "y": 20 } },
+    "land": { "root": { "x": 0, "y": 0 }, "@hip": { "y": -16, "rotate": -2 }, "@head": { "rotate": 4 }, "@tail[0]": { "rotate": 0 },
+      "@foot_bl_target": { "x": 0, "y": 0 }, "@foot_br_target": { "x": 0, "y": 0 }, "@foot_fl_target": { "x": 0, "y": 0 }, "@foot_fr_target": { "x": 0, "y": 0 } }
+  },
+  "keys": [
+    { "frame": 0, "pose": "rest" },
+    { "frame": 8, "pose": "crouch", "ease": "hold" },
+    { "frame": 11, "pose": "leap", "ease": "out" },
+    { "frame": 13, "pose": ["slam", "shout"], "ease": "in" },
+    { "frame": 17, "pose": "pin", "ease": "out" },
+    { "frame": 21, "pose": "hopback", "ease": "out" },
+    { "frame": 25, "pose": "land", "ease": "in" },
+    { "frame": 30, "pose": "rest", "ease": "inOut" }
+  ],
+  "layers": [
+    { "type": "overlap", "chain": ["@chest", "@neck", "@head"], "delay": 1 },
+    { "type": "squash", "bone": "@head", "at": [{ "frame": 8, "amount": 0.05, "width": 4 }, { "frame": 14, "amount": 0.07, "width": 3 }] },
+    { "type": "shake", "bone": "@hip", "from": 13, "to": 17, "amp": 2.5 },
+    { "type": "swap", "slot": "mouth", "keys": [{ "frame": 0, "part": "mouth" }, { "frame": 12, "part": "mouth--open" }, { "frame": 20, "part": "mouth" }] },
+    { "type": "event", "frame": 10, "name": "step" },
+    { "type": "event", "frame": 13, "name": "hit" },
+    { "type": "event", "frame": 25, "name": "step" }
+  ]
+}

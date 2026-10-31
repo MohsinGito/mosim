@@ -1,0 +1,339 @@
+{
+ "name": "loop",
+ "fps": 30,
+ "frames": 60,
+ "loop": false,
+ "notes": "Loop-the-loop, 2 s. Dips and coils, launches forward and flies a full 480 px vertical loop; the body bends into a ring that chases the head round, the tail whipping out last. It levels off, unrolls as it glides, and drifts home. The hip ends at 360 deg (same as 0), so nothing unwinds.",
+ "poses": {
+  "dip": {
+   "@hip": {
+    "wx": -30,
+    "wy": -50,
+    "rotate": -14
+   },
+   "@head": {
+    "rotate": -8
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "glide": {
+   "@hip": {
+    "wx": 120,
+    "wy": -10,
+    "rotate": 360
+   },
+   "@head": {
+    "rotate": -4
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "home": {
+   "@hip": {
+    "wx": 40,
+    "wy": -6,
+    "rotate": 357
+   },
+   "@head": {
+    "rotate": 2
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "arc0": {
+   "@hip": {
+    "wx": 150,
+    "wy": 0,
+    "rotate": 0
+   },
+   "@head": {
+    "rotate": 0
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "arc45": {
+   "@hip": {
+    "wx": 320,
+    "wy": 70,
+    "rotate": 45
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "arc90": {
+   "@hip": {
+    "wx": 390,
+    "wy": 240,
+    "rotate": 90
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@jaw": {
+    "rotate": -8
+   }
+  },
+  "arc135": {
+   "@hip": {
+    "wx": 320,
+    "wy": 410,
+    "rotate": 135
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@jaw": {
+    "rotate": -8
+   }
+  },
+  "arc180": {
+   "@hip": {
+    "wx": 150,
+    "wy": 480,
+    "rotate": 180
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@jaw": {
+    "rotate": -8
+   }
+  },
+  "arc225": {
+   "@hip": {
+    "wx": -20,
+    "wy": 410,
+    "rotate": 225
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@jaw": {
+    "rotate": -8
+   }
+  },
+  "arc270": {
+   "@hip": {
+    "wx": -90,
+    "wy": 240,
+    "rotate": 270
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@jaw": {
+    "rotate": -8
+   }
+  },
+  "arc315": {
+   "@hip": {
+    "wx": -20,
+    "wy": 70,
+    "rotate": 315
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "arc360": {
+   "@hip": {
+    "wx": 150,
+    "wy": 0,
+    "rotate": 360
+   },
+   "@head": {
+    "rotate": 0
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "level": {
+   "@hip": {
+    "wx": 0,
+    "wy": 0,
+    "rotate": 360
+   },
+   "@head": {
+    "rotate": 0
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "body_rest",
+    "rest"
+   ]
+  },
+  {
+   "frame": 8,
+   "pose": [
+    "body_coil",
+    "dip"
+   ],
+   "ease": "hold"
+  },
+  {
+   "frame": 12,
+   "pose": [
+    "body_stream",
+    "arc0"
+   ],
+   "ease": "in"
+  },
+  {
+   "frame": 14,
+   "pose": [
+    "body_stream",
+    "arc45"
+   ]
+  },
+  {
+   "frame": 16,
+   "pose": [
+    "body_ring",
+    "arc90"
+   ]
+  },
+  {
+   "frame": 18,
+   "pose": [
+    "body_ring",
+    "arc135"
+   ]
+  },
+  {
+   "frame": 21,
+   "pose": [
+    "body_ring",
+    "arc180"
+   ]
+  },
+  {
+   "frame": 24,
+   "pose": [
+    "body_ring",
+    "arc225"
+   ]
+  },
+  {
+   "frame": 26,
+   "pose": [
+    "body_ring",
+    "arc270"
+   ]
+  },
+  {
+   "frame": 28,
+   "pose": [
+    "body_ring",
+    "arc315"
+   ]
+  },
+  {
+   "frame": 30,
+   "pose": [
+    "body_ring",
+    "arc360"
+   ]
+  },
+  {
+   "frame": 35,
+   "pose": [
+    "body_ring",
+    "glide"
+   ],
+   "amount": 0.5
+  },
+  {
+   "frame": 42,
+   "pose": [
+    "body_stream",
+    "glide"
+   ]
+  },
+  {
+   "frame": 52,
+   "pose": [
+    "body_rest",
+    "home"
+   ]
+  },
+  {
+   "frame": 60,
+   "pose": [
+    "body_rest",
+    "level"
+   ],
+   "ease": "out"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@trunk"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "settle",
+   "bone": "@head",
+   "frame": 31,
+   "amp": 5,
+   "freq": 2.5,
+   "decay": 5
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 6,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 10,
+     "part": "eyes"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 12,
+   "name": "whoosh"
+  },
+  {
+   "type": "event",
+   "frame": 21,
+   "name": "apex"
+  },
+  {
+   "type": "event",
+   "frame": 31,
+   "name": "whoosh"
+  }
+ ]
+}

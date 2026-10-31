@@ -1,0 +1,118 @@
+{
+ "name": "fly",
+ "fps": 30,
+ "frames": 36,
+ "loop": true,
+ "notes": "Forward flight, 1.2 s. Body streams out behind and swims: a strong wave travels head to tail. The neck bobs, the head holds its line, the whiskers blow back in the wind.",
+ "poses": {
+  "f_up": {
+   "@hip": {
+    "wy": 20,
+    "rotate": -3
+   },
+   "@head": {
+    "rotate": 4
+   },
+   "@jaw": {
+    "rotate": 0
+   }
+  },
+  "f_down": {
+   "@hip": {
+    "wy": -16,
+    "rotate": 4
+   },
+   "@head": {
+    "rotate": -3
+   },
+   "@jaw": {
+    "rotate": -3
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "body_stream",
+    "f_up"
+   ]
+  },
+  {
+   "frame": 18,
+   "pose": [
+    "body_stream",
+    "f_down"
+   ]
+  }
+ ],
+ "layers": [
+  {
+   "type": "wave",
+   "chain": [
+    "@trunk"
+   ],
+   "amp": 7,
+   "period": 36,
+   "lag": 3.5,
+   "gain": 1.07
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@whisker_f"
+   ],
+   "amp": 4,
+   "period": 18,
+   "lag": 3
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@whisker_b"
+   ],
+   "amp": 4,
+   "period": 18,
+   "lag": 3,
+   "phase": 90
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@head"
+   ],
+   "delay": 4,
+   "channels": [
+    "rotate"
+   ]
+  },
+  {
+   "type": "physics",
+   "keys": [
+    {
+     "frame": 0,
+     "wind": -14
+    }
+   ]
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 24,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 27,
+     "part": "eyes"
+    }
+   ]
+  }
+ ]
+}

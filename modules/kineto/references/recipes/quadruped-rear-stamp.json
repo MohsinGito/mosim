@@ -1,0 +1,240 @@
+{
+ "name": "skill",
+ "fps": 30,
+ "frames": 30,
+ "loop": false,
+ "notes": "Spark Burst, 1 s. Rocks back, rears up tall on the back legs with front paws high, hangs a beat, then stamps both front paws down hard (event hit: the game bursts sparks on the target and shakes). Bounce and settle.",
+ "poses": {
+  "gather": {
+   "@hip": {
+    "y": -14,
+    "rotate": -3,
+    "x": -4
+   },
+   "@head": {
+    "rotate": 4
+   },
+   "@tail[0]": {
+    "rotate": -8
+   },
+   "@foot_fl_target": {
+    "x": 0,
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  "rear": {
+   "@hip": {
+    "y": -4,
+    "rotate": 30,
+    "x": -10
+   },
+   "@chest": {
+    "rotate": 4
+   },
+   "@head": {
+    "rotate": -22
+   },
+   "@ear_l[0]": {
+    "rotate": 10
+   },
+   "@ear_r[0]": {
+    "rotate": 10
+   },
+   "@tail[0]": {
+    "rotate": 18
+   },
+   "@foot_fl_target": {
+    "x": 30,
+    "y": 120
+   },
+   "@foot_fr_target": {
+    "x": 36,
+    "y": 112
+   }
+  },
+  "hang": {
+   "@hip": {
+    "rotate": 33
+   },
+   "@head": {
+    "rotate": -25
+   },
+   "@foot_fl_target": {
+    "x": 34,
+    "y": 130
+   },
+   "@foot_fr_target": {
+    "x": 40,
+    "y": 120
+   }
+  },
+  "stamp": {
+   "@hip": {
+    "y": -18,
+    "rotate": -5,
+    "x": 10
+   },
+   "@chest": {
+    "rotate": -3
+   },
+   "@head": {
+    "rotate": 8
+   },
+   "@ear_l[0]": {
+    "rotate": -6
+   },
+   "@ear_r[0]": {
+    "rotate": -6
+   },
+   "@tail[0]": {
+    "rotate": -6
+   },
+   "@foot_fl_target": {
+    "x": 22,
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": 22,
+    "y": 0
+   }
+  },
+  "bounce": {
+   "@hip": {
+    "y": -6,
+    "rotate": 2,
+    "x": 8
+   },
+   "@head": {
+    "rotate": -2
+   }
+  },
+  "home": {
+   "@foot_fl_target": {
+    "x": 0,
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": 0,
+    "y": 0
+   },
+   "@hip": {
+    "x": 0
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": "rest"
+  },
+  {
+   "frame": 4,
+   "pose": "gather"
+  },
+  {
+   "frame": 11,
+   "pose": [
+    "rear",
+    "shout"
+   ],
+   "ease": "out"
+  },
+  {
+   "frame": 15,
+   "pose": "hang",
+   "ease": "hold"
+  },
+  {
+   "frame": 18,
+   "pose": "stamp",
+   "ease": "in"
+  },
+  {
+   "frame": 22,
+   "pose": "bounce",
+   "ease": "out"
+  },
+  {
+   "frame": 30,
+   "pose": [
+    "rest",
+    "home"
+   ],
+   "ease": "inOut"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@chest",
+    "@neck",
+    "@head"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "squash",
+   "bone": "@head",
+   "at": [
+    {
+     "frame": 18,
+     "amount": 0.08,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "shake",
+   "bone": "@hip",
+   "from": 18,
+   "to": 22,
+   "amp": 3
+  },
+  {
+   "type": "swap",
+   "slot": "mouth",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "mouth"
+    },
+    {
+     "frame": 9,
+     "part": "mouth--open"
+    },
+    {
+     "frame": 24,
+     "part": "mouth"
+    }
+   ]
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 17,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 21,
+     "part": "eyes"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 18,
+   "name": "hit"
+  }
+ ]
+}

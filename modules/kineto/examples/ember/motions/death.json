@@ -1,0 +1,375 @@
+{
+ "name": "death",
+ "fps": 30,
+ "frames": 52,
+ "loop": false,
+ "notes": "Death, 1.7 s. Knocked back, staggers, front legs buckle and slide forward (the paws splay on purpose), the rump drops and the head hits the ground with a bounce. Mane and tail gutter and shrink. Ends still. Cues: hurt (0), extinguish (18), hit (26).",
+ "poses": {
+  "recoil": {
+   "@hip": {
+    "x": -22,
+    "y": -18,
+    "rotate": 4
+   },
+   "@neck": {
+    "rotate": 12
+   },
+   "@head": {
+    "rotate": 10
+   },
+   "@ear_l[0]": {
+    "rotate": 30
+   },
+   "@ear_r[0]": {
+    "rotate": 34
+   },
+   "@tail[0]": {
+    "rotate": 12
+   },
+   "@mane[0]": {
+    "rotate": 12,
+    "sx": 0.95,
+    "sy": 0.86
+   },
+   "@foot_fl_target": {
+    "x": -14,
+    "y": 14,
+    "rotate": -10
+   },
+   "@foot_fr_target": {
+    "x": -10,
+    "y": 10,
+    "rotate": -8
+   },
+   "@foot_bl_target": {
+    "x": 0,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": 0,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "stagger": {
+   "@hip": {
+    "x": -14,
+    "y": -34,
+    "rotate": -2
+   },
+   "@chest": {
+    "rotate": -3
+   },
+   "@neck": {
+    "rotate": -12
+   },
+   "@head": {
+    "rotate": -10
+   },
+   "@ear_l[0]": {
+    "rotate": 20
+   },
+   "@ear_r[0]": {
+    "rotate": 22
+   },
+   "@tail[0]": {
+    "rotate": 18
+   },
+   "@mane[0]": {
+    "rotate": 8,
+    "sx": 0.92,
+    "sy": 0.85
+   },
+   "@foot_fl_target": {
+    "x": -4,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": -18,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "buckle": {
+   "@hip": {
+    "x": -6,
+    "y": -90,
+    "rotate": -9
+   },
+   "@chest": {
+    "rotate": -4
+   },
+   "@neck": {
+    "rotate": -24
+   },
+   "@head": {
+    "rotate": -2
+   },
+   "@tail[0]": {
+    "rotate": 24
+   },
+   "@mane[0]": {
+    "rotate": 10,
+    "sx": 0.85,
+    "sy": 0.76
+   },
+   "@foot_fl_target": {
+    "x": 90,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": 70,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_bl_target": {
+    "x": -6,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": -6,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "drop": {
+   "@hip": {
+    "x": 0,
+    "y": -170,
+    "rotate": -3
+   },
+   "@trunk[0]": {
+    "rotate": 0
+   },
+   "@chest": {
+    "rotate": -2
+   },
+   "@neck": {
+    "rotate": -38
+   },
+   "@head": {
+    "rotate": 12
+   },
+   "@ear_l[0]": {
+    "rotate": 32
+   },
+   "@ear_r[0]": {
+    "rotate": 36
+   },
+   "@tail[0]": {
+    "rotate": 34
+   },
+   "@mane[0]": {
+    "rotate": 14,
+    "sx": 0.72,
+    "sy": 0.6
+   },
+   "@foot_fl_target": {
+    "x": 230,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_fr_target": {
+    "x": 200,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_bl_target": {
+    "x": -150,
+    "y": 0,
+    "rotate": 0
+   },
+   "@foot_br_target": {
+    "x": -120,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "bounce": {
+   "@hip": {
+    "y": -160,
+    "rotate": -2
+   },
+   "@neck": {
+    "rotate": -33
+   },
+   "@head": {
+    "rotate": 8
+   }
+  },
+  "still": {
+   "@hip": {
+    "y": -168,
+    "rotate": -3
+   },
+   "@neck": {
+    "rotate": -38
+   },
+   "@head": {
+    "rotate": 12
+   },
+   "@tail[0]": {
+    "rotate": 36
+   },
+   "@mane[0]": {
+    "rotate": 16,
+    "sx": 0.62,
+    "sy": 0.5
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "calm"
+   ]
+  },
+  {
+   "frame": 2,
+   "pose": [
+    "recoil",
+    "hurt"
+   ],
+   "ease": "snap"
+  },
+  {
+   "frame": 10,
+   "pose": "stagger"
+  },
+  {
+   "frame": 18,
+   "pose": [
+    "buckle",
+    "hurt"
+   ],
+   "ease": "in"
+  },
+  {
+   "frame": 26,
+   "pose": "drop",
+   "ease": "in"
+  },
+  {
+   "frame": 30,
+   "pose": "bounce",
+   "ease": "out"
+  },
+  {
+   "frame": 34,
+   "pose": "drop",
+   "ease": "in"
+  },
+  {
+   "frame": 48,
+   "pose": "still",
+   "ease": "out"
+  },
+  {
+   "frame": 52,
+   "pose": "still"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@chest",
+    "@neck",
+    "@head"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@tail[0]",
+    "@tail[1]",
+    "@tail[2]",
+    "@tail[3]"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "squash",
+   "bone": "@head",
+   "at": [
+    {
+     "frame": 27,
+     "amount": 0.08,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "shake",
+   "bone": "@hip",
+   "from": 26,
+   "to": 31,
+   "amp": 3
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@mane"
+   ],
+   "amp": 1.5,
+   "period": 8,
+   "lag": 1,
+   "gain": 1.4,
+   "to": 40
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@tail"
+   ],
+   "amp": 2,
+   "period": 10,
+   "lag": 2,
+   "gain": 1.3,
+   "to": 40
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 2,
+     "part": "eyes--closed"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 18,
+   "name": "step"
+  },
+  {
+   "type": "event",
+   "frame": 26,
+   "name": "hit"
+  },
+  {
+   "type": "event",
+   "frame": 0,
+   "name": "hurt"
+  },
+  {
+   "type": "event",
+   "frame": 18,
+   "name": "extinguish"
+  }
+ ]
+}

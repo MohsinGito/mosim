@@ -1,0 +1,366 @@
+{
+ "name": "walk",
+ "fps": 30,
+ "frames": 20,
+ "loop": true,
+ "notes": "Trot, in place, 0.67 s. Diagonal pairs move together (near front with far back). Planted paws slide back at a constant speed, swinging paws arc up. Body dips on each contact and rocks a little; head trails; the big tail sways and lags on physics.",
+ "poses": {
+  "f0": {
+   "@foot_fl_target": {
+    "x": [
+     22.0,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     22.0,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": -22.0,
+    "y": 0.0
+   },
+   "@foot_bl_target": {
+    "x": -22.0,
+    "y": 0.0
+   }
+  },
+  "f2": {
+   "@foot_fl_target": {
+    "x": [
+     13.2,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     13.2,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": -17.42,
+    "y": 11.5
+   },
+   "@foot_bl_target": {
+    "x": -17.42,
+    "y": 11.5
+   }
+  },
+  "f4": {
+   "@foot_fl_target": {
+    "x": [
+     4.4,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     4.4,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": -6.51,
+    "y": 17.3
+   },
+   "@foot_bl_target": {
+    "x": -6.51,
+    "y": 17.3
+   }
+  },
+  "f6": {
+   "@foot_fl_target": {
+    "x": [
+     -4.4,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     -4.4,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": 6.51,
+    "y": 17.3
+   },
+   "@foot_bl_target": {
+    "x": 6.51,
+    "y": 17.3
+   }
+  },
+  "f8": {
+   "@foot_fl_target": {
+    "x": [
+     -13.2,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_br_target": {
+    "x": [
+     -13.2,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_fr_target": {
+    "x": 17.42,
+    "y": 11.5
+   },
+   "@foot_bl_target": {
+    "x": 17.42,
+    "y": 11.5
+   }
+  },
+  "f10": {
+   "@foot_fl_target": {
+    "x": -22.0,
+    "y": 0.0
+   },
+   "@foot_br_target": {
+    "x": -22.0,
+    "y": 0.0
+   },
+   "@foot_fr_target": {
+    "x": [
+     22.0,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_bl_target": {
+    "x": [
+     22.0,
+     "linear"
+    ],
+    "y": 0
+   }
+  },
+  "f12": {
+   "@foot_fl_target": {
+    "x": -17.42,
+    "y": 11.5
+   },
+   "@foot_br_target": {
+    "x": -17.42,
+    "y": 11.5
+   },
+   "@foot_fr_target": {
+    "x": [
+     13.2,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_bl_target": {
+    "x": [
+     13.2,
+     "linear"
+    ],
+    "y": 0
+   }
+  },
+  "f14": {
+   "@foot_fl_target": {
+    "x": -6.51,
+    "y": 17.3
+   },
+   "@foot_br_target": {
+    "x": -6.51,
+    "y": 17.3
+   },
+   "@foot_fr_target": {
+    "x": [
+     4.4,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_bl_target": {
+    "x": [
+     4.4,
+     "linear"
+    ],
+    "y": 0
+   }
+  },
+  "f16": {
+   "@foot_fl_target": {
+    "x": 6.51,
+    "y": 17.3
+   },
+   "@foot_br_target": {
+    "x": 6.51,
+    "y": 17.3
+   },
+   "@foot_fr_target": {
+    "x": [
+     -4.4,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_bl_target": {
+    "x": [
+     -4.4,
+     "linear"
+    ],
+    "y": 0
+   }
+  },
+  "f18": {
+   "@foot_fl_target": {
+    "x": 17.42,
+    "y": 11.5
+   },
+   "@foot_br_target": {
+    "x": 17.42,
+    "y": 11.5
+   },
+   "@foot_fr_target": {
+    "x": [
+     -13.2,
+     "linear"
+    ],
+    "y": 0
+   },
+   "@foot_bl_target": {
+    "x": [
+     -13.2,
+     "linear"
+    ],
+    "y": 0
+   }
+  },
+  "down": {
+   "@hip": {
+    "y": -12.0,
+    "rotate": 0
+   },
+   "@chest": {
+    "rotate": -1
+   },
+   "@head": {
+    "rotate": 2
+   }
+  },
+  "upA": {
+   "@hip": {
+    "y": -4.2,
+    "rotate": 1.5
+   },
+   "@chest": {
+    "rotate": 0.5
+   },
+   "@head": {
+    "rotate": -1
+   }
+  },
+  "upB": {
+   "@hip": {
+    "y": -4.2,
+    "rotate": -1.5
+   },
+   "@chest": {
+    "rotate": 0.5
+   },
+   "@head": {
+    "rotate": -1
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "f0",
+    "down"
+   ]
+  },
+  {
+   "frame": 2,
+   "pose": "f2"
+  },
+  {
+   "frame": 4,
+   "pose": "f4"
+  },
+  {
+   "frame": 6,
+   "pose": "f6"
+  },
+  {
+   "frame": 8,
+   "pose": "f8"
+  },
+  {
+   "frame": 10,
+   "pose": [
+    "f10",
+    "down"
+   ]
+  },
+  {
+   "frame": 12,
+   "pose": "f12"
+  },
+  {
+   "frame": 14,
+   "pose": "f14"
+  },
+  {
+   "frame": 16,
+   "pose": "f16"
+  },
+  {
+   "frame": 18,
+   "pose": "f18"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@chest",
+    "@neck",
+    "@head"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@tail"
+   ],
+   "amp": 3,
+   "period": 20,
+   "lag": 3,
+   "gain": 1.3
+  },
+  {
+   "type": "event",
+   "frame": 0,
+   "name": "step"
+  },
+  {
+   "type": "event",
+   "frame": 10,
+   "name": "step"
+  }
+ ]
+}

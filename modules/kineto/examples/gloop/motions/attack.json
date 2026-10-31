@@ -1,0 +1,296 @@
+{
+ "name": "attack",
+ "fps": 30,
+ "frames": 32,
+ "loop": false,
+ "notes": "Stretchy jelly punch, 1.07 s. Leans back and raises the front noodle, squinting. 2-frame strike: the arm shoots out to nearly twice its length (hit, at the fist), the body follows. Overshoots, snaps back short, wobbles home.",
+ "poses": {
+  "wind": {
+   "@hip": {
+    "sx": 0.9,
+    "sy": 1.08,
+    "wy": 0
+   },
+   "@trunk[0]": {
+    "rotate": 9
+   },
+   "@head": {
+    "rotate": 6
+   },
+   "@arm_f[0]": {
+    "rotate": 62,
+    "sx": 0.85
+   },
+   "@arm_f[1]": {
+    "rotate": 34
+   },
+   "@arm_f[2]": {
+    "rotate": 30
+   },
+   "@arm_b[0]": {
+    "rotate": 18
+   },
+   "@arm_b[1]": {
+    "rotate": 6
+   },
+   "@arm_b[2]": {
+    "rotate": 4
+   }
+  },
+  "strike": {
+   "@hip": {
+    "sx": 0.94,
+    "sy": 1.06,
+    "wy": 0
+   },
+   "@trunk[0]": {
+    "rotate": -11
+   },
+   "@head": {
+    "rotate": -4
+   },
+   "@arm_f[0]": {
+    "rotate": 4,
+    "sx": 1.85
+   },
+   "@arm_f[1]": {
+    "rotate": -2
+   },
+   "@arm_f[2]": {
+    "rotate": -2
+   },
+   "@arm_b[0]": {
+    "rotate": -18
+   },
+   "@arm_b[1]": {
+    "rotate": -14
+   },
+   "@arm_b[2]": {
+    "rotate": -10
+   }
+  },
+  "reach": {
+   "@trunk[0]": {
+    "rotate": -13
+   },
+   "@arm_f[0]": {
+    "rotate": 2,
+    "sx": 2.0
+   },
+   "@arm_f[1]": {
+    "rotate": -4
+   },
+   "@arm_f[2]": {
+    "rotate": -8
+   }
+  },
+  "snapback": {
+   "@hip": {
+    "sx": 1.06,
+    "sy": 0.95
+   },
+   "@trunk[0]": {
+    "rotate": 4
+   },
+   "@head": {
+    "rotate": 2
+   },
+   "@arm_f[0]": {
+    "rotate": -22,
+    "sx": 0.8
+   },
+   "@arm_f[1]": {
+    "rotate": -26
+   },
+   "@arm_f[2]": {
+    "rotate": -20
+   },
+   "@arm_b[0]": {
+    "rotate": 28
+   }
+  },
+  "recover": {
+   "@hip": {
+    "sx": 0.98,
+    "sy": 1.02
+   },
+   "@trunk[0]": {
+    "rotate": -1
+   },
+   "@arm_f[0]": {
+    "rotate": -34,
+    "sx": 1.04
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "calm"
+   ]
+  },
+  {
+   "frame": 4,
+   "pose": "wind",
+   "amount": 0.6,
+   "ease": "out"
+  },
+  {
+   "frame": 10,
+   "pose": [
+    "wind",
+    "focus"
+   ],
+   "ease": "hold"
+  },
+  {
+   "frame": 12,
+   "pose": [
+    "strike",
+    "shout"
+   ],
+   "ease": "in"
+  },
+  {
+   "frame": 15,
+   "pose": "reach",
+   "ease": "out"
+  },
+  {
+   "frame": 19,
+   "pose": [
+    "snapback",
+    "calm"
+   ],
+   "ease": "inOut"
+  },
+  {
+   "frame": 24,
+   "pose": "recover"
+  },
+  {
+   "frame": 32,
+   "pose": [
+    "rest",
+    "calm"
+   ],
+   "ease": "inOut"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@trunk[0]",
+    "@head"
+   ],
+   "delay": 1,
+   "channels": [
+    "rotate"
+   ]
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@arm_b[0]",
+    "@arm_b[1]",
+    "@arm_b[2]"
+   ],
+   "delay": 2,
+   "channels": [
+    "rotate"
+   ]
+  },
+  {
+   "type": "drift",
+   "bones": [
+    "@head"
+   ],
+   "from": 5,
+   "to": 10,
+   "amp": 0.8
+  },
+  {
+   "type": "settle",
+   "bone": "@trunk[0]",
+   "frame": 19,
+   "amp": 5,
+   "freq": 4,
+   "decay": 6
+  },
+  {
+   "type": "physics",
+   "name": "phys_arm_f_1",
+   "keys": [
+    {
+     "frame": 0,
+     "mix": 1
+    },
+    {
+     "frame": 9,
+     "mix": 0.15
+    },
+    {
+     "frame": 18,
+     "mix": 0.15
+    },
+    {
+     "frame": 26,
+     "mix": 1
+    }
+   ]
+  },
+  {
+   "type": "physics",
+   "name": "phys_arm_f_2",
+   "keys": [
+    {
+     "frame": 0,
+     "mix": 1
+    },
+    {
+     "frame": 9,
+     "mix": 0.3
+    },
+    {
+     "frame": 18,
+     "mix": 0.3
+    },
+    {
+     "frame": 26,
+     "mix": 1
+    }
+   ]
+  },
+  {
+   "type": "physics",
+   "name": "phys_arm_f_3",
+   "keys": [
+    {
+     "frame": 0,
+     "mix": 1
+    },
+    {
+     "frame": 9,
+     "mix": 0.3
+    },
+    {
+     "frame": 18,
+     "mix": 0.3
+    },
+    {
+     "frame": 26,
+     "mix": 1
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 12,
+   "name": "hit"
+  }
+ ]
+}

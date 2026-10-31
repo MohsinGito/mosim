@@ -1,0 +1,31 @@
+ember.png
+size: 2048, 1024
+filter: Linear, Linear
+mane
+bounds: 2, 2, 366, 461
+leg_fl
+bounds: 370, 2, 162, 414
+leg_bl
+bounds: 534, 2, 196, 395
+tail
+bounds: 732, 2, 431, 348
+leg_fr
+bounds: 1165, 2, 191, 347
+leg_br
+bounds: 1358, 2, 126, 320
+body
+bounds: 1486, 2, 461, 226
+head
+bounds: 2, 465, 261, 174
+ear_l
+bounds: 265, 465, 109, 163
+ear_r
+bounds: 376, 465, 69, 115
+jaw
+bounds: 447, 465, 126, 51
+eyes
+bounds: 575, 465, 99, 37
+eyes--angry
+bounds: 676, 465, 99, 37
+eyes--closed
+bounds: 777, 465, 99, 17

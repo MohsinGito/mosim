@@ -1,0 +1,63 @@
+ronin.png
+size: 1024, 1024
+filter: Linear, Linear
+katana
+bounds: 2, 2, 242, 293
+torso
+bounds: 246, 2, 158, 264
+torso--armor
+bounds: 406, 2, 158, 264
+thigh_f
+bounds: 566, 2, 93, 247
+thigh_f--armor
+bounds: 661, 2, 93, 247
+thigh_b
+bounds: 756, 2, 90, 242
+thigh_b--armor
+bounds: 848, 2, 90, 242
+shin_f
+bounds: 940, 2, 74, 235
+shin_b
+bounds: 2, 297, 78, 231
+head
+bounds: 82, 297, 182, 225
+upperarm_f
+bounds: 266, 297, 124, 182
+upperarm_f--armor
+bounds: 392, 297, 124, 182
+upperarm_b
+bounds: 518, 297, 120, 176
+upperarm_b--armor
+bounds: 640, 297, 120, 176
+forearm_f
+bounds: 762, 297, 83, 148
+forearm_b
+bounds: 847, 297, 72, 147
+hat--straw
+bounds: 2, 530, 272, 122
+scarf
+bounds: 276, 530, 418, 115
+foot_f
+bounds: 696, 530, 120, 80
+foot_b
+bounds: 818, 530, 103, 77
+hat--oni_mask
+bounds: 2, 654, 112, 73
+hand_b
+bounds: 116, 654, 55, 66
+hand_f
+bounds: 173, 654, 48, 63
+hand_f--fist
+bounds: 223, 654, 48, 63
+eyes
+bounds: 273, 654, 104, 28
+eyes--closed
+bounds: 379, 654, 104, 28
+eyes--happy
+bounds: 485, 654, 104, 28
+eyes--hurt
+bounds: 591, 654, 104, 28
+mouth--open
+bounds: 697, 654, 35, 27
+mouth
+bounds: 734, 654, 30, 12

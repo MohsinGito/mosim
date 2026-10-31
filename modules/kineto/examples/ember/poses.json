@@ -1,0 +1,24 @@
+{
+ "rest": {
+  "root": { "x": 0, "y": 0 },
+  "@hip": { "x": 0, "y": 0, "rotate": 0 },
+  "@trunk[0]": { "rotate": 0 },
+  "@chest": { "rotate": 0 },
+  "@neck": { "rotate": 0 },
+  "@head": { "rotate": 0 },
+  "@jaw": { "rotate": 0 },
+  "@ear_l[0]": { "rotate": 0 },
+  "@ear_r[0]": { "rotate": 0 },
+  "@tail[0]": { "rotate": 0 },
+  "@mane[0]": { "rotate": 0, "sx": 1, "sy": 1 },
+  "@foot_fl_target": { "x": 0, "y": 0, "rotate": 0 },
+  "@foot_fr_target": { "x": 0, "y": 0, "rotate": 0 },
+  "@foot_bl_target": { "x": 0, "y": 0, "rotate": 0 },
+  "@foot_br_target": { "x": 0, "y": 0, "rotate": 0 }
+ },
+ "calm": { "@jaw": { "rotate": 0 }, "$swap": { "eyes": "eyes" } },
+ "snarl": { "@jaw": { "rotate": -10 }, "$swap": { "eyes": "eyes--angry" } },
+ "bite": { "@jaw": { "rotate": -30 }, "$swap": { "eyes": "eyes--angry" } },
+ "roar": { "@jaw": { "rotate": -34 }, "$swap": { "eyes": "eyes--angry" } },
+ "hurt": { "@jaw": { "rotate": -16 }, "$swap": { "eyes": "eyes--closed" } }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "hit",
+  "fps": 30,
+  "frames": 18,
+  "loop": false,
+  "notes": "Hit from the front. Snap back in 2f (no anticipation: it's a reaction), wobble, recover. Flash the body white-ish on impact.",
+  "poses": {
+    "rest": { "@hip": { "x": 0, "y": 0 }, "@trunk[0]": { "rotate": 0 }, "@head": { "rotate": 0 }, "@arm_f[0]": { "rotate": 0 }, "@arm_b[0]": { "rotate": 0 } },
+    "recoil": { "@hip": { "x": -9, "y": -4 }, "@trunk[0]": { "rotate": 18 }, "@head": { "rotate": 14 }, "@arm_f[0]": { "rotate": -35 }, "@arm_b[0]": { "rotate": -25 } },
+    "catch": { "@hip": { "x": -6, "y": -6 }, "@trunk[0]": { "rotate": 6 }, "@head": { "rotate": 2 }, "@arm_f[0]": { "rotate": -10 }, "@arm_b[0]": { "rotate": -8 } }
+  },
+  "keys": [
+    { "frame": 0, "pose": "rest" },
+    { "frame": 2, "pose": "recoil", "ease": "snap" },
+    { "frame": 8, "pose": "catch", "ease": "out" },
+    { "frame": 18, "pose": "rest", "ease": "inOut" }
+  ],
+  "layers": [
+    { "type": "overlap", "chain": ["@arm_f[0]", "@arm_f[1]"], "delay": 2 },
+    { "type": "settle", "bone": "@head", "frame": 2, "amp": 6, "freq": 3, "decay": 6 },
+    { "type": "squash", "bone": "@trunk[0]", "at": [{ "frame": 2, "amount": 0.07, "width": 3 }] },
+    { "type": "color", "slot": "torso", "keys": [{ "frame": 0, "color": "ffffffff" }, { "frame": 1, "color": "ff9c9cff" }, { "frame": 6, "color": "ffffffff" }] },
+    { "type": "color", "slot": "head", "keys": [{ "frame": 0, "color": "ffffffff" }, { "frame": 1, "color": "ff9c9cff" }, { "frame": 6, "color": "ffffffff" }] },
+    { "type": "swap", "slot": "eyes", "keys": [{ "frame": 0, "part": "eyes" }, { "frame": 1, "part": "eyes--closed" }, { "frame": 9, "part": "eyes" }] }
+  ]
+}

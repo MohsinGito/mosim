@@ -1,0 +1,530 @@
+{
+ "name": "mothra",
+ "canvas": [
+  1024,
+  1024
+ ],
+ "origin": [
+  572,
+  1000
+ ],
+ "scale": 1,
+ "fps": 30,
+ "bones": [
+  {
+   "name": "hip",
+   "parent": "root",
+   "at": [
+    568,
+    690
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "hip",
+   "at": [
+    568,
+    690
+   ],
+   "to": [
+    568,
+    568
+   ]
+  },
+  {
+   "name": "chest",
+   "parent": "torso",
+   "at": [
+    568,
+    568
+   ],
+   "to": [
+    568,
+    446
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "at": [
+    568,
+    446
+   ],
+   "to": [
+    560,
+    150
+   ],
+   "setup": [
+    568,
+    526
+   ]
+  },
+  {
+   "name": "eyes",
+   "parent": "head",
+   "at": [
+    569,
+    319
+   ]
+  },
+  {
+   "name": "mouth",
+   "parent": "head",
+   "at": [
+    598,
+    358
+   ]
+  },
+  {
+   "name": "upperarm_b",
+   "parent": "chest",
+   "at": [
+    478,
+    513
+   ],
+   "to": [
+    439,
+    610
+   ]
+  },
+  {
+   "name": "forearm_b",
+   "parent": "upperarm_b",
+   "at": [
+    439,
+    610
+   ],
+   "to": [
+    400,
+    706
+   ]
+  },
+  {
+   "name": "upperarm_f",
+   "parent": "chest",
+   "at": [
+    666,
+    509
+   ],
+   "to": [
+    713,
+    596
+   ]
+  },
+  {
+   "name": "forearm_f",
+   "parent": "upperarm_f",
+   "at": [
+    713,
+    596
+   ],
+   "to": [
+    761,
+    682
+   ]
+  },
+  {
+   "name": "hand_f",
+   "parent": "forearm_f",
+   "at": [
+    761,
+    682
+   ],
+   "to": [
+    805,
+    662
+   ]
+  },
+  {
+   "name": "thigh_b",
+   "parent": "hip",
+   "at": [
+    535,
+    690
+   ],
+   "to": [
+    505,
+    790
+   ]
+  },
+  {
+   "name": "shin_b",
+   "parent": "thigh_b",
+   "at": [
+    505,
+    790
+   ],
+   "to": [
+    470,
+    880
+   ]
+  },
+  {
+   "name": "foot_b",
+   "parent": "shin_b",
+   "at": [
+    470,
+    880
+   ],
+   "to": [
+    455,
+    905
+   ]
+  },
+  {
+   "name": "thigh_f",
+   "parent": "hip",
+   "at": [
+    600,
+    712
+   ],
+   "to": [
+    640,
+    820
+   ]
+  },
+  {
+   "name": "shin_f",
+   "parent": "thigh_f",
+   "at": [
+    640,
+    820
+   ],
+   "to": [
+    680,
+    935
+   ]
+  },
+  {
+   "name": "foot_f",
+   "parent": "shin_f",
+   "at": [
+    680,
+    935
+   ],
+   "to": [
+    700,
+    965
+   ]
+  },
+  {
+   "name": "wing_f_1",
+   "parent": "chest",
+   "at": [
+    484,
+    515
+   ],
+   "to": [
+    350,
+    430
+   ]
+  },
+  {
+   "name": "wing_f_2",
+   "parent": "wing_f_1",
+   "at": [
+    350,
+    430
+   ],
+   "to": [
+    210,
+    340
+   ]
+  },
+  {
+   "name": "wing_f_3",
+   "parent": "wing_f_2",
+   "at": [
+    210,
+    340
+   ],
+   "to": [
+    70,
+    250
+   ]
+  },
+  {
+   "name": "wing_b_1",
+   "parent": "chest",
+   "at": [
+    625,
+    489
+   ],
+   "to": [
+    760,
+    420
+   ]
+  },
+  {
+   "name": "wing_b_2",
+   "parent": "wing_b_1",
+   "at": [
+    760,
+    420
+   ],
+   "to": [
+    880,
+    330
+   ]
+  },
+  {
+   "name": "wing_b_3",
+   "parent": "wing_b_2",
+   "at": [
+    880,
+    330
+   ],
+   "to": [
+    990,
+    240
+   ]
+  },
+  {
+   "name": "staff",
+   "parent": "hand_f",
+   "at": [
+    810,
+    674
+   ],
+   "to": [
+    838,
+    200
+   ]
+  },
+  {
+   "name": "lantern",
+   "parent": "staff",
+   "at": [
+    840,
+    345
+   ]
+  },
+  {
+   "name": "antenna_b",
+   "parent": "head",
+   "at": [
+    565,
+    269
+   ],
+   "to": [
+    520,
+    80
+   ]
+  },
+  {
+   "name": "antenna_f",
+   "parent": "head",
+   "at": [
+    672,
+    259
+   ],
+   "to": [
+    690,
+    60
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "part": "wing_b",
+   "bone": "wing_b_1",
+   "mesh": {
+    "bones": [
+     "wing_b_1",
+     "wing_b_2",
+     "wing_b_3"
+    ]
+   }
+  },
+  {
+   "part": "wing_f",
+   "bone": "wing_f_1",
+   "mesh": {
+    "bones": [
+     "wing_f_1",
+     "wing_f_2",
+     "wing_f_3"
+    ]
+   }
+  },
+  {
+   "part": "leg_b",
+   "bone": "thigh_b",
+   "mesh": {
+    "bones": [
+     "thigh_b",
+     "shin_b",
+     "foot_b"
+    ]
+   }
+  },
+  {
+   "part": "leg_f",
+   "bone": "thigh_f",
+   "mesh": {
+    "bones": [
+     "thigh_f",
+     "shin_f",
+     "foot_f"
+    ]
+   }
+  },
+  {
+   "part": "torso",
+   "bone": "torso",
+   "mesh": {
+    "bones": [
+     "torso",
+     "chest"
+    ]
+   }
+  },
+  {
+   "part": "arm_b",
+   "bone": "upperarm_b",
+   "mesh": {
+    "bones": [
+     "upperarm_b",
+     "forearm_b"
+    ]
+   }
+  },
+  {
+   "part": "staff",
+   "bone": "staff"
+  },
+  {
+   "part": "arm_f",
+   "bone": "upperarm_f",
+   "mesh": {
+    "bones": [
+     "upperarm_f",
+     "forearm_f"
+    ]
+   }
+  },
+  {
+   "part": "hand_f",
+   "bone": "hand_f"
+  },
+  {
+   "part": "head",
+   "bone": "head"
+  },
+  {
+   "part": "antenna_b",
+   "bone": "antenna_b"
+  },
+  {
+   "part": "antenna_f",
+   "bone": "antenna_f"
+  },
+  {
+   "part": "eyes",
+   "bone": "eyes"
+  },
+  {
+   "part": "mouth",
+   "bone": "mouth"
+  }
+ ],
+ "ik": [],
+ "physics": [
+  {
+   "bone": "antenna_b",
+   "inertia": 0.5,
+   "strength": 90,
+   "damping": 0.8
+  },
+  {
+   "bone": "antenna_f",
+   "inertia": 0.5,
+   "strength": 80,
+   "damping": 0.8
+  },
+  {
+   "bone": "wing_f_3",
+   "inertia": 0.3,
+   "strength": 150,
+   "damping": 0.85
+  },
+  {
+   "bone": "wing_b_3",
+   "inertia": 0.3,
+   "strength": 150,
+   "damping": 0.85
+  },
+  {
+   "bone": "shin_b",
+   "inertia": 0.45,
+   "strength": 120,
+   "damping": 0.85
+  },
+  {
+   "bone": "shin_f",
+   "inertia": 0.45,
+   "strength": 110,
+   "damping": 0.85
+  }
+ ],
+ "roles": {
+  "hip": "hip",
+  "trunk": [
+   "torso",
+   "chest"
+  ],
+  "head": "head",
+  "eyes": "eyes",
+  "mouth": "mouth",
+  "arm_f": [
+   "upperarm_f",
+   "forearm_f"
+  ],
+  "hand_f": "hand_f",
+  "arm_b": [
+   "upperarm_b",
+   "forearm_b"
+  ],
+  "leg_f": [
+   "thigh_f",
+   "shin_f"
+  ],
+  "leg_b": [
+   "thigh_b",
+   "shin_b"
+  ],
+  "foot_f": "foot_f",
+  "foot_b": "foot_b",
+  "wing_f": [
+   "wing_f_1",
+   "wing_f_2",
+   "wing_f_3"
+  ],
+  "wing_b": [
+   "wing_b_1",
+   "wing_b_2",
+   "wing_b_3"
+  ],
+  "ear_f": [
+   "antenna_f"
+  ],
+  "ear_b": [
+   "antenna_b"
+  ],
+  "staff": "staff"
+ },
+ "events": {
+  "flap": {},
+  "gather": {},
+  "release": {},
+  "swing": {},
+  "hit": {},
+  "hurt": {},
+  "fall": {},
+  "land": {},
+  "plant": {},
+  "fade": {},
+  "twirl": {},
+  "cheer": {}
+ }
+}

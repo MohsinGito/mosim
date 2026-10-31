@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Klin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22kg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a78bfa%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234fd1ff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16%202.5%2028%209.25v13.5L16%2029.5%204%2022.75V9.25Z%22%20fill%3D%22none%22%20stroke%3D%22url%28%23kg%29%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M12.5%2010v12M12.5%2016.5l7-6.5M15%2014.2l5.5%207.8%22%20fill%3D%22none%22%20stroke%3D%22url%28%23kg%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E" />
+</head>
+<body data-view="home">
+  <main class="k-dock" id="dock"></main>
+  <footer class="statusbar" id="statusbar"></footer>
+
+  <template id="tpl-build">
+      <header class="top">
+        <label class="select-wrap" title="Version">
+          <span class="sr-only">Version</span>
+          <select id="version"></select>
+        </label>
+        <nav class="stages" id="stages" aria-label="Stages"></nav>
+        <div class="spacer"></div>
+        <div id="runner-pill" class="pill"><span class="dot"></span><span class="label">—</span></div>
+        <div class="controls" id="controls"></div>
+      </header>
+      <div class="body">
+        <section class="stage" id="stage" aria-label="Phase canvas">
+          <div class="banners" id="banners"></div>
+          <div class="viewport" id="viewport">
+            <div class="world" id="world">
+              <svg class="edges" id="edges"></svg>
+              <div class="nodes" id="nodes"></div>
+            </div>
+          </div>
+          <div class="canvas-tools">
+            <button class="icon-btn" data-zoom="out" aria-label="Zoom out"></button>
+            <span class="zoom-label" id="zoom-label">100%</span>
+            <button class="icon-btn" data-zoom="in" aria-label="Zoom in"></button>
+            <span class="sep"></span>
+            <button class="icon-btn" data-zoom="fit" aria-label="Fit to screen"></button>
+          </div>
+          <div class="legend">
+            <span><i class="lg lg-done"></i>Done</span>
+            <span><i class="lg lg-active"></i>Running</span>
+            <span><i class="lg lg-wait"></i>Waiting</span>
+            <span><i class="lg lg-failed"></i>Failed</span>
+            <span><i class="lg lg-todo"></i>To do</span>
+          </div>
+        </section>
+        <aside class="side" aria-label="Details">
+          <nav class="tabs" role="tablist">
+            <button role="tab" data-tab="chat"></button>
+            <button role="tab" data-tab="plan"></button>
+            <button role="tab" data-tab="art"></button>
+            <button role="tab" data-tab="qa"></button>
+            <button role="tab" data-tab="cost"></button>
+            <button role="tab" data-tab="logs"></button>
+          </nav>
+          <div class="panel" id="panel-chat" data-panel="chat"></div>
+          <div class="panel" id="panel-plan" data-panel="plan" hidden></div>
+          <div class="panel" id="panel-art" data-panel="art" hidden></div>
+          <div class="panel" id="panel-qa" data-panel="qa" hidden></div>
+          <div class="panel" id="panel-cost" data-panel="cost" hidden></div>
+          <div class="panel" id="panel-logs" data-panel="logs" hidden></div>
+        </aside>
+      </div>
+    </template>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Art review"></div>
+  <dialog id="confirm" class="modal">
+    <form method="dialog">
+      <h3></h3>
+      <p></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" value="cancel">Cancel</button>
+        <button class="btn btn-primary" value="ok" data-ok>Confirm</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+  <aside class="drawer" id="drawer" hidden aria-label="Agent"></aside>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

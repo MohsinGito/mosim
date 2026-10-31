@@ -1,0 +1,54 @@
+{
+ "name": "walk",
+ "fps": 30,
+ "frames": 24,
+ "loop": true,
+ "notes": "Bouncy scoot, 0.8 s, two little hops. Squash on contact (step), lean in and stretch up, short float. Arms pump in turn and drag behind; physics adds the jiggle.",
+ "poses": {
+  "contact": {
+   "@hip": { "sx": 0.84, "sy": 1.14, "wy": 0 },
+   "@trunk[0]": { "rotate": -3 },
+   "@head": { "rotate": -2 }
+  },
+  "push": {
+   "@hip": { "sx": 1.14, "sy": 0.9, "wy": 26 },
+   "@trunk[0]": { "rotate": -8 },
+   "@head": { "rotate": 2 }
+  },
+  "float": {
+   "@hip": { "sx": 1.04, "sy": 0.97, "wy": 46 },
+   "@trunk[0]": { "rotate": -6 },
+   "@head": { "rotate": 3 }
+  },
+  "drop": {
+   "@hip": { "sx": 1.02, "sy": 0.99, "wy": 18 },
+   "@trunk[0]": { "rotate": -4 }
+  },
+  "front_up": {
+   "@arm_f[0]": { "rotate": 6 }, "@arm_f[1]": { "rotate": 8 }, "@arm_f[2]": { "rotate": 10 },
+   "@arm_b[0]": { "rotate": 52 }, "@arm_b[1]": { "rotate": 16 }, "@arm_b[2]": { "rotate": 8 }
+  },
+  "back_up": {
+   "@arm_f[0]": { "rotate": -50 }, "@arm_f[1]": { "rotate": -18 }, "@arm_f[2]": { "rotate": -8 },
+   "@arm_b[0]": { "rotate": -4 }, "@arm_b[1]": { "rotate": -10 }, "@arm_b[2]": { "rotate": -12 }
+  }
+ },
+ "keys": [
+  { "frame": 0, "pose": ["rest", "contact", "front_up", "calm"] },
+  { "frame": 3, "pose": "push" },
+  { "frame": 6, "pose": "float", "ease": "out" },
+  { "frame": 9, "pose": "drop", "ease": "in" },
+  { "frame": 12, "pose": ["contact", "back_up"], "ease": "in" },
+  { "frame": 15, "pose": "push" },
+  { "frame": 18, "pose": "float", "ease": "out" },
+  { "frame": 21, "pose": "drop", "ease": "in" }
+ ],
+ "layers": [
+  { "type": "overlap", "chain": ["@hip", "@trunk[0]", "@head"], "delay": 1, "channels": ["rotate"] },
+  { "type": "overlap", "chain": ["@arm_f[0]", "@arm_f[1]", "@arm_f[2]"], "delay": 2, "channels": ["rotate"] },
+  { "type": "overlap", "chain": ["@arm_b[0]", "@arm_b[1]", "@arm_b[2]"], "delay": 2, "channels": ["rotate"] },
+  { "type": "wave", "chain": ["@crown"], "amp": 1.5, "period": 12 },
+  { "type": "event", "frame": 0, "name": "step" },
+  { "type": "event", "frame": 12, "name": "step" }
+ ]
+}

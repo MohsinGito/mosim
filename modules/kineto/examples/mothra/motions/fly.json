@@ -1,0 +1,51 @@
+{
+ "name": "fly",
+ "fps": 30,
+ "frames": 36,
+ "loop": true,
+ "notes": "Forward flight, in place, 1.2 s. Leans into the flight with the head held level to look ahead. Three strong beats, bigger and faster than the hover. Legs, antennae and the free arm stream back and trail; the body surges after each beat. Cue: flap on each downstroke.",
+ "poses": {
+  "cruise": {
+   "@hip": { "wx": 10, "wy": 90, "rotate": -16 },
+   "@trunk[0]": { "rotate": -3 },
+   "@head": { "rotate": 12 },
+   "@arm_b[0]": { "rotate": -28 }, "@arm_b[1]": { "rotate": -12 },
+   "@arm_f[0]": { "rotate": 12 }, "@arm_f[1]": { "rotate": 6 }, "@hand_f": { "rotate": -4 },
+   "@leg_f[0]": { "rotate": -16 }, "@leg_f[1]": { "rotate": -22 }, "@foot_f": { "rotate": -26 },
+   "@leg_b[0]": { "rotate": -30 }, "@leg_b[1]": { "rotate": -18 }, "@foot_b": { "rotate": -24 },
+   "@ear_f[0]": { "rotate": 14 }, "@ear_b[0]": { "rotate": 16 }
+  },
+  "beat_up": {
+   "@wing_f[0]": { "rotate": -24, "sx": 0.94, "sy": 0.8 }, "@wing_f[1]": { "rotate": -8 }, "@wing_f[2]": { "rotate": -6 },
+   "@wing_b[0]": { "rotate": 22, "sx": 0.94, "sy": 0.8 }, "@wing_b[1]": { "rotate": 8 }, "@wing_b[2]": { "rotate": 6 }
+  },
+  "beat_down": {
+   "@wing_f[0]": { "rotate": 24, "sx": 1.04, "sy": 1.06 }, "@wing_f[1]": { "rotate": 9 }, "@wing_f[2]": { "rotate": 7 },
+   "@wing_b[0]": { "rotate": -21, "sx": 1.04, "sy": 1.06 }, "@wing_b[1]": { "rotate": -9 }, "@wing_b[2]": { "rotate": -7 }
+  }
+ },
+ "keys": [
+  { "frame": 0, "pose": ["rest", "cruise", "beat_up", "calm"] },
+  { "frame": 4, "pose": "beat_down", "ease": "in" },
+  { "frame": 12, "pose": "beat_up" },
+  { "frame": 16, "pose": "beat_down", "ease": "in" },
+  { "frame": 24, "pose": "beat_up" },
+  { "frame": 28, "pose": "beat_down", "ease": "in" }
+ ],
+ "layers": [
+  { "type": "overlap", "chain": ["@wing_f[0]", "@wing_f[1]", "@wing_f[2]"], "delay": 1 },
+  { "type": "overlap", "chain": ["@wing_b[0]", "@wing_b[1]", "@wing_b[2]"], "delay": 1 },
+  { "type": "wave", "chain": ["@hip"], "channel": "y", "amp": 12, "period": 12, "phase": -70 },
+  { "type": "wave", "chain": ["@hip"], "amp": 2, "period": 12, "phase": -160 },
+  { "type": "wave", "chain": ["@trunk[0]", "@trunk[1]", "@head"], "amp": 1.2, "period": 12, "lag": 1, "phase": 20 },
+  { "type": "wave", "chain": ["@ear_f"], "amp": 5, "period": 12, "lag": 2, "phase": -90 },
+  { "type": "wave", "chain": ["@ear_b"], "amp": 5, "period": 12, "lag": 3, "phase": -70 },
+  { "type": "wave", "chain": ["@leg_f[0]", "@leg_f[1]", "@foot_f"], "amp": 4, "period": 12, "lag": 2, "gain": 1.3, "phase": 100 },
+  { "type": "wave", "chain": ["@leg_b[0]", "@leg_b[1]", "@foot_b"], "amp": 4, "period": 12, "lag": 2, "gain": 1.3, "phase": 140 },
+  { "type": "wave", "chain": ["@arm_b[0]", "@arm_b[1]"], "amp": 4, "period": 12, "lag": 2, "phase": 90 },
+  { "type": "wave", "chain": ["@arm_f[0]", "@arm_f[1]", "@hand_f"], "amp": 1.5, "period": 12, "lag": 2, "phase": 60 },
+  { "type": "event", "frame": 2, "name": "flap" },
+  { "type": "event", "frame": 14, "name": "flap" },
+  { "type": "event", "frame": 26, "name": "flap" }
+ ]
+}

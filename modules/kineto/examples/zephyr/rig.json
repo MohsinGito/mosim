@@ -1,0 +1,585 @@
+{
+ "name": "zephyr",
+ "canvas": [
+  1024,
+  1024
+ ],
+ "origin": [
+  560,
+  960
+ ],
+ "scale": 1,
+ "fps": 30,
+ "bones": [
+  {
+   "name": "hip",
+   "parent": "root",
+   "at": [
+    745,
+    465
+   ]
+  },
+  {
+   "name": "seg_1",
+   "parent": "hip",
+   "at": [
+    745,
+    465
+   ],
+   "to": [
+    796,
+    576
+   ]
+  },
+  {
+   "name": "seg_2",
+   "parent": "seg_1",
+   "at": [
+    796,
+    576
+   ],
+   "to": [
+    714,
+    653
+   ]
+  },
+  {
+   "name": "seg_3",
+   "parent": "seg_2",
+   "at": [
+    714,
+    653
+   ],
+   "to": [
+    601,
+    602
+   ]
+  },
+  {
+   "name": "seg_4",
+   "parent": "seg_3",
+   "at": [
+    601,
+    602
+   ],
+   "to": [
+    505,
+    643
+   ]
+  },
+  {
+   "name": "seg_5",
+   "parent": "seg_4",
+   "at": [
+    505,
+    643
+   ],
+   "to": [
+    559,
+    754
+   ]
+  },
+  {
+   "name": "seg_6",
+   "parent": "seg_5",
+   "at": [
+    559,
+    754
+   ],
+   "to": [
+    512,
+    860
+   ]
+  },
+  {
+   "name": "seg_7",
+   "parent": "seg_6",
+   "at": [
+    512,
+    860
+   ],
+   "to": [
+    391,
+    874
+   ]
+  },
+  {
+   "name": "seg_8",
+   "parent": "seg_7",
+   "at": [
+    391,
+    874
+   ],
+   "to": [
+    288,
+    805
+   ]
+  },
+  {
+   "name": "seg_9",
+   "parent": "seg_8",
+   "at": [
+    288,
+    805
+   ],
+   "to": [
+    165,
+    790
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "hip",
+   "at": [
+    712,
+    431
+   ],
+   "to": [
+    960,
+    390
+   ]
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "at": [
+    821,
+    390
+   ],
+   "to": [
+    960,
+    430
+   ]
+  },
+  {
+   "name": "eyes",
+   "parent": "head",
+   "at": [
+    837,
+    309
+   ]
+  },
+  {
+   "name": "horn",
+   "parent": "head",
+   "at": [
+    785,
+    225
+   ],
+   "to": [
+    700,
+    100
+   ]
+  },
+  {
+   "name": "ctrl_1",
+   "parent": "hip",
+   "at": [
+    796,
+    576
+   ]
+  },
+  {
+   "name": "ctrl_2",
+   "parent": "hip",
+   "at": [
+    601,
+    602
+   ]
+  },
+  {
+   "name": "ctrl_3",
+   "parent": "hip",
+   "at": [
+    559,
+    754
+   ]
+  },
+  {
+   "name": "ctrl_4",
+   "parent": "hip",
+   "at": [
+    391,
+    874
+   ]
+  },
+  {
+   "name": "ctrl_5",
+   "parent": "hip",
+   "at": [
+    165,
+    790
+   ]
+  },
+  {
+   "name": "whisker_f_1",
+   "parent": "head",
+   "at": [
+    735,
+    330
+   ],
+   "to": [
+    585,
+    339
+   ]
+  },
+  {
+   "name": "whisker_f_2",
+   "parent": "whisker_f_1",
+   "at": [
+    585,
+    339
+   ],
+   "to": [
+    465,
+    344
+   ]
+  },
+  {
+   "name": "whisker_f_3",
+   "parent": "whisker_f_2",
+   "at": [
+    465,
+    344
+   ],
+   "to": [
+    345,
+    299
+   ]
+  },
+  {
+   "name": "whisker_f_4",
+   "parent": "whisker_f_3",
+   "at": [
+    345,
+    299
+   ],
+   "to": [
+    195,
+    292
+   ]
+  },
+  {
+   "name": "whisker_b_1",
+   "parent": "head",
+   "at": [
+    740,
+    306
+   ],
+   "to": [
+    620,
+    298
+   ]
+  },
+  {
+   "name": "whisker_b_2",
+   "parent": "whisker_b_1",
+   "at": [
+    620,
+    298
+   ],
+   "to": [
+    500,
+    290
+   ]
+  },
+  {
+   "name": "whisker_b_3",
+   "parent": "whisker_b_2",
+   "at": [
+    500,
+    290
+   ],
+   "to": [
+    380,
+    235
+   ]
+  },
+  {
+   "name": "whisker_b_4",
+   "parent": "whisker_b_3",
+   "at": [
+    380,
+    235
+   ],
+   "to": [
+    225,
+    220
+   ]
+  }
+ ],
+ "slots": [
+  {
+   "part": "body",
+   "bone": "seg_1",
+   "mesh": {
+    "bones": [
+     "seg_1",
+     "seg_2",
+     "seg_3",
+     "seg_4",
+     "seg_5",
+     "seg_6",
+     "seg_7",
+     "seg_8",
+     "seg_9"
+    ],
+    "detail": 16
+   }
+  },
+  {
+   "part": "whisker_b",
+   "bone": "whisker_b_1",
+   "mesh": {
+    "bones": [
+     "whisker_b_1",
+     "whisker_b_2",
+     "whisker_b_3",
+     "whisker_b_4"
+    ]
+   }
+  },
+  {
+   "part": "horn",
+   "bone": "horn"
+  },
+  {
+   "part": "jaw",
+   "bone": "jaw"
+  },
+  {
+   "part": "head",
+   "bone": "head"
+  },
+  {
+   "part": "eyes",
+   "bone": "eyes"
+  },
+  {
+   "part": "whisker_f",
+   "bone": "whisker_f_1",
+   "mesh": {
+    "bones": [
+     "whisker_f_1",
+     "whisker_f_2",
+     "whisker_f_3",
+     "whisker_f_4"
+    ]
+   }
+  }
+ ],
+ "physics": [
+  {
+   "bone": "seg_4",
+   "inertia": 0.18,
+   "strength": 200,
+   "damping": 0.8
+  },
+  {
+   "bone": "seg_5",
+   "inertia": 0.21,
+   "strength": 186,
+   "damping": 0.8
+  },
+  {
+   "bone": "seg_6",
+   "inertia": 0.24,
+   "strength": 172,
+   "damping": 0.8
+  },
+  {
+   "bone": "seg_7",
+   "inertia": 0.27,
+   "strength": 158,
+   "damping": 0.8
+  },
+  {
+   "bone": "seg_8",
+   "inertia": 0.3,
+   "strength": 144,
+   "damping": 0.8
+  },
+  {
+   "bone": "seg_9",
+   "inertia": 0.33,
+   "strength": 130,
+   "damping": 0.8
+  },
+  {
+   "bone": "whisker_f_2",
+   "inertia": 0.35,
+   "strength": 220,
+   "damping": 0.82
+  },
+  {
+   "bone": "whisker_f_3",
+   "inertia": 0.35,
+   "strength": 180,
+   "damping": 0.82
+  },
+  {
+   "bone": "whisker_f_4",
+   "inertia": 0.35,
+   "strength": 150,
+   "damping": 0.82
+  },
+  {
+   "bone": "whisker_b_2",
+   "inertia": 0.35,
+   "strength": 220,
+   "damping": 0.82
+  },
+  {
+   "bone": "whisker_b_3",
+   "inertia": 0.35,
+   "strength": 180,
+   "damping": 0.82
+  },
+  {
+   "bone": "whisker_b_4",
+   "inertia": 0.35,
+   "strength": 150,
+   "damping": 0.82
+  },
+  {
+   "bone": "horn",
+   "inertia": 0.2,
+   "strength": 250,
+   "damping": 0.8
+  }
+ ],
+ "roles": {
+  "hip": "hip",
+  "trunk": [
+   "seg_1",
+   "seg_2",
+   "seg_3",
+   "seg_4",
+   "seg_5",
+   "seg_6",
+   "seg_7",
+   "seg_8",
+   "seg_9"
+  ],
+  "head": "head",
+  "jaw": "jaw",
+  "eyes": "eyes",
+  "tail": [
+   "seg_6",
+   "seg_7",
+   "seg_8",
+   "seg_9"
+  ],
+  "ctrl": [
+   "ctrl_1",
+   "ctrl_2",
+   "ctrl_3",
+   "ctrl_4",
+   "ctrl_5"
+  ],
+  "whisker_f": [
+   "whisker_f_1",
+   "whisker_f_2",
+   "whisker_f_3",
+   "whisker_f_4"
+  ],
+  "whisker_b": [
+   "whisker_b_1",
+   "whisker_b_2",
+   "whisker_b_3",
+   "whisker_b_4"
+  ]
+ },
+ "events": {
+  "dash": {},
+  "bite": {},
+  "gather": {},
+  "thunder": {},
+  "whoosh": {},
+  "apex": {},
+  "hurt": {},
+  "fall": {},
+  "land": {},
+  "fade": {},
+  "roar": {}
+ },
+ "paths": [
+  {
+   "name": "body_path",
+   "points": [
+    [
+     745,
+     465
+    ],
+    [
+     796,
+     576
+    ],
+    [
+     714,
+     653
+    ],
+    [
+     601,
+     602
+    ],
+    [
+     505,
+     643
+    ],
+    [
+     559,
+     754
+    ],
+    [
+     512,
+     860
+    ],
+    [
+     391,
+     874
+    ],
+    [
+     288,
+     805
+    ],
+    [
+     165,
+     790
+    ]
+   ],
+   "weights": [
+    "ctrl_1",
+    "ctrl_2",
+    "ctrl_3",
+    "ctrl_4",
+    "ctrl_5"
+   ],
+   "bones": [
+    "seg_1",
+    "seg_2",
+    "seg_3",
+    "seg_4",
+    "seg_5",
+    "seg_6",
+    "seg_7",
+    "seg_8",
+    "seg_9"
+   ]
+  }
+ ],
+ "skins": {
+  "path": {
+   "bones": [
+    "ctrl_1",
+    "ctrl_2",
+    "ctrl_3",
+    "ctrl_4",
+    "ctrl_5"
+   ],
+   "constraints": [
+    "body_path"
+   ]
+  }
+ }
+}

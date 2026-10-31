@@ -1,0 +1,182 @@
+{
+ "name": "roar",
+ "fps": 30,
+ "frames": 72,
+ "loop": false,
+ "notes": "Victory roar, 2.4 s. Gathers low, then surges up into a tower, snout to the sky, jaws wide and whiskers flared (roar). The roar shakes the whole body; it holds it, then sinks back, satisfied.",
+ "poses": {
+  "gather": {
+   "@hip": {
+    "wx": -10,
+    "wy": -40,
+    "rotate": -8
+   },
+   "@head": {
+    "rotate": -12
+   },
+   "@jaw": {
+    "rotate": 0
+   },
+   "whisker_f_1": {
+    "rotate": 4
+   },
+   "whisker_b_1": {
+    "rotate": 4
+   }
+  },
+  "rise": {
+   "@hip": {
+    "wx": -20,
+    "wy": 170,
+    "rotate": 18
+   },
+   "@head": {
+    "rotate": 34
+   },
+   "@jaw": {
+    "rotate": -40
+   },
+   "whisker_f_1": {
+    "rotate": -48
+   },
+   "whisker_b_1": {
+    "rotate": -58
+   }
+  },
+  "hold": {
+   "@hip": {
+    "wx": -24,
+    "wy": 180,
+    "rotate": 20
+   },
+   "@head": {
+    "rotate": 30
+   },
+   "@jaw": {
+    "rotate": -36
+   },
+   "whisker_f_1": {
+    "rotate": -44
+   },
+   "whisker_b_1": {
+    "rotate": -52
+   }
+  },
+  "sink": {
+   "@hip": {
+    "wx": 0,
+    "wy": 40,
+    "rotate": 2
+   },
+   "@head": {
+    "rotate": 4
+   },
+   "@jaw": {
+    "rotate": -2
+   },
+   "whisker_f_1": {
+    "rotate": -4
+   },
+   "whisker_b_1": {
+    "rotate": -4
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "body_rest",
+    "rest"
+   ]
+  },
+  {
+   "frame": 10,
+   "pose": [
+    "body_coil",
+    "gather"
+   ],
+   "ease": "hold"
+  },
+  {
+   "frame": 18,
+   "pose": [
+    "body_rear",
+    "rise"
+   ],
+   "ease": "out"
+  },
+  {
+   "frame": 44,
+   "pose": [
+    "body_rear",
+    "hold"
+   ]
+  },
+  {
+   "frame": 58,
+   "pose": [
+    "body_rest",
+    "sink"
+   ]
+  },
+  {
+   "frame": 72,
+   "pose": [
+    "body_rest",
+    "rest"
+   ],
+   "ease": "out"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@trunk"
+   ],
+   "delay": 1.5
+  },
+  {
+   "type": "shake",
+   "bone": "@head",
+   "from": 18,
+   "to": 44,
+   "amp": 3
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@trunk"
+   ],
+   "amp": 1.6,
+   "period": 3,
+   "lag": 1,
+   "from": 18,
+   "to": 44
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 9,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 46,
+     "part": "eyes"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 18,
+   "name": "roar"
+  }
+ ]
+}

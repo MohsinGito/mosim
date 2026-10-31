@@ -1,0 +1,25 @@
+{"canvas": [1024, 1024],
+"parts": [
+  {"part":"body","bbox":[58,389,796,539],"area":168461,"centroid":[495,693.9],"axis":{"angle":-25.6,"ends":[[115.4,875.7],[841.8,527.9]]}},
+  {"part":"cloud_puff","bbox":[63,686,276,211],"area":35961,"centroid":[187.2,792.8],"axis":{"angle":28.8,"ends":[[71.9,729.5],[321.2,866.4]]}},
+  {"part":"eyes--closed","bbox":[775,294,133,36],"area":1396,"centroid":[838,309.2],"axis":{"angle":-4,"ends":[[775.5,313.6],[907.6,304.3]]}},
+  {"part":"eyes","bbox":[775,275,133,67],"area":4128,"centroid":[840.2,309],"axis":{"angle":-2,"ends":[[775.7,311.3],[908,306.6]]}},
+  {"part":"head","bbox":[574,154,398,330],"area":70670,"centroid":[759.7,319.7],"axis":{"angle":13.6,"ends":[[561.2,271.5],[974.4,371.9]]}},
+  {"part":"horn","bbox":[628,79,195,183],"area":10881,"centroid":[742,176],"axis":{"angle":47.1,"ends":[[641.3,67.6],[812.8,252.2]]}},
+  {"part":"jaw","bbox":[759,361,207,96],"area":8037,"centroid":[855.6,409.9],"axis":{"angle":16.6,"ends":[[759.6,381.3],[957.7,440.4]]}},
+  {"part":"lightning","bbox":[785,434,196,185],"area":12582,"centroid":[894.6,524.1],"axis":{"angle":55.7,"ends":[[821.5,417.1],[942.1,593.7]]}},
+  {"part":"whisker_b","bbox":[220,210,560,121],"area":10842,"centroid":[514.4,273.1],"axis":{"angle":11.1,"ends":[[224.6,216.3],[778.8,324.9]]}},
+  {"part":"whisker_f","bbox":[186,280,588,83],"area":11179,"centroid":[495.5,323.4],"axis":{"angle":4.6,"ends":[[187.3,298.4],[773,345.8]]}}
+],
+"overlaps": [
+  {"parts":["body","cloud_puff"],"pixels":34168,"centroid":[189.2,789.9]},
+  {"parts":["body","head"],"pixels":7173,"centroid":[711.7,431]},
+  {"parts":["eyes","head"],"pixels":4128,"centroid":[840.2,309]},
+  {"parts":["head","horn"],"pixels":4110,"centroid":[785.2,224.6]},
+  {"parts":["head","whisker_f"],"pixels":3055,"centroid":[694.3,327.5]},
+  {"parts":["head","whisker_b"],"pixels":2908,"centroid":[711,301.2]},
+  {"parts":["head","jaw"],"pixels":2494,"centroid":[820.5,390.1]},
+  {"parts":["eyes--closed","head"],"pixels":1396,"centroid":[838,309.2]},
+  {"parts":["eyes--closed","eyes"],"pixels":1105,"centroid":[836.7,308.9]},
+  {"parts":["body","lightning"],"pixels":115,"centroid":[846.2,610.1]}
+]}

@@ -1,0 +1,662 @@
+{
+ "name": "iaido",
+ "fps": 30,
+ "frames": 80,
+ "loop": false,
+ "notes": "Iaido quickdraw, 2.7 s. Sinks into a draw stance, blade cocked behind the head, free hand aimed at the foe; eyes shut, a held breath, a faint tremble. Eyes snap open (focus) and in 3 frames he is 380 px on, blade swept through and extended. Freezes in the finish while the scarf catches up, flicks the blade clean, and hops back home.",
+ "poses": {
+  "f0": {
+   "hip": {
+    "x": 15,
+    "y": -72,
+    "rotate": -8
+   },
+   "torso": {
+    "rotate": -8
+   },
+   "chest": {
+    "rotate": -4
+   },
+   "head": {
+    "rotate": 26
+   },
+   "upperarm_f": {
+    "rotate": 1.6
+   },
+   "forearm_f": {
+    "rotate": 10.3
+   },
+   "hand_f": {
+    "rotate": -7.2
+   },
+   "upperarm_b": {
+    "rotate": 28.0
+   },
+   "forearm_b": {
+    "rotate": 73.8
+   },
+   "hand_b": {
+    "rotate": -8.0
+   },
+   "foot_f_target": {
+    "x": 75,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -95,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f8": {
+   "hip": {
+    "x": -5,
+    "y": -105,
+    "rotate": -4
+   },
+   "torso": {
+    "rotate": -4
+   },
+   "chest": {
+    "rotate": 0
+   },
+   "head": {
+    "rotate": 8
+   },
+   "upperarm_f": {
+    "rotate": 119.6
+   },
+   "forearm_f": {
+    "rotate": 23.3
+   },
+   "hand_f": {
+    "rotate": -44.2
+   },
+   "upperarm_b": {
+    "rotate": 70.2
+   },
+   "forearm_b": {
+    "rotate": 73.1
+   },
+   "hand_b": {
+    "rotate": 16.0
+   },
+   "foot_f_target": {
+    "x": 90,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -125,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f20": {
+   "hip": {
+    "x": -8,
+    "y": -110,
+    "rotate": -3
+   },
+   "torso": {
+    "rotate": -3
+   },
+   "chest": {
+    "rotate": 1
+   },
+   "head": {
+    "rotate": 4
+   },
+   "upperarm_f": {
+    "rotate": 114.6
+   },
+   "forearm_f": {
+    "rotate": 26.3
+   },
+   "hand_f": {
+    "rotate": -43.2
+   },
+   "upperarm_b": {
+    "rotate": 67.6
+   },
+   "forearm_b": {
+    "rotate": 71.0
+   },
+   "hand_b": {
+    "rotate": 16.0
+   },
+   "foot_f_target": {
+    "x": 90,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -125,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f22": {
+   "hip": {
+    "x": 209.0,
+    "y": -95,
+    "rotate": -14
+   },
+   "torso": {
+    "rotate": -8
+   },
+   "chest": {
+    "rotate": -4
+   },
+   "head": {
+    "rotate": 24
+   },
+   "upperarm_f": {
+    "rotate": 97.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -56.2
+   },
+   "upperarm_b": {
+    "rotate": -70.2
+   },
+   "forearm_b": {
+    "rotate": 101.8
+   },
+   "hand_b": {
+    "rotate": 20
+   },
+   "foot_f_target": {
+    "x": 319.0,
+    "y": 45,
+    "rotate": 10
+   },
+   "foot_b_target": {
+    "x": 39.00000000000003,
+    "y": 35,
+    "rotate": -20
+   }
+  },
+  "f23": {
+   "hip": {
+    "x": 380,
+    "y": -122,
+    "rotate": -22
+   },
+   "torso": {
+    "rotate": -14
+   },
+   "chest": {
+    "rotate": -10
+   },
+   "head": {
+    "rotate": 40
+   },
+   "upperarm_f": {
+    "rotate": 67.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -54.2
+   },
+   "upperarm_b": {
+    "rotate": -56.9
+   },
+   "forearm_b": {
+    "rotate": 57.4
+   },
+   "hand_b": {
+    "rotate": 20
+   },
+   "foot_f_target": {
+    "x": 490,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": 180,
+    "y": 0,
+    "rotate": -25
+   }
+  },
+  "f45": {
+   "hip": {
+    "x": 380,
+    "y": -126,
+    "rotate": -20
+   },
+   "torso": {
+    "rotate": -13
+   },
+   "chest": {
+    "rotate": -9
+   },
+   "head": {
+    "rotate": 39
+   },
+   "upperarm_f": {
+    "rotate": 65.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -54.2
+   },
+   "upperarm_b": {
+    "rotate": -65.2
+   },
+   "forearm_b": {
+    "rotate": 59.6
+   },
+   "hand_b": {
+    "rotate": 20
+   },
+   "foot_f_target": {
+    "x": 490,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": 180,
+    "y": 0,
+    "rotate": -25
+   }
+  },
+  "f49": {
+   "hip": {
+    "x": 375,
+    "y": -118,
+    "rotate": -16
+   },
+   "torso": {
+    "rotate": -10
+   },
+   "chest": {
+    "rotate": -6
+   },
+   "head": {
+    "rotate": 28
+   },
+   "upperarm_f": {
+    "rotate": 18.6
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -54.2
+   },
+   "upperarm_b": {
+    "rotate": -54.3
+   },
+   "forearm_b": {
+    "rotate": 98.6
+   },
+   "hand_b": {
+    "rotate": 16.0
+   },
+   "foot_f_target": {
+    "x": 490,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": 180,
+    "y": 0,
+    "rotate": -25
+   }
+  },
+  "f56": {
+   "hip": {
+    "x": 370,
+    "y": -135,
+    "rotate": -6
+   },
+   "torso": {
+    "rotate": -6
+   },
+   "chest": {
+    "rotate": -2
+   },
+   "head": {
+    "rotate": 18
+   },
+   "upperarm_f": {
+    "rotate": -9.4
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -29.2
+   },
+   "upperarm_b": {
+    "rotate": -13.8
+   },
+   "forearm_b": {
+    "rotate": 73.1
+   },
+   "hand_b": {
+    "rotate": 4.0
+   },
+   "foot_f_target": {
+    "x": 490,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": 180,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f62": {
+   "hip": {
+    "x": 190.0,
+    "y": 25,
+    "rotate": 8
+   },
+   "torso": {
+    "rotate": 2
+   },
+   "chest": {
+    "rotate": 4
+   },
+   "head": {
+    "rotate": -6
+   },
+   "upperarm_f": {
+    "rotate": -22.4
+   },
+   "forearm_f": {
+    "rotate": 3.3
+   },
+   "hand_f": {
+    "rotate": -19.2
+   },
+   "upperarm_b": {
+    "rotate": -98.5
+   },
+   "forearm_b": {
+    "rotate": 85.3
+   },
+   "hand_b": {
+    "rotate": 16.0
+   },
+   "foot_f_target": {
+    "x": 300.0,
+    "y": 130,
+    "rotate": 15
+   },
+   "foot_b_target": {
+    "x": 120.0,
+    "y": 150,
+    "rotate": -20
+   }
+  },
+  "f68": {
+   "hip": {
+    "x": 10,
+    "y": -110,
+    "rotate": -6
+   },
+   "torso": {
+    "rotate": -8
+   },
+   "chest": {
+    "rotate": -4
+   },
+   "head": {
+    "rotate": 20
+   },
+   "upperarm_f": {
+    "rotate": 1.6
+   },
+   "forearm_f": {
+    "rotate": 7.3
+   },
+   "hand_f": {
+    "rotate": -8.2
+   },
+   "upperarm_b": {
+    "rotate": 27.0
+   },
+   "forearm_b": {
+    "rotate": 70.4
+   },
+   "hand_b": {
+    "rotate": -8.0
+   },
+   "foot_f_target": {
+    "x": 75,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -95,
+    "y": 0,
+    "rotate": 0
+   }
+  },
+  "f80": {
+   "hip": {
+    "x": 15,
+    "y": -72,
+    "rotate": -8
+   },
+   "torso": {
+    "rotate": -8
+   },
+   "chest": {
+    "rotate": -4
+   },
+   "head": {
+    "rotate": 26
+   },
+   "upperarm_f": {
+    "rotate": 1.6
+   },
+   "forearm_f": {
+    "rotate": 10.3
+   },
+   "hand_f": {
+    "rotate": -7.2
+   },
+   "upperarm_b": {
+    "rotate": 28.0
+   },
+   "forearm_b": {
+    "rotate": 73.8
+   },
+   "hand_b": {
+    "rotate": -8.0
+   },
+   "foot_f_target": {
+    "x": 75,
+    "y": 0,
+    "rotate": 0
+   },
+   "foot_b_target": {
+    "x": -95,
+    "y": 0,
+    "rotate": 0
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": "f0"
+  },
+  {
+   "frame": 8,
+   "pose": "f8",
+   "ease": "out"
+  },
+  {
+   "frame": 20,
+   "pose": "f20",
+   "ease": "hold"
+  },
+  {
+   "frame": 22,
+   "pose": "f22"
+  },
+  {
+   "frame": 23,
+   "pose": "f23",
+   "ease": "out"
+  },
+  {
+   "frame": 45,
+   "pose": "f45",
+   "ease": "hold"
+  },
+  {
+   "frame": 49,
+   "pose": "f49"
+  },
+  {
+   "frame": 56,
+   "pose": "f56",
+   "ease": "hold"
+  },
+  {
+   "frame": 62,
+   "pose": "f62",
+   "ease": "out"
+  },
+  {
+   "frame": 68,
+   "pose": "f68",
+   "ease": "in"
+  },
+  {
+   "frame": 80,
+   "pose": "f80"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "torso",
+    "chest",
+    "head"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "upperarm_b",
+    "forearm_b",
+    "hand_b"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "shake",
+   "bone": "hand_f",
+   "from": 12,
+   "to": 20,
+   "amp": 0.8
+  },
+  {
+   "type": "drift",
+   "bones": [
+    "head",
+    "chest"
+   ],
+   "from": 26,
+   "to": 44,
+   "amp": 0.6
+  },
+  {
+   "type": "squash",
+   "bone": "torso",
+   "at": [
+    {
+     "frame": 23,
+     "amount": -0.07,
+     "width": 2
+    },
+    {
+     "frame": 68,
+     "amount": 0.07,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 10,
+     "part": "eyes--closed"
+    },
+    {
+     "frame": 20,
+     "part": "eyes"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 20,
+   "name": "focus"
+  },
+  {
+   "type": "event",
+   "frame": 21,
+   "name": "dash"
+  },
+  {
+   "type": "event",
+   "frame": 22,
+   "name": "swish"
+  },
+  {
+   "type": "event",
+   "frame": 23,
+   "name": "hit"
+  },
+  {
+   "type": "event",
+   "frame": 49,
+   "name": "flick"
+  },
+  {
+   "type": "event",
+   "frame": 57,
+   "name": "jump"
+  },
+  {
+   "type": "event",
+   "frame": 68,
+   "name": "land"
+  },
+  {
+   "type": "ik",
+   "name": "grip",
+   "keys": [
+    {
+     "frame": 0,
+     "mix": 0
+    }
+   ]
+  }
+ ]
+}

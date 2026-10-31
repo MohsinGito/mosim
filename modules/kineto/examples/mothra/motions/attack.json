@@ -1,0 +1,324 @@
+{
+ "name": "attack",
+ "fps": 30,
+ "frames": 34,
+ "loop": false,
+ "notes": "Staff swing, 1.1 s. Rears back, staff cocked over the shoulder and wings high (swing at the turn). A 3-frame overhand chop brings the lantern down in a wide arc (hit at the bottom), the whole body following through and the wings slamming down. Overshoots, rebounds, floats back to the hover.",
+ "poses": {
+  "cock": {
+   "@hip": {
+    "wx": -22,
+    "wy": 92,
+    "rotate": 14
+   },
+   "@trunk[0]": {
+    "rotate": 5,
+    "sx": 1.03,
+    "sy": 1.03
+   },
+   "@head": {
+    "rotate": 6
+   },
+   "@arm_f[0]": {
+    "rotate": 128
+   },
+   "@arm_f[1]": {
+    "rotate": 34
+   },
+   "@hand_f": {
+    "rotate": -121
+   },
+   "@arm_b[0]": {
+    "rotate": 30
+   },
+   "@arm_b[1]": {
+    "rotate": 22
+   },
+   "@leg_f[0]": {
+    "rotate": 22
+   },
+   "@leg_f[1]": {
+    "rotate": -30
+   },
+   "@foot_f": {
+    "rotate": -20
+   },
+   "@leg_b[0]": {
+    "rotate": 10
+   },
+   "@leg_b[1]": {
+    "rotate": -26
+   },
+   "@foot_b": {
+    "rotate": -18
+   },
+   "@ear_f[0]": {
+    "rotate": -8
+   },
+   "@ear_b[0]": {
+    "rotate": -6
+   }
+  },
+  "chop": {
+   "@hip": {
+    "wx": 34,
+    "wy": 60,
+    "rotate": -20
+   },
+   "@trunk[0]": {
+    "rotate": -8,
+    "sx": 0.96,
+    "sy": 1.04
+   },
+   "@head": {
+    "rotate": -6
+   },
+   "@arm_f[0]": {
+    "rotate": 30
+   },
+   "@arm_f[1]": {
+    "rotate": -4
+   },
+   "@hand_f": {
+    "rotate": -113
+   },
+   "@arm_b[0]": {
+    "rotate": -46
+   },
+   "@arm_b[1]": {
+    "rotate": -18
+   },
+   "@leg_f[0]": {
+    "rotate": -22
+   },
+   "@leg_f[1]": {
+    "rotate": -18
+   },
+   "@foot_f": {
+    "rotate": -26
+   },
+   "@leg_b[0]": {
+    "rotate": -34
+   },
+   "@leg_b[1]": {
+    "rotate": -14
+   },
+   "@foot_b": {
+    "rotate": -24
+   },
+   "@ear_f[0]": {
+    "rotate": 22
+   },
+   "@ear_b[0]": {
+    "rotate": 24
+   }
+  },
+  "through": {
+   "@hip": {
+    "wx": 38,
+    "wy": 56,
+    "rotate": -24
+   },
+   "@arm_f[0]": {
+    "rotate": 18
+   },
+   "@arm_f[1]": {
+    "rotate": -8
+   },
+   "@hand_f": {
+    "rotate": -103
+   },
+   "@head": {
+    "rotate": -9
+   }
+  },
+  "rebound": {
+   "@hip": {
+    "wx": 16,
+    "wy": 76,
+    "rotate": -6
+   },
+   "@trunk[0]": {
+    "rotate": -1,
+    "sx": 1,
+    "sy": 1
+   },
+   "@head": {
+    "rotate": 3
+   },
+   "@arm_f[0]": {
+    "rotate": 22
+   },
+   "@arm_f[1]": {
+    "rotate": 4
+   },
+   "@hand_f": {
+    "rotate": -44
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "rest",
+    "hover",
+    "wings_up",
+    "calm"
+   ]
+  },
+  {
+   "frame": 11,
+   "pose": [
+    "cock",
+    "wings_up",
+    "focus"
+   ],
+   "ease": "hold"
+  },
+  {
+   "frame": 14,
+   "pose": [
+    "chop",
+    "wings_down"
+   ],
+   "ease": "in"
+  },
+  {
+   "frame": 18,
+   "pose": "through",
+   "ease": "out"
+  },
+  {
+   "frame": 24,
+   "pose": [
+    "rebound",
+    "wings_open",
+    "calm"
+   ]
+  },
+  {
+   "frame": 34,
+   "pose": [
+    "rest",
+    "hover",
+    "wings_up",
+    "calm"
+   ],
+   "ease": "inOut"
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@trunk[0]",
+    "@head"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@arm_f[0]",
+    "@arm_f[1]",
+    "@hand_f"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@arm_b[0]",
+    "@arm_b[1]"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@wing_f[0]",
+    "@wing_f[1]",
+    "@wing_f[2]"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@wing_b[0]",
+    "@wing_b[1]",
+    "@wing_b[2]"
+   ],
+   "delay": 1
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@leg_f[0]",
+    "@leg_f[1]",
+    "@foot_f"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "overlap",
+   "chain": [
+    "@hip",
+    "@leg_b[0]",
+    "@leg_b[1]",
+    "@foot_b"
+   ],
+   "delay": 2
+  },
+  {
+   "type": "drift",
+   "bones": [
+    "@head",
+    "@hand_f"
+   ],
+   "from": 8,
+   "to": 12,
+   "amp": 0.8
+  },
+  {
+   "type": "squash",
+   "bone": "@trunk[0]",
+   "at": [
+    {
+     "frame": 14,
+     "amount": 0.06,
+     "width": 3
+    }
+   ]
+  },
+  {
+   "type": "settle",
+   "bone": "@hand_f",
+   "frame": 15,
+   "amp": 7,
+   "freq": 4,
+   "decay": 7
+  },
+  {
+   "type": "settle",
+   "bone": "@head",
+   "frame": 15,
+   "amp": 4,
+   "freq": 4,
+   "decay": 7
+  },
+  {
+   "type": "event",
+   "frame": 11,
+   "name": "swing"
+  },
+  {
+   "type": "event",
+   "frame": 14,
+   "name": "hit"
+  }
+ ]
+}

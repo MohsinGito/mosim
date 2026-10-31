@@ -1,0 +1,37 @@
+{
+  "name": "walk", "fps": 30, "frames": 24, "loop": true,
+  "notes": "Bunny hop, in place, 0.8 s. Crouch, back legs push, body sails up with front paws tucked, front paws land first, back paws swing in under and land, compress. Planted paws slide back at 2.5 px/frame. Ears and tail trail on physics.",
+  "poses": {
+    "crouch": { "root": { "y": 0 }, "@hip": { "y": -14, "rotate": 0 }, "@trunk[0]": { "rotate": -1 }, "@chest": { "rotate": -1 }, "@head": { "rotate": 4 },
+      "@foot_bl_target": { "x": [15.5, "linear"], "y": 0 }, "@foot_br_target": { "x": [15.5, "linear"], "y": 0 }, "@foot_fl_target": { "x": [2.5, "linear"], "y": 0 }, "@foot_fr_target": { "x": [2.5, "linear"], "y": 0 } },
+    "lift": { "@foot_fl_target": { "x": -2.5, "y": 0 }, "@foot_fr_target": { "x": -2.5, "y": 0 } },
+    "push": { "root": { "y": 0 }, "@hip": { "y": -3, "rotate": 4 }, "@trunk[0]": { "rotate": 2 }, "@chest": { "rotate": 2 }, "@head": { "rotate": -6 },
+      "@foot_bl_target": { "x": [5.5, "linear"], "y": 0 }, "@foot_br_target": { "x": [5.5, "linear"], "y": 0 }, "@foot_fl_target": { "x": 4, "y": 20 }, "@foot_fr_target": { "x": 4, "y": 28 } },
+    "takeoff": { "root": { "y": 12 }, "@hip": { "y": 4, "rotate": 4 },
+      "@foot_bl_target": { "x": 0.5, "y": -4 }, "@foot_br_target": { "x": 0.5, "y": -4 }, "@foot_fl_target": { "x": 10, "y": 24 }, "@foot_fr_target": { "x": 10, "y": 34 } },
+    "air": { "root": { "y": 62 }, "@hip": { "y": 4, "rotate": 0 }, "@trunk[0]": { "rotate": 0 }, "@chest": { "rotate": 0 }, "@head": { "rotate": -2 },
+      "@foot_bl_target": { "x": -20, "y": 12 }, "@foot_br_target": { "x": -20, "y": 12 }, "@foot_fl_target": { "x": 22, "y": 6 }, "@foot_fr_target": { "x": 22, "y": 14 } },
+    "frontland": { "root": { "y": 0 }, "@hip": { "y": 10, "rotate": -7 }, "@trunk[0]": { "rotate": -2 }, "@chest": { "rotate": -1 }, "@head": { "rotate": 8 },
+      "@foot_bl_target": { "x": 2, "y": 22 }, "@foot_br_target": { "x": 2, "y": 22 }, "@foot_fl_target": { "x": [25, "linear"], "y": 0 }, "@foot_fr_target": { "x": [25, "linear"], "y": 0 } },
+    "backland": { "@hip": { "y": -6, "rotate": -1 }, "@trunk[0]": { "rotate": -1 }, "@head": { "rotate": 5 },
+      "@foot_bl_target": { "x": [28, "linear"], "y": 0 }, "@foot_br_target": { "x": [28, "linear"], "y": 0 }, "@foot_fl_target": { "x": [15, "linear"], "y": 0 }, "@foot_fr_target": { "x": [15, "linear"], "y": 0 } },
+    "squash": { "@hip": { "y": -16, "rotate": 0 }, "@head": { "rotate": 2 },
+      "@foot_bl_target": { "x": [23, "linear"], "y": 0 }, "@foot_br_target": { "x": [23, "linear"], "y": 0 }, "@foot_fl_target": { "x": [10, "linear"], "y": 0 }, "@foot_fr_target": { "x": [10, "linear"], "y": 0 } }
+  },
+  "keys": [
+    { "frame": 0, "pose": ["rest", "crouch"] },
+    { "frame": 2, "pose": "lift" },
+    { "frame": 4, "pose": "push" },
+    { "frame": 6, "pose": "takeoff", "ease": "out" },
+    { "frame": 11, "pose": "air", "ease": "out" },
+    { "frame": 15, "pose": "frontland", "ease": "in" },
+    { "frame": 19, "pose": "backland" },
+    { "frame": 21, "pose": "squash", "ease": "out" }
+  ],
+  "layers": [
+    { "type": "overlap", "chain": ["@chest", "@neck", "@head"], "delay": 1 },
+    { "type": "squash", "bone": "@head", "at": [{ "frame": 1, "amount": 0.05, "width": 3 }, { "frame": 12, "amount": -0.04, "width": 4 }, { "frame": 22, "amount": 0.06, "width": 3 }] },
+    { "type": "event", "frame": 15, "name": "step" },
+    { "type": "event", "frame": 19, "name": "step" }
+  ]
+}

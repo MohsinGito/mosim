@@ -1,0 +1,300 @@
+{
+ "name": "death",
+ "fps": 30,
+ "frames": 84,
+ "loop": false,
+ "notes": "Death, 2.8 s. A lightning jolt: flung back, body writhing. The fight leaves it; it sags and hangs for a beat, then drops out of the sky, the body landing link by link, tail last. One bounce, the head flops down, a last breath, and it fades into cloud (fade).",
+ "poses": {
+  "jolt": {
+   "@hip": {
+    "wx": -70,
+    "wy": 40,
+    "rotate": 22
+   },
+   "@head": {
+    "rotate": 32
+   },
+   "@jaw": {
+    "rotate": -28
+   },
+   "whisker_f_1": {
+    "rotate": -30
+   },
+   "whisker_b_1": {
+    "rotate": -36
+   }
+  },
+  "sag": {
+   "@hip": {
+    "wx": -50,
+    "wy": 20,
+    "rotate": -12
+   },
+   "@head": {
+    "rotate": -22
+   },
+   "@jaw": {
+    "rotate": -10
+   },
+   "whisker_f_1": {
+    "rotate": 10
+   },
+   "whisker_b_1": {
+    "rotate": 10
+   }
+  },
+  "hang": {
+   "@hip": {
+    "wx": -52,
+    "wy": 8,
+    "rotate": -16
+   },
+   "@head": {
+    "rotate": -26
+   },
+   "@jaw": {
+    "rotate": -8
+   },
+   "whisker_f_1": {
+    "rotate": 14
+   },
+   "whisker_b_1": {
+    "rotate": 14
+   }
+  },
+  "impact": {
+   "@hip": {
+    "wx": -30,
+    "wy": -430,
+    "rotate": -4
+   },
+   "@head": {
+    "rotate": -22
+   },
+   "@jaw": {
+    "rotate": -4
+   },
+   "whisker_f_1": {
+    "rotate": 24
+   },
+   "whisker_b_1": {
+    "rotate": 26
+   }
+  },
+  "bounce": {
+   "@hip": {
+    "wx": -26,
+    "wy": -392,
+    "rotate": -1
+   },
+   "@head": {
+    "rotate": -10
+   },
+   "@jaw": {
+    "rotate": -10
+   },
+   "whisker_f_1": {
+    "rotate": 16
+   },
+   "whisker_b_1": {
+    "rotate": 18
+   }
+  },
+  "down": {
+   "@hip": {
+    "wx": -24,
+    "wy": -436,
+    "rotate": -3
+   },
+   "@head": {
+    "rotate": -34
+   },
+   "@jaw": {
+    "rotate": -14
+   },
+   "whisker_f_1": {
+    "rotate": 36
+   },
+   "whisker_b_1": {
+    "rotate": 40
+   }
+  },
+  "breath": {
+   "@hip": {
+    "wx": -24,
+    "wy": -433,
+    "rotate": -3
+   },
+   "@head": {
+    "rotate": -32
+   },
+   "@jaw": {
+    "rotate": -4
+   },
+   "whisker_f_1": {
+    "rotate": 34
+   },
+   "whisker_b_1": {
+    "rotate": 38
+   }
+  },
+  "rest_w": {
+   "whisker_f_1": {
+    "rotate": 0
+   },
+   "whisker_b_1": {
+    "rotate": 0
+   }
+  }
+ },
+ "keys": [
+  {
+   "frame": 0,
+   "pose": [
+    "body_rest",
+    "rest",
+    "rest_w"
+   ]
+  },
+  {
+   "frame": 2,
+   "pose": [
+    "body_hurt",
+    "jolt"
+   ],
+   "ease": "snap"
+  },
+  {
+   "frame": 16,
+   "pose": [
+    "body_droop",
+    "sag"
+   ]
+  },
+  {
+   "frame": 24,
+   "pose": [
+    "body_droop",
+    "hang"
+   ],
+   "ease": "hold"
+  },
+  {
+   "frame": 36,
+   "pose": [
+    "body_ground",
+    "impact"
+   ],
+   "ease": "in"
+  },
+  {
+   "frame": 41,
+   "pose": [
+    "body_ground",
+    "bounce"
+   ],
+   "ease": "out"
+  },
+  {
+   "frame": 47,
+   "pose": [
+    "body_ground",
+    "down"
+   ],
+   "ease": "in"
+  },
+  {
+   "frame": 60,
+   "pose": [
+    "body_ground",
+    "breath"
+   ]
+  },
+  {
+   "frame": 84,
+   "pose": [
+    "body_ground",
+    "breath"
+   ]
+  }
+ ],
+ "layers": [
+  {
+   "type": "overlap",
+   "chain": [
+    "@trunk"
+   ],
+   "delay": 1.5
+  },
+  {
+   "type": "wave",
+   "chain": [
+    "@trunk"
+   ],
+   "amp": 6,
+   "period": 4,
+   "lag": 1,
+   "from": 2,
+   "to": 18
+  },
+  {
+   "type": "shake",
+   "bone": "@head",
+   "from": 2,
+   "to": 18,
+   "amp": 6
+  },
+  {
+   "type": "settle",
+   "bone": "@head",
+   "frame": 47,
+   "amp": 5,
+   "freq": 2,
+   "decay": 5
+  },
+  {
+   "type": "drift",
+   "bones": [
+    "@head",
+    "@jaw"
+   ],
+   "from": 60,
+   "to": 84,
+   "amp": 0.6
+  },
+  {
+   "type": "swap",
+   "slot": "eyes",
+   "keys": [
+    {
+     "frame": 0,
+     "part": "eyes"
+    },
+    {
+     "frame": 1,
+     "part": "eyes--closed"
+    }
+   ]
+  },
+  {
+   "type": "event",
+   "frame": 1,
+   "name": "hurt"
+  },
+  {
+   "type": "event",
+   "frame": 24,
+   "name": "fall"
+  },
+  {
+   "type": "event",
+   "frame": 36,
+   "name": "land"
+  },
+  {
+   "type": "event",
+   "frame": 56,
+   "name": "fade"
+  }
+ ]
+}

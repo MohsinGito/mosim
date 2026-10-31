@@ -1,0 +1,192 @@
+# UA research sources
+
+Raw research 2026-10-29. Re-check platform specs and rulings before relying on them; vendor numbers are directional.
+
+## Video ads and diagnosis
+- Meta, "The Creative Advantage… Diversification with Meta Andromeda" (Apr 2025): https://www.facebook.com/business/news/the-creative-advantage-unlocking-the-power-of-diversification-with-meta-andromeda
+- Meta, "Three steps to optimize… creative diversification" (Nov 2024): https://www.facebook.com/business/news/three-steps-to-optimize-your-performance-with-creative-diversification
+- Meta Engineering, Andromeda (Dec 2024): https://engineering.fb.com/2024/12/02/production-engineering/meta-andromeda-advantage-automation-next-gen-personalized-ads-retrieval-engine/
+- Meta Developers, "Unlock the power of Reel ads" (Nov 2024): https://developers.facebook.com/blog/post/2024/11/07/unlock-the-power-of-reel-ads/
+- Meta Instant Games, click-to-play ad creative: https://developers.facebook.com/documentation/games/acquire/click-to-play-ads/creative
+- Meta Advantage+ app campaigns (dev docs): https://developers.facebook.com/docs/app-ads/advantage-app-campaigns
+- Social Media Today, Meta/AppsFlyer/Dentsu app creative study (Jun 2025): https://www.socialmediatoday.com/news/meta-shares-tips-on-best-performing-ad-approaches-ai/749897/
+- Jon Loomer, Andromeda creative diversification (Oct 2025): https://www.jonloomer.com/meta-andromeda-creative-diversification/
+- Jon Loomer, Creative Testing feature: https://www.jonloomer.com/qvt/creative-testing-feature/ and https://www.jonloomer.com/qvt/meta-expanding-creative-testing-10-ads/
+- Jon Loomer, learning phase 10 vs 50: https://www.jonloomer.com/qvt/learning-phase-10-or-50-events/
+- TikTok, Creative best practices for performance ads: https://ads.tiktok.com/help/article/creative-best-practices
+- TikTok, Smart+ campaigns: https://ads.tiktok.com/help/article/about-smart-plus-campaign?lang=en
+- TikTok, iOS custom product pages (Apr 2025): https://ads.tiktok.com/help/article/about-ios-custom-product-pages?lang=en
+- TikTok, Spark Ads Creative Playbook (Mar 2024): https://ads.tiktok.com/business/creativecenter/quicktok/online/Spark-Ads-Creative-Playbook/pc/en
+- TikTok, Kooapps x Snake.io case: https://ads.tiktok.com/business/th/inspiration/kooapps-x-snake.io-438
+- TikTok blog on AppsFlyer creative report (May 2024): https://ads.tiktok.com/business/ar/blog/creative-performance-appsflyer-report
+- Google, Tips for maximizing your App campaign (Jul 2025): https://business.google.com/us/accelerate/resources/articles/tips-for-maximizing-your-app-campaign/
+- Google, UAC steer performance with creative assets: https://blog.google/products/ads/universal-app-campaigns-steer/
+- Google Play Help, custom store listings: https://support.google.com/googleplay/android-developer/answer/9156429
+- Apple, Custom product pages: https://developer.apple.com/app-store/custom-product-pages/
+- AppLovin, creative best practices and guidelines: https://support.applovin.com/en/app-discovery/creatives/best-practices-and-guidelines
+- AppLovin, DTC creative best practices: https://applovin.com/dtc-creative-best-practices
+- Unity, Ad creative testing guide: https://unity.com/resources/ad-creative-testing-guide
+- Mobile Dev Memo (Seufert), Producing and deploying ad creative at scale (2019): https://mdm.co/mobile-ad-creative-how-to-produce-test-and-deploy-advertising-creative-at-scale/
+- Mobile Dev Memo, The creative flood and the ad testing trap (Oct 2025, paywalled): https://mdm.co/the-creative-flood-and-the-testing-trap/
+- Matej Lancaric, 11 tips for killer UA operations (Sep 2025): https://lancaric.substack.com/p/11-tips-for-killer-ua-operations-420
+- Matej Lancaric, posts (paywalled): https://lancaric.substack.com/p/mvp-ua-template-i-want-to-launch , https://lancaric.substack.com/p/how-to-find-a-winning-creative-real
+- PocketGamer.biz, Lancaric tips (2022): https://www.pocketgamer.biz/matej-lancaric-offers-tips-to-improve-ad-campaigns-and-find-more-users/
+- GameDevReports, AppsFlyer Games Creative Trends 2025: https://gamedevreports.substack.com/p/appsflyer-creative-trends-in-games
+- GameDevReports, GameAnalytics benchmarks 2025: https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks
+- GameDevReports, Liftoff CPI and D7 ROAS: https://gamedevreports.substack.com/p/liftoff-cpi-and-d7-roas-benchmarks
+- GameDevReports, Liftoff & Singular casual 2025: https://gamedevreports.substack.com/p/liftoff-and-singular-casual-games
+- Liftoff, 2025 Casual Gaming Apps Report highlights: https://liftoff.ai/?p=35032
+- Liftoff 2025 Mobile Ad Creative Index (press): https://www.newswire.ca/news-releases/liftoff-s-2025-mobile-ad-creative-index-reveals-ugc-is-a-key-differentiator-for-top-apps-837345804.html
+- AppsFlyer State of Gaming 2026 (press): https://www.appsflyer.com/company/newsroom/pr/gaming-marketing/
+- PPC Land on AppsFlyer 2024 creative report: https://ppc.land/appsflyer-report-unveils-key-trends-in-gaming-app-advertising-creativity/
+- Playio, IPM benchmarks (cites Adjust/Singular/Liftoff/AppsFlyer): https://blog.playio.co/ipm-benchmarks-mobile-games
+- Playio, CTR benchmarks 2026: https://blog.playio.co/mobile-game-ad-ctr-benchmarks-2026
+- Playio, low CPI vs high retention: https://blog.playio.co/low-cpi-vs-high-retention-mobile-games
+- AppTweak, ASO trends and benchmarks 2025: https://www.apptweak.com/aso-blog/aso-trends-benchmarks-report-2025
+- Adapty, CPP effectiveness: https://adapty.io/blog/markdown/do-apple-ads-custom-product-pages-work.md
+- Segwise, mobile game UA creative testing framework: https://segwise.ai/blog/mobile-game-ua-creative-testing
+- Segwise, hook rate: https://segwise.ai/blog/hook-rate-improvement-strategies.md
+- AdMake AI, hook rate: https://admakeai.com/blog/hook-rate
+- Motion, hold rate: https://motionapp.com/library/glossary/hold-rate
+- Billo, hook to hold rate: https://billo.app/blog/hook-rate-to-hold-rate
+- Kickbite, hook rate: https://www.kickbite.io/en/blog/hook-rate
+- Layer.ai, IPM creative testing: https://layer.ai/use-cases/ipm-creative-testing
+- Vmobify, mobile app creative strategy: https://vmobify.com/blog/mobile-app-creative-strategy
+- RocketShip HQ, creative as targeting: https://www.rocketshiphq.com/creative-as-targeting-strategy-mobile-ua/
+- Udonis, top-performing game ads (Jul 2025): https://blog.udonis.co/mobile-marketing/mobile-games/top-performing-game-ads
+- Segwise, refresh cadence: https://segwise.ai/blog/how-often-refresh-ad-creatives
+- Relevant Audience, Meta relevance diagnostics: https://www.relevantaudience.com/facebook-ads/meta-ads-relevance-diagnostics-quality-engagement-conversion-ranking/
+- ASA ruling, Top Games Inc (Evony, Apr 2024): https://asa.org.uk/rulings/top-games-inc-a23-1213924-top-games-inc.html
+- Mishcon de Reya on the Evony ruling (Apr 2024): https://www.mishcon.com/news/asa-rules-mobile-game-ad-was-misleading-gameplay-depicted-did-not-reflect-the-core-game-playing-experience
+- Osborne Clarke on AppQuantum, Gold and Goblins (2022): https://marketinglaw.osborneclarke.com/advertising-regulation/whats-a-gold-to-a-goblin/
+- PocketGamer.biz on the Playrix ban (2020): https://www.pocketgamer.biz/master-the-meta-why-playrixs-misleading-ads-finally-got-banned
+- PocketGamer.biz, Nexters misleading ads survey (Apr 2023): https://www.pocketgamer.biz/interview/81256/nexters-head-of-marketing-anton-yakovlev-on-misleading-advertising/
+- Geeklab, Vincent Scala on misleading ads (Feb 2025): https://geeklab.app/posts/vincent-scalas-insights-to-misleading-ads-in-mobile-games/
+- Segwise, fake ads (source of the unverified 32% vs 14%): https://segwise.ai/blog/fake-ads-and-mobile-gaming-how-studios-balance-clickbait-gameplay-integrity-and-profitability-cm7j2hc9s00bvip0l0r4k59lw
+
+## Genres
+- AppsFlyer games creative trends 2025 (summary): https://gamedevreports.substack.com/p/appsflyer-creative-trends-in-games
+- SocialPeta/Reforged Labs 2025 creative trends: https://gamedevreports.substack.com/p/socialpeta-and-reforged-labs-mobile
+- SocialPeta 2024 trends: https://gamedevreports.substack.com/p/socialpeta-mobile-game-and-mini-game
+- SocialPeta H1 2025 (Mobidictum): https://mobidictum.com/global-mobile-game-marketing-trends-h1-2025/
+- Mobidictum, Feb 2024 top games (LoM creatives): https://mobidictum.com/global-top-mobile-games-in-february-2024/
+- FoxData, 10,000+ ads (2026): https://foxdata.com/en/blogs/winning-ad-creatives-for-mobile-games-analyzing-10000-ads-to-find-what-works/
+- FoxData, hybrid-casual UA 2025: https://foxdata.com/en/blogs/effective-user-acquisition-strategies-for-hybridcasual-games-in-2025/
+- Naavik, Last War (2025): https://naavik.co/digest/how-last-war-is-winning-the-4x-game/
+- Naavik, Survivor.io TikTok (2022): https://naavik.co/digest/how-habby-mastered-tiktok-ua-for-survivor/
+- Naavik, puzzle subgenres (2026): https://naavik.co/digest/how-niche-subgenres-are-reshaping-the-mobile-puzzle-market/
+- Deconstructor of Fun, Legend of Mushroom (2024): https://www.deconstructoroffun.com/blog/2024/4/15/the-magic-of-legend-of-mushroom
+- Deconstructor of Fun, Pixel Flow (2026): https://www.deconstructoroffun.com/blog/pixel-flow-and-the-rise-of-sort-puzzles
+- Segwise, fake ads (2025): https://segwise.ai/blog/fake-ads-and-mobile-gaming-how-studios-balance-clickbait-gameplay-integrity-and-profitability-cm7j2hc9s00bvip0l0r4k59lw
+- Segwise, Whiteout Survival (2025): https://segwise.ai/blog/whiteout-survival-ad-strategy
+- Segwise, Color Block Jam (2025): https://segwise.ai/blog/color-block-jam-creative-strategy-breakdown
+- Segwise, Wittle Defender (2025): https://segwise.ai/blog/wittle-defender-creative-analysis-habby-mobile-game-strategy
+- Segwise, Idle Weapon Shop (2025): https://segwise.ai/blog/idle-weapon-shop-playable-ads-strategy.md
+- Udonis, Whiteout Survival (2026): https://www.blog.udonis.co/statistics/whiteout-survival
+- Udonis, Block Blast (2026): https://www.blog.udonis.co/statistics/block-blast
+- Udonis, casual ad creatives (2024): https://blog.udonis.co/mobile-marketing/mobile-games/casual-game-ad-creatives
+- AdMapix, Block Blast (2026): https://www.admapix.com/blog/ad-intelligence/block-blast-ad-strategy-2026
+- AppAgent, ad fatigue (2026): https://appagent.com/blog/ad-fatigue-is-real-why-copycat-mobile-game-creatives-stop-scaling-after-7-days/
+- PocketGamer.biz, snake trend (Lancaric, 2024): http://www.pocketgamer.biz/creative-trend-the-evolution-of-the-near-death-snake-experience-in-game-ads/
+- PocketGamer.biz, Monopoly Go deconstruction (2024): https://www.pocketgamer.biz/under-the-hood-deconstructing-monopoly-go-as-it-passes-2-billion-in-revenue/
+- PocketGamer.biz, GameRefinery motivations (2020): https://www.pocketgamer.biz/data-and-research/73754/player-motivations-roblox-fortnite-candy-crush-saga/
+- GameRefinery archetypes (2020): https://gamerefinery.com/gamerefinery-player-motivations-archetypes
+- mobilegamer.biz, what's hot in ads (2025): https://mobilegamer.biz/whats-hot-in-mobile-game-ads-ai-slop-pokemon-torture-innuendo-brainrot-giant-zombies-more/
+- mobilegamer.biz, Kingshot footballers (2026): https://mobilegamer.biz/century-hires-a-flurry-of-footballers-for-kingshot-ad-spots-during-world-cup/
+- mobilegamer.biz, Monopoly Go UA spend (2023): https://mobilegamer.biz/scopely-is-spending-big-on-monopoly-go-ua-as-much-as-1-5bn-to-date/
+- SocialPeta, Kingshot (2025): https://socialpeta.com/en/blog/with-2000-ai-creatives-daily-century-games-kingshot-dominates-mobile-charts-in-the-us-japan-and-korea-in-june
+- Game Industry Library, Capybara Go UA case (2024): https://gameindustrylibrary.com/documents/brutally-honest-capybara-go-global-launch-ua-case
+- Lancaric, hybrid-casual playbook (2023): https://lancaric.substack.com/p/hybrid-casual-ua-playbook-real-data
+- Lancaric, creative trends #3 (2026): https://lancaric.substack.com/p/never-ending-creative-trends-3
+- Liftoff casual report highlights (2025): https://liftoff.ai/?p=35032 and https://info.liftoff.ai/2025-casual-gaming-apps-report
+- Mishcon, ASA Evony ruling (2024): https://www.mishcon.com/news/asa-rules-mobile-game-ad-was-misleading-gameplay-depicted-did-not-reflect-the-core-game-playing-experience
+- Global Games Forum, deceptive ads (2025): https://www.globalgamesforum.com/news/the-rise-of-deceptive-mobile-games-ads
+- RevenueCat, Subway Surfers (2025): https://www.revenuecat.com/blog/growth/subway-surfers-mathias-gredal-norvig-sub-club-2025
+- Sensor Tower KR RPG (2024, summary): https://gamedevreports.substack.com/p/sensor-tower-rpg-revenue-declines
+- adjoe, idle games: https://adjoe.io/?p=68287
+- Quantic Foundry, gender differences (2015): https://quanticfoundry.com/2015/08/28/gender-differences-in-gaming/
+- Quantic Foundry genre gender (2017, via Game Informer): https://gameinformer.com/b/news/archive/2017/01/21/study-breaks-down-game-genre-playerbases-by-gender
+- Liquid & Grit, Monopoly Go UA: https://blog.liquidandgrit.com/how-to-do-ua-like-monopoly-go-ad-buckets-tiktok-trends-and-lots-of-platforms-3b942831b559 (403 on fetch; claims via search summary)
+- iSpot, Monopoly Go celebrity: https://www.ispot.tv/hub/the-winning-formula-behind-scopelys-star-studded-monopoly-go-campaign
+- Ludo King: https://en.wikipedia.org/wiki/Ludo_King
+- Craftsman+ video ads (Smadex end-card data): https://craftsmanplus.com/blog/the-science-of-high-performing-video-ads
+- Sea of Conquest launch: https://www.gamedeveloper.com/press-release/funplus-launches-sea-of-conquest-pirate-war-after-hitting-100m-downloads-during-soft-launch-
+
+
+## Statics, copy, store, process, books
+**Platform docs**
+- Google Ads — App campaign specs: https://support.google.com/google-ads/answer/17091671
+- Google Ads — Asset types for App campaigns (HTML5): https://support.google.com/google-ads/answer/9948381
+- Google Ads — App campaign asset best practices / limits: https://support.google.com/google-ads/answer/6167162
+- Google Ads — Spec overview: https://support.google.com/google-ads/answer/13676244
+- Google creative checklist (PDF): https://services.google.com/fh/files/misc/creative_best_practices_checklist.pdf
+- Meta Ads Guide — FB Feed image: https://www.facebook.com/business/ads-guide/update/image/facebook-feed
+- Meta Ads Guide — IG Feed image: https://www.facebook.com/business/ads-guide/update/image/instagram-feed
+- Meta Ads Guide — IG Reels video: https://www.facebook.com/business/ads-guide/update/video/instagram-reels
+- Meta Ads Guide — IG Story video: https://www.facebook.com/business/ads-guide/update/video/instagram-story
+- Meta Ads Guide — IG Feed carousel: https://www.facebook.com/business/ads-guide/update/carousel/instagram-feed
+- Meta — Advantage+ App Campaigns (dev docs): https://developers.facebook.com/docs/app-ads/advantage-app-campaigns
+- Meta — Instant Games click-to-play creative: https://developers.facebook.com/documentation/games/acquire/click-to-play-ads/creative
+- TikTok — Auction In-Feed Ads spec: https://ads.tiktok.com/help/article/tiktok-auction-in-feed-ads?lang=en
+- TikTok — Video ads specifications: https://ads.tiktok.com/help/article/video-ads-specifications?lang=en
+- TikTok — Carousel Ads spec: https://ads.tiktok.com/help/article/specifications-for-carousel-ads?lang=en
+- TikTok — Commercial Music Library: https://ads.tiktok.com/resources/help/article/commercial-music-library?lang=en
+- TikTok — Top Ads: https://ads.tiktok.com/help/article/top-ads?lang=en
+- TikTok — Creative ultimate guide (2021): https://ads.tiktok.com/business/en-US/blog/tiktok-creative-ultimate-guide
+- AppLovin/Axon — Creative best practices & guidelines: https://support.applovin.com/en/growth/promoting-your-apps/creatives/best-practices-and-guidelines
+- Unity — Creative specs (older SDK): https://docs.unity3d.com/Packages/com.unity.ads@3.6/manual/AdvertisingResourcesCreativeSpecs.html
+- Unity — UA creative specifications: https://docs.unity.com/en-us/user-acquisition/creatives/creative-specifications
+- Unity — ironSource Ads sunset: https://docs.unity.com/en-us/grow/is-ads/ironsource-ads-sunset
+- Apple — Product page: https://developer.apple.com/app-store/product-page/
+- Apple — App previews: https://developer.apple.com/app-store/app-previews/
+- Apple — Custom product pages: https://developer.apple.com/app-store/custom-product-pages/
+- Apple — Product page optimization: https://developer.apple.com/app-store/product-page-optimization/
+- Apple — Screenshot specs: https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/
+- Apple — App preview specs: https://developer.apple.com/help/app-store-connect/reference/app-preview-specifications/
+- Google Play — Preview asset guidelines: https://support.google.com/googleplay/android-developer/answer/9866151
+- Google Play — Custom store listings: https://play.google.com/intl/en-GB_ALL/console/about/customstorelistings
+
+**Industry / practitioner**
+- SocialPeta x Reforged Labs via GameDevReports (2025): https://gamedevreports.substack.com/p/socialpeta-and-reforged-labs-mobile
+- Segwise — static vs video ratio (2026): https://segwise.ai/blog/static-video-ratio-meta-ads
+- Segwise — static ads for games (2025): https://segwise.ai/blog/static-ad-creatives-strategies-use-cases
+- Segwise — mobile game UA creative testing (2026): https://segwise.ai/blog/mobile-game-ua-creative-testing
+- Segwise — playable specs by network (2026): https://segwise.ai/blog/playable-ad-specs-by-network-2026
+- Game Developer / Evgeny Fedin (2022): https://www.gamedeveloper.com/game-platforms/big-mobile-marketing-creative-review-the-things-that-work
+- Unity — creative testing guide: https://unity.com/resources/ad-creative-testing-guide
+- Unity — Unlocking playables (2025): https://unity.com/blog/unlocking-playables
+- AppAgent — State of playables mid-2025: https://appagent.com/?p=51896
+- Tenjin — Matej Lancaric / ROI 101 (2026): https://tenjin.com/?p=17603
+- RocketShip HQ — concepts vs variants (2026): https://www.rocketshiphq.com/?p=7209
+- BetterLaunch — Thomas Petit playbook: https://www.betterlaunch.co/playbooks/thomas-petit-paid-ua-6
+- Motion — creative-strategy-skills: https://github.com/motion-team/creative-strategy-skills
+- Motion — naming conventions: https://content.motionapp.com/analyzing-ads-without-naming-conventions-is-like-
+- Ad creative brief template (Notion): https://consumerstartupsnewsletter.notion.site/Ad-Creative-Brief-Template-33a84b3dea3580759336e4baf4930aff
+- Segwise — brief template: https://segwise.ai/blog/creative-brief-template-performance-creative
+- Kickbite — Meta naming convention: https://www.kickbite.io/en/blog/meta-ad-naming-convention
+- Balistro — brief template 2026: https://www.balistro.com/blog/creative-brief-template-2026
+- Enrich Labs — Meta brief template: https://www.enrichlabs.ai/blog/meta-creative-brief-template
+- Adobe citing Meta Reels data (2024): https://blog.adobe.com/en/publish/2024/11/04/unlock-potential-reels-best-practices-for-creative-success-using-adobe-creative-cloud
+- AdNova — Meta safe zones: https://adnova.ai/blogs/meta-ad-safe-zones-guide
+- RelevantAudience — TikTok specs: https://www.relevantaudience.com/tiktok-ads/tiktok-video-size-ad-specs/
+- Strike Social — safe zones: https://strikesocial.com/blog/maximize-ad-visibility-and-cut-through-the-noise-with-safe-zone-guides
+- Jon Loomer — ad variations: https://www.jonloomer.com/qvt/ad-variations/
+- AppTweak — screenshots (2025): https://www.apptweak.com/en/aso-blog/how-to-optimize-your-app-screenshots
+- AppTweak — custom store listings: https://www.apptweak.com/en/aso-blog/custom-store-listings
+- Adapty — custom product pages (2025/26): https://adapty.io/blog/custom-product-pages-app-store/
+- Segwise — Meta Ad Library research: https://segwise.ai/blog/meta-ad-library-competitor-research
+- Creatify — Meta Ad Library 2026: https://creatify.ai/blog/meta-ad-library-how-to-use-it-to-search-for-competitor-ads-in-2026-(complete-guide)
+- Music Business Worldwide — Meta Sound Collection for Reels ads (2022): https://musicbusinessworldwide.com/meta-offers-royalty-free-music-library-to-instagram-reels-advertisers
+- Player Driven — Nick Yee / Quantic Foundry: https://playerdriven.substack.com/p/quantic-foundrys-nick-yee-on-gamer
+
+**Books (and the summaries read)**
+- Schwartz, *Breakthrough Advertising* (1966) — https://www.shortform.com/pdf/breakthrough-advertising-pdf-eugene-m-schwartz ; https://book.personalmba.com/levels-of-awareness/ ; https://www.selfstorming.com/tools/libraries/frameworks/market-sophistication
+- Ogilvy, *Ogilvy on Advertising* (1983) — https://muchcurious.substack.com/p/ogilvy-on-advertising ; https://www.antoinebuteau.com/lessons-from-david-ogilvy/
+- Hopkins, *Scientific Advertising* (1923) — full text: https://www.holloway.com/g/scientific-advertising
+- Sharp, *How Brands Grow* (2010) / Romaniuk (2018) — https://www.marketingweek.com/marketers-judgement-strength-brand-assets-rarely-accurate/ ; https://contagious.com/io/article/jenni-romaniuk-on-distinctive-assets
+- Kane, *Hook Point* (2020) — https://www.nar.realtor/magazine/real-estate-news/you-have-just-3-seconds-to-hook-clients-with-your-real-estate-message
+- Heath & Heath, *Made to Stick* (2007) — https://www.chop.edu/vaccine-update-healthcare-professionals/newsletter/bookshelf-made-stick-why-some-ideas-survive-and-others-die
+- Cialdini, *Influence, New and Expanded* (2021) — https://www.bookbrowse.com/bb_briefs/detail/index.cfm/ezine_preview_number/26948/influence-new-and-expanded ; https://news.wpcarey.asu.edu/20210510-godfather-influence-has-new-way-be-more-persuasive
+- Binet & Field, *The Long and the Short of It* (2013) — https://www.alexmurrell.co.uk/summaries/les-binet-and-peter-field-the-long-and-the-short-of-it ; https://ipa.co.uk/knowledge/ipa-blog/the-next-chapter-for-the-long-and-the-short-of-it/
+
+**Searched but not found (no claims made):** a Consumer Acquisition (Brian Bowman) testing whitepaper, a Phiture / Mobile Growth Stack creative-testing framework, AppMagic/Sensor Tower feature pages, an official YouTube Shorts ad safe zone, an official TikTok ad-text character limit, and Quantic Foundry's own model page (blocked, 403).

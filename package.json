@@ -1,0 +1,26 @@
+{
+  "name": "klin",
+  "private": true,
+  "type": "module",
+  "bin": { "klin": "bin/klin" },
+  "scripts": {
+    "dev": "vite --config ui/vite.config.ts",
+    "build": "vite build --config ui/vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0",
+    "dockview-core": "^4.0.0",
+    "playwright-core": "^1.50.0",
+    "sharp": "^0.35.4",
+    "vite": "^7.3.6"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^22.20.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.11"
+  }
+}
