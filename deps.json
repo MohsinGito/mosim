@@ -19,6 +19,8 @@
       "bin": "python3", "args": ["-c", "import PIL; print(PIL.__version__)"], "install": "python3 -m pip install --user Pillow" },
     { "id": "ffmpeg", "name": "FFmpeg", "for": "Video cuts, GIFs, audio", "want": "6",
       "bin": "ffmpeg", "args": ["-version"], "install": "brew install ffmpeg" },
+    { "id": "tmux", "name": "tmux", "for": "Keeps agents running in their terminals", "want": "3",
+      "bin": "tmux", "args": ["-V"], "install": "brew install tmux" },
     { "id": "git", "name": "Git", "for": "Branch and change info", "want": "2",
       "bin": "git", "args": ["--version"], "install": "xcode-select --install" },
     { "id": "kineto", "name": "Kineto modules", "for": "Rig, render, editor (sharp, vite)", "want": "any",

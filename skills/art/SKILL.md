@@ -4,4 +4,4 @@ description: Request, generate, and integrate game raster art with Codex. Use fo
 ---
 
 Art is part of Klin: `{{KLIN}}/modules/art`. Read `{{KLIN}}/modules/art/guide.md` and follow it.
-Start and wait: `bun {{KLIN}}/agents/art.ts start|wait <slug>`. This game's art notes: `klin/notes/art.md`.
+Start and wait: `bun {{KLIN}}/agents/art.ts start|wait <slug>`. This game's art notes: `.klin/notes/art.md`.

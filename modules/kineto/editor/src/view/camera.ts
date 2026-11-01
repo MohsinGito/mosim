@@ -19,8 +19,10 @@ export class View2D {
   }
 
   fit(minX: number, minY: number, maxX: number, maxY: number, pad = 0.12) {
+    // Not laid out yet: a zero zoom would turn every later pan and zoom into Infinity.
+    if (this.width <= 1 || this.height <= 1) return;
     const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
-    this.zoom = Math.min(this.width / (w * (1 + pad * 2)), this.height / (h * (1 + pad * 2)));
+    this.zoom = Math.min(50, Math.max(0.02, Math.min(this.width / (w * (1 + pad * 2)), this.height / (h * (1 + pad * 2)))));
     this.x = (minX + maxX) / 2;
     this.y = (minY + maxY) / 2;
   }

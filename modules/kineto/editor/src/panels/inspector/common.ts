@@ -32,9 +32,9 @@ export class Fields {
     return row(label, fx, fy);
   }
 
-  slide(label: string, value: number, min: number, max: number, set: (v: number) => void, o: NumOpts = {}) {
-    const h = this.hooks(false, []);
-    return row(label, slider(value, min, max, (v) => { set(v); this.app.edited(false); }, { ...o, ...h }));
+  slide(label: string, value: number, min: number, max: number, set: (v: number) => void, o: NumOpts & { structural?: boolean } = {}) {
+    const h = this.hooks(!!o.structural, []);
+    return row(label, slider(value, min, max, (v) => { set(v); this.app.edited(!!o.structural); }, { ...o, ...h }));
   }
 
   toggle(label: string, value: boolean, set: (v: boolean) => void, structural = false) {

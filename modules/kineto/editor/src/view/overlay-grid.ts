@@ -12,6 +12,7 @@ function niceStep(units: number) {
 export function drawGrid(ctx: CanvasRenderingContext2D, v: View2D) {
   const step = niceStep(MIN_CELL_PX / v.zoom);
   const [x0, y1] = v.toWorld(0, 0), [x1, y0] = v.toWorld(v.width, v.height);
+  if (![step, x0, x1, y0, y1].every(Number.isFinite)) return;
   ctx.lineWidth = 1;
   ctx.strokeStyle = '#ffffff0d';
   ctx.beginPath();

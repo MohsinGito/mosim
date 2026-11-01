@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, openSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, openSync, readFileSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { KLIN, cfg, deps, readEnv, type Tool } from './project';
 
@@ -23,19 +24,43 @@ const alive = (pid: number) => {
 };
 
 // Registry lookups are slow: refresh in the background, at most every 6 h.
-function latestOf(pkg: string) {
-  const hit = latest.get(pkg);
+function latestOf(url: string, pick: (j: any) => string | undefined) {
+  const hit = latest.get(url);
   if (!hit || Date.now() - hit.at > 6 * 3600_000) {
-    latest.set(pkg, { v: hit?.v ?? null, at: Date.now() });
-    fetch(`https://registry.npmjs.org/${pkg}/latest`, { signal: AbortSignal.timeout(8000) })
+    latest.set(url, { v: hit?.v ?? null, at: Date.now() });
+    fetch(url, { signal: AbortSignal.timeout(8000) })
       .then((r) => r.json())
-      .then((j: any) => latest.set(pkg, { v: j.version ?? null, at: Date.now() }))
+      .then((j: any) => latest.set(url, { v: num(pick(j) ?? null), at: Date.now() }))
       .catch(() => {});
   }
-  return latest.get(pkg)!.v;
+  return latest.get(url)!.v;
 }
 
 const which = (t: Tool) => (t.bin ? Bun.which(t.bin) ?? t.paths?.find(existsSync) ?? null : null);
+
+// Where a tool came from decides both its newest version and how to update it:
+// a Homebrew copy only updates through brew, and only to what brew ships (claude-code is the stable channel).
+type Source = { url: string; pick: (j: any) => string | undefined; update: string };
+function source(t: Tool, path: string | null): Source | null {
+  if (!path || !t.npm) return null;
+  let real = path;
+  try {
+    real = realpathSync(path);
+  } catch {}
+  const cask = real.match(/\/Caskroom\/([^/]+)\//)?.[1];
+  if (cask) return { url: `https://formulae.brew.sh/api/cask/${cask}.json`, pick: (j) => j.version, update: `brew upgrade --cask ${cask}` };
+  const formula = real.match(/\/Cellar\/([^/]+)\//)?.[1];
+  if (formula) return { url: `https://formulae.brew.sh/api/formula/${formula}.json`, pick: (j) => j.versions?.stable, update: `brew upgrade ${formula}` };
+  // Claude's own installer follows the channel in its settings and updates itself.
+  if (t.id === 'claude' && real.includes('/.local/share/claude/')) {
+    let channel = 'latest';
+    try {
+      channel = JSON.parse(readFileSync(join(homedir(), '.claude/settings.json'), 'utf8')).autoUpdatesChannel === 'stable' ? 'stable' : 'latest';
+    } catch {}
+    return { url: `https://registry.npmjs.org/${t.npm}/${channel}`, pick: (j) => j.version, update: 'claude update' };
+  }
+  return { url: `https://registry.npmjs.org/${t.npm}/latest`, pick: (j) => j.version, update: `npm i -g ${t.npm}@latest` };
+}
 
 function check(t: Tool) {
   const path = which(t);
@@ -49,7 +74,8 @@ function check(t: Tool) {
     found = r.status === 0;
     version = found ? num(`${r.stdout}\n${r.stderr}`) : null;
   }
-  const newest = t.npm ? latestOf(t.npm) : null;
+  const from = found ? source(t, path) : null;
+  const newest = from ? latestOf(from.url, from.pick) : null;
   const tooOld = !!(found && version && /^\d/.test(t.want) && older(version, t.want));
   const behind = !!(found && version && t.want === 'latest' && newest && older(version, newest));
   let auth: { ok: boolean; text: string } | null = null;
@@ -67,7 +93,7 @@ function check(t: Tool) {
   const status = !found ? 'missing' : tooOld ? 'old' : auth && !auth.ok ? 'signed-out' : behind ? 'update' : 'ok';
   return {
     id: t.id, name: t.name, for: t.for, want: t.want, version, latest: newest, path, status,
-    auth, install: t.install, update: t.update ?? null, login: t.login ?? null,
+    auth, install: t.install, update: from?.update ?? t.update ?? null, login: t.login ?? null,
     running: !!(pid && alive(pid)),
     log: existsSync(join(LOGS, `${t.id}.log`)) ? readFileSync(join(LOGS, `${t.id}.log`), 'utf8').slice(-3000) : null,
   };
@@ -98,7 +124,7 @@ function scan() {
 // Commands come from deps.json only; the client names a tool, never a command.
 export function install(id: string, action: 'install' | 'update') {
   const t = deps.tools.find((x) => x.id === id);
-  const cmd = t && (action === 'update' ? t.update ?? t.install : t.install);
+  const cmd = t && (action === 'update' ? source(t, which(t))?.update ?? t.update ?? t.install : t.install);
   if (!cmd) throw new Error('unknown tool');
   if (installs.has(id) && alive(installs.get(id)!)) throw new Error('Already running.');
   mkdirSync(LOGS, { recursive: true });

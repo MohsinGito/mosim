@@ -26,6 +26,8 @@ export class App extends Emitter<Topic> {
   tool: Tool = 'rotate';
   axes: Axes = 'local';
   tab: BottomTab = 'dopesheet';
+  /** Which editor layout is showing; the simple one never leaves Animate mode. */
+  layout: 'simple' | 'pro' = 'pro';
   readonly debug: DebugFlags = defaultDebug();
   /** Keys an example captures; editor shortcuts skip them. */
   capturedKeys = new Set<string>();

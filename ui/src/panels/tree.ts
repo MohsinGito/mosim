@@ -15,14 +15,14 @@ async function rows(): Promise<Row[]> {
   const running = jobs.filter((j: any) => j.step === 'running').length;
   const waiting = jobs.filter((j: any) => j.step === 'waiting').length;
   return [
+    { id: 'play', label: 'Play', icon: 'gamepad' },
     { id: 'build', label: 'Versions', icon: 'layers', note: v?.version ?? '', state: v?.runner ? 'live' : '' },
     { id: 'characters', label: 'Characters', icon: 'bone', note: String(chars.length || ''), state: chars.some((c: any) => c.job) ? 'live' : '' },
-    { id: 'kineto', label: 'Kineto', icon: 'bone' },
     { id: 'art', label: 'Art', icon: 'palette', note: String(arts.length || ''), state: arts.some((a: any) => a.status === 'generating') ? 'live' : '' },
     { id: 'audio', label: 'Audio', icon: 'music', note: String((sounds?.groups ?? []).reduce((n: number, g: any) => n + g.files.length, 0) || '') },
     { id: 'studio', label: 'Studio', icon: 'film' },
     { id: 'players', label: 'Players', icon: 'users' },
-    { id: 'agents', label: 'Agents', icon: 'bot', note: waiting ? `${waiting} need you` : running ? `${running} working` : '', state: waiting ? 'warn' : running ? 'live' : '' },
+    { id: 'agent', label: 'Agents', icon: 'bot', note: waiting ? `${waiting} need you` : running ? `${running} working` : '', state: waiting ? 'warn' : running ? 'live' : '' },
     { id: '-', label: '', icon: '' },
     { id: 'setup', label: 'Settings', icon: 'settings', note: p?.setup?.missing ? `${p.setup.missing} to fix` : '', state: p?.setup?.missing ? 'bad' : '' },
   ];

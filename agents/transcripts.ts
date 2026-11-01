@@ -1,5 +1,5 @@
 // Reads the runner's `claude -p` transcripts in ~/.claude/projects: live cost, tokens and activity.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promptFile } from '../server/project';
@@ -86,8 +86,8 @@ export function describe(c: any): string {
 }
 
 // One message spans several lines (one per content block) that repeat its usage: count each id once.
-function parse(file: string) {
-  const s = {
+function fresh() {
+  return {
     model: '',
     start: '',
     end: '',
@@ -100,7 +100,11 @@ function parse(file: string) {
     events: [] as Event[],
     first: '',
   };
-  for (const line of readFileSync(file, 'utf8').split('\n')) {
+}
+
+// Folds whole lines of a transcript into its running totals.
+function feed(s: ReturnType<typeof fresh>, text: string) {
+  for (const line of text.split('\n')) {
     let e: any;
     try {
       e = JSON.parse(line);
@@ -140,18 +144,30 @@ function parse(file: string) {
       }
     }
   }
-  return s;
 }
 
-const cache = new Map<string, { key: string; s: ReturnType<typeof parse> }>();
+// Transcripts only grow: each read parses just the lines added since the last one,
+// so a live agent's multi-MB transcript doesn't block the server (and its terminals) on every poll.
+const cache = new Map<string, { at: number; s: ReturnType<typeof fresh> }>();
 function cached(file: string) {
-  const st = statSync(file);
-  const key = `${st.mtimeMs}:${st.size}`;
-  const hit = cache.get(file);
-  if (hit?.key === key) return hit.s;
-  const s = parse(file);
-  cache.set(file, { key, s });
-  return s;
+  const size = statSync(file).size;
+  let hit = cache.get(file);
+  if (!hit || size < hit.at) cache.set(file, (hit = { at: 0, s: fresh() }));
+  if (size === hit.at) return hit.s;
+  const buf = Buffer.alloc(size - hit.at);
+  const fd = openSync(file, 'r');
+  try {
+    readSync(fd, buf, 0, buf.length, hit.at);
+  } finally {
+    closeSync(fd);
+  }
+  // A line still being written waits for the next read.
+  const end = buf.lastIndexOf(10) + 1;
+  if (end) {
+    feed(hit.s, buf.toString('utf8', 0, end));
+    hit.at += end;
+  }
+  return hit.s;
 }
 
 const firstUser = (file: string) => {
@@ -168,9 +184,30 @@ const firstUser = (file: string) => {
   return '';
 };
 
+const projectDir = () => join(homedir(), '.claude/projects', process.cwd().replace(/[^a-zA-Z0-9]/g, '-'));
+const subFiles = (dir: string, id: string) => {
+  const subDir = join(dir, id, 'subagents');
+  return existsSync(subDir) ? readdirSync(subDir).filter((x) => x.endsWith('.jsonl')).map((x) => join(subDir, x)) : [];
+};
+
+// One session so far, subagents included; null before it has a transcript.
+export function sessionStats(id: string) {
+  const dir = projectDir();
+  const file = join(dir, `${id}.jsonl`);
+  if (!existsSync(file)) return null;
+  const s = cached(file);
+  const t = s.tokens;
+  return {
+    cost: s.cost + subFiles(dir, id).reduce((a, f) => a + cached(f).cost, 0),
+    turns: s.ids.size,
+    tokens: t.input + t.output + t.write5m + t.write1h + t.read,
+    context: s.context,
+  };
+}
+
 const heads = new Map<string, string>();
 export function sessions(v: string): Session[] {
-  const dir = join(homedir(), '.claude/projects', process.cwd().replace(/[^a-zA-Z0-9]/g, '-'));
+  const dir = projectDir();
   if (!existsSync(dir)) return [];
   const matchers = Object.entries(KINDS).map(([kind, name]) => [kind as Kind, header(name, v)] as const);
   const out: Session[] = [];
@@ -183,9 +220,8 @@ export function sessions(v: string): Session[] {
     const [kind, m] = hit;
     const s = cached(file);
     const id = f.replace('.jsonl', '');
-    const subDir = join(dir, id, 'subagents');
-    const subs = existsSync(subDir) ? readdirSync(subDir).filter((x) => x.endsWith('.jsonl')) : [];
-    const subCost = subs.reduce((a, x) => a + cached(join(subDir, x)).cost, 0);
+    const subs = subFiles(dir, id);
+    const subCost = subs.reduce((a, f) => a + cached(f).cost, 0);
     out.push({
       id,
       kind,

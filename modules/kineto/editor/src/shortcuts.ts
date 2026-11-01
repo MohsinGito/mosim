@@ -35,8 +35,8 @@ export function bindShortcuts(app: App, view: Viewport, fields: Fields) {
       case ',': stepFrame(app, -1); return;
       case '.': stepFrame(app, 1); return;
       case 'Home': goToStart(app); return;
-      case 'Tab': e.preventDefault(); app.setMode(app.player.mode === 'setup' ? 'animate' : 'setup'); return;
-      case 'Escape': app.select(null); return;
+      case 'Tab': e.preventDefault(); if (app.layout === 'simple') return; app.setMode(app.player.mode === 'setup' ? 'animate' : 'setup'); return;
+      case 'Escape': app.select(null); app.selectedKeys = []; app.emit('keys'); return;
       case 'Delete': case 'Backspace': removeKeys(); return;
       case 'f': view.fit(); return;
       case 'k': { const b = app.selectedBone(); if (b) keyAll(fields, b); return; }

@@ -9,6 +9,7 @@ import * as chars from './characters';
 import { KLIN, cfg, getKey, loadEnv, setKey } from './project';
 import { ART, ROOT, latestVersion, messages, read, sh, status } from './data';
 import * as jobs from './jobs';
+import * as play from './play';
 import { install, setup } from './setup';
 import * as studio from './studio';
 
@@ -43,6 +44,8 @@ async function post(req: Request, path: string) {
   const b: any = await req.json().catch(() => ({}));
   try {
     switch (path) {
+      case '/api/play/start': return ok(await play.start());
+      case '/api/play/stop': return ok(await play.stop());
       case '/api/run': return ok(act.start(b.v, b.stage ?? 'build', b));
       case '/api/stop': return ok(act.stop(b.v));
       case '/api/plan/answer': return ok(act.answer(b.v, b.answers, b.model));
@@ -58,7 +61,10 @@ async function post(req: Request, path: string) {
       case '/api/setup/key': return ok(setKey(String(b.id), String(b.value ?? '')) ?? setup(true));
       case '/api/setup/install': return ok(install(String(b.id), b.action === 'update' ? 'update' : 'install'));
       case '/api/jobs/ask': return ok(jobs.create('ask', String(b.text ?? '').slice(0, 80), '', jobs.prompt('ask', { ASK: String(b.text ?? '').trim() || '(empty)' }), b.model));
-      case '/api/jobs/say': return ok(jobs.say(String(b.id), String(b.text ?? '')));
+      case '/api/jobs/say': return ok(await jobs.say(String(b.id), String(b.text ?? '')));
+      case '/api/jobs/new': return ok(jobs.blank());
+      case '/api/jobs/delete': return ok(jobs.remove(String(b.id)));
+      case '/api/jobs/discard': return ok(jobs.discard(String(b.id)));
       case '/api/jobs/stop': return ok(jobs.stop(String(b.id)));
       case '/api/characters/new': return ok(chars.create(b));
       case '/api/characters/animate': return ok(chars.animate(b));
@@ -80,12 +86,47 @@ for (const p of others) process.kill(p, 'SIGTERM');
 for (let i = 0; i < 20 && others.some((p) => sh('ps', ['-o', 'pid=', '-p', String(p)])); i++) await Bun.sleep(100);
 if (others.length) console.log(`Stopped old copy (pid ${others.join(', ')})`);
 
-Bun.serve({
+// An agent's terminal: keystrokes and resizes in as JSON ({ i } / { r: [cols, rows] }), screen bytes out.
+type Tty = { id: string; cols: number; rows: number; t?: Awaited<ReturnType<typeof jobs.terminal>>; closed?: boolean };
+const size = (n: unknown, d: number) => Math.max(10, Math.min(500, Number(n) || d));
+
+Bun.serve<Tty>({
   port: PORT,
   hostname: '127.0.0.1',
   idleTimeout: 60,
-  async fetch(req) {
+  websocket: {
+    async open(ws) {
+      try {
+        const t = await jobs.terminal(ws.data.id, ws.data.cols, ws.data.rows, (d) => ws.send(d), () => ws.close());
+        if (ws.data.closed) t.close();
+        else ws.data.t = t;
+      } catch (e) {
+        ws.send(`\r\n${(e as Error).message}\r\n`);
+        ws.close();
+      }
+    },
+    message(ws, m) {
+      try {
+        const msg = JSON.parse(String(m));
+        if (typeof msg.i === 'string') ws.data.t?.write(msg.i);
+        else if (Array.isArray(msg.r)) ws.data.t?.resize(size(msg.r[0], 80), size(msg.r[1], 24));
+      } catch {}
+    },
+    close(ws) {
+      ws.data.closed = true;
+      ws.data.t?.close();
+    },
+  },
+  async fetch(req, server) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/term') {
+      // A terminal types into an agent: only this page may open one.
+      const origin = req.headers.get('origin');
+      if (!origin || new URL(origin).host !== url.host) return err('forbidden', 403);
+      const id = (url.searchParams.get('id') ?? '').replace(/[^\w-]/g, '');
+      const data: Tty = { id, cols: size(url.searchParams.get('cols'), 120), rows: size(url.searchParams.get('rows'), 40) };
+      return server.upgrade(req, { data }) ? undefined : err('expected a websocket', 400);
+    }
     const q = (k: string) => url.searchParams.get(k) ?? '';
     const v = q('v') || process.argv[2] || latestVersion();
     if (url.pathname.startsWith('/kineto/api/')) {
@@ -98,6 +139,7 @@ Bun.serve({
     try {
       switch (url.pathname) {
         case '/api/project': return ok({ name: cfg.name, slug: cfg.slug, game: process.cwd(), branch: sh('git', ['branch', '--show-current']), version: v, setup: setup() });
+        case '/api/play': return ok(await play.status());
         case '/api/state': return v ? ok(status(v)) : err('no version plans found', 404);
         case '/api/session': return ok(messages(q('id')));
         case '/api/setup': return ok(setup(q('fresh') === '1'));

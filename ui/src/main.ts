@@ -5,13 +5,12 @@ import './views.css';
 import '../../modules/kineto/editor/src/style.css';
 import './klin.css';
 import { createDockview, type DockviewApi, type IContentRenderer } from 'dockview-core';
-import { mountEditor, type Editor } from '../../modules/kineto/editor/src/mount';
 import { audioPanel } from './panels/audio';
+import { playPanel } from './panels/play';
 import { playersPanel } from './panels/players';
 import { treePanel } from './panels/tree';
 import { $, api, esc, icon, toast } from './ui.js';
-import { jobPanel } from './views/agent.js';
-import * as agents from './views/agents.js';
+import { agentDock } from './views/agents.js';
 import * as art from './views/art.js';
 import * as characters from './views/characters.js';
 import * as setup from './views/setup.js';
@@ -19,7 +18,7 @@ import { bindPicks, closeSheet, openSheet } from './views/sheet.js';
 import * as studio from './views/studio.js';
 
 // Old views are plain JS with loose signatures.
-type View = { mount?: (el: HTMLElement) => void; show?: (el: HTMLElement, args: any) => unknown };
+type View = { mount?: (el: HTMLElement) => void; show?: (el: HTMLElement, args: any) => unknown; dispose?: () => void };
 type Live = { show?: (args: string[]) => void; dispose?: () => void };
 type Panel = { title: string; icon: string; create: (el: HTMLElement, args: string[]) => Live | void };
 
@@ -31,16 +30,17 @@ const page = (title: string, ic: string, v: View): Panel => ({
     el.classList.add('view');
     v.mount?.(el);
     // Old views load only once they're in the page; dockview attaches after init.
-    let tries = 0;
-    const first = () => (el.isConnected ? v.show?.(el, args) : ++tries < 120 && requestAnimationFrame(first));
+    // A route can show it first (a deep link): then the saved args are stale.
+    let tries = 0, shown = false;
+    const first = () => (shown ? 0 : el.isConnected ? v.show?.(el, args) : ++tries < 120 && requestAnimationFrame(first));
     first();
-    return { show: (a) => v.show?.(el, a) };
+    return { show: (a) => ((shown = true), v.show?.(el, a)), dispose: v.dispose };
   },
 });
 
-let editor: Editor | null = null;
 const PANELS: Record<string, Panel> = {
   tree: { title: 'Project', icon: 'layers', create: (el) => treePanel(el) },
+  play: { title: 'Play', icon: 'gamepad', create: (el) => playPanel(el) },
   build: {
     title: 'Versions',
     icon: 'layers',
@@ -58,54 +58,25 @@ const PANELS: Record<string, Panel> = {
       return { show };
     },
   },
+  // Characters and their animation editor (Kineto) are one tab: #/characters/<name>[/<clip>].
   characters: page('Characters', 'bone', characters),
-  kineto: {
-    title: 'Kineto',
-    icon: 'bone',
-    create: (el, args) => {
-      const open = async (query: string) => {
-        if (editor?.dirty() && !confirm('Discard unsaved changes?')) return;
-        editor?.dispose();
-        editor = null;
-        try {
-          editor = await mountEditor(el, { base: '/kineto', query, onNavigate: (q) => void open(q) });
-        } catch {}
-      };
-      void open(args[0] ? `?c=${encodeURIComponent(args[0])}` : '');
-      return {
-        show: (a) => a[0] && void open(`?c=${encodeURIComponent(a[0])}`),
-        dispose: () => (editor?.dispose(), (editor = null)),
-      };
-    },
-  },
   art: page('Art', 'palette', art),
   audio: { title: 'Audio', icon: 'music', create: (el) => audioPanel(el) },
   studio: page('Studio', 'film', studio),
   players: { title: 'Players', icon: 'users', create: (el) => playersPanel(el) },
-  agents: page('Agents', 'bot', agents),
-  agent: { title: 'Agent', icon: 'bot', create: (el) => agentPanel(el) },
+  agent: {
+    title: 'Agents',
+    icon: 'bot',
+    create: (el, args) => {
+      const d = agentDock(el);
+      void d.start(args[0]);
+      return { show: (a) => d.show(a[0]), dispose: d.dispose };
+    },
+  },
   setup: page('Settings', 'settings', setup),
 };
-const MENU = ['build', 'characters', 'kineto', 'art', 'audio', 'studio', 'players'];
+const MENU = ['play', 'build', 'characters', 'art', 'audio', 'studio', 'players'];
 const lives = new Map<string, Live>();
-
-// The right dock: one agent's chat, picked from anywhere.
-let showJobIn: ((id: string | null) => void) | null = null;
-function agentPanel(el: HTMLElement): Live {
-  el.classList.add('agent-dock');
-  let stop: (() => void) | null = null;
-  const empty = () => {
-    el.innerHTML = `<div class="empty">${icon('bot', 22)}<div>Pick an agent job, or ask Klin to make something.</div></div>`;
-  };
-  showJobIn = (id) => {
-    stop?.();
-    stop = null;
-    if (!id) return empty();
-    stop = jobPanel(el, id, { onClose: () => showJob(null) });
-  };
-  empty();
-  return { dispose: () => stop?.() };
-}
 
 let dock: DockviewApi;
 
@@ -125,6 +96,9 @@ function component(id: string, el: HTMLElement): IContentRenderer {
 }
 
 function open(id: string, args: string[] = []) {
+  // The agents list and the chat are one panel now; so are Characters and Kineto.
+  if (id === 'agents') id = 'agent';
+  if (id === 'kineto') id = 'characters';
   const def = PANELS[id] ?? PANELS.build;
   if (!PANELS[id]) id = 'build';
   const panel = dock.getPanel(id);
@@ -133,15 +107,18 @@ function open(id: string, args: string[] = []) {
     lives.get(id)?.show?.(args);
     return;
   }
-  const ref = ['build', 'characters', 'kineto', 'art', 'audio', 'studio', 'players', 'setup'].map((p) => dock.getPanel(p)).find(Boolean);
+  const ref = ['play', 'build', 'characters', 'art', 'audio', 'studio', 'players', 'setup'].map((p) => dock.getPanel(p)).find(Boolean);
   dock.addPanel({
     id,
     component: id,
     title: def.title,
     params: { args },
-    position: id === 'agents' ? { direction: 'below' } : id === 'agent' ? { direction: 'right' } : ref ? { referencePanel: ref, direction: 'within' } : undefined,
-    renderer: id === 'build' ? 'always' : undefined,
+    // Agents open as a bottom panel under the main area, like an editor's terminal.
+    position: id === 'agent' ? (ref ? { referencePanel: ref, direction: 'below' } : { direction: 'below' }) : ref ? { referencePanel: ref, direction: 'within' } : undefined,
+    // The game and the board keep running behind other tabs; detaching an iframe would restart the game.
+    renderer: id === 'build' || id === 'play' ? 'always' : undefined,
   });
+  if (id === 'agent') dock.getPanel('agent')?.group.api.setSize({ height: AGENT_HEIGHT });
 }
 
 function fixedTab() {
@@ -161,26 +138,37 @@ function addTree() {
   requestAnimationFrame(size);
 }
 
+// Play is the first tab of the main group, ahead of Versions.
+function addPlay() {
+  dock.addPanel({ id: 'play', component: 'play', title: 'Play', position: { referencePanel: 'build', direction: 'within', index: 0 }, renderer: 'always', inactive: true });
+}
+
 function defaultLayout() {
   dock.clear();
   dock.addPanel({ id: 'build', component: 'build', title: 'Versions', params: { args: [] }, renderer: 'always' });
   dock.addPanel({ id: 'characters', component: 'characters', title: 'Characters', position: { referencePanel: 'build', direction: 'within' }, inactive: true });
+  addPlay();
   addTree();
-  dock.addPanel({ id: 'agent', component: 'agent', title: 'Agent', position: { referencePanel: 'build', direction: 'right' } });
-  dock.addPanel({ id: 'agents', component: 'agents', title: 'Agents', position: { referencePanel: 'build', direction: 'below' } });
+  dock.addPanel({ id: 'agent', component: 'agent', title: 'Agents', position: { referencePanel: 'build', direction: 'below' } });
   dock.getPanel('build')?.api.setActive();
   // Sizes only stick once dockview has measured the page: retry for a few frames.
   let tries = 0;
   const size = () => {
     dock.getPanel('tree')?.group.api.setSize({ width: 240 });
-    dock.getPanel('agent')?.group.api.setSize({ width: 400 });
-    dock.getPanel('agents')?.group.api.setSize({ height: 210 });
+    dock.getPanel('agent')?.group.api.setSize({ height: AGENT_HEIGHT });
     if (dock.getPanel('tree')?.group.width !== 240 && ++tries < 60) requestAnimationFrame(size);
+    // Always-rendered panels (Play, Versions) sit in an overlay whose position cache keeps the pre-sizing box.
+    // dockview only clears it internally; the API doesn't expose it.
+    else requestAnimationFrame(() => (dock as any).component?.debouncedUpdateAllPositions?.());
   };
   requestAnimationFrame(size);
 }
 
-const LAYOUT = 'klin.layout.v3';
+// v6: Agents moved from a right column to a bottom panel; older saved layouts would bring the column back.
+const LAYOUT = 'klin.layout.v6';
+const AGENT_HEIGHT = 340;
+const PLAY_ADDED = 'klin.play.added';
+let treeWidth = 240;
 
 function boot() {
   dock = createDockview($('#dock') as HTMLElement, {
@@ -189,6 +177,9 @@ function boot() {
     // The Project panel is the way around: its tab has no close button.
     createTabComponent: (o) => o.name === 'fixed' ? fixedTab() : undefined,
   });
+  // Measure now: dockview only measures on its first resize, and a layout built at width 0 squashes every column.
+  const host = $('#dock') as HTMLElement;
+  dock.layout(host.clientWidth, host.clientHeight);
   try {
     const saved = localStorage.getItem(LAYOUT);
     if (saved) dock.fromJSON(JSON.parse(saved));
@@ -197,8 +188,24 @@ function boot() {
     defaultLayout();
   }
   if (!dock.getPanel('build')) open('build');
+  // Kineto became part of Characters: drop its tab from layouts saved before.
+  dock.getPanel('kineto')?.api.close();
+  // Layouts saved before the Play tab existed get it once; closing it afterwards sticks.
+  if (!dock.getPanel('play') && !localStorage.getItem(PLAY_ADDED)) addPlay();
+  localStorage.setItem(PLAY_ADDED, '1');
   if (!dock.getPanel('tree')) addTree();
-  dock.onDidLayoutChange(() => localStorage.setItem(LAYOUT, JSON.stringify(dock.toJSON())));
+  // Never save an unmeasured layout: it would come back with equal columns.
+  dock.onDidLayoutChange(() => {
+    if (!dock.width) return;
+    treeWidth = dock.getPanel('tree')?.group.width || treeWidth;
+    localStorage.setItem(LAYOUT, JSON.stringify(dock.toJSON()));
+  });
+  // Opening or closing a column hands space to every column; the Project panel only changes when dragged.
+  // Layout events come after group changes, so treeWidth still holds the width from before.
+  treeWidth = dock.getPanel('tree')?.group.width || treeWidth;
+  const keepTree = () => dock.getPanel('tree')?.group.api.setSize({ width: treeWidth });
+  dock.onDidRemoveGroup(keepTree);
+  dock.onDidAddGroup(keepTree);
   dock.onDidActivePanelChange((p) => {
     if (p && MENU.includes(p.id)) document.body.dataset.view = p.id;
     renderMenu();
@@ -219,12 +226,12 @@ function renderMenu() {
 }
 
 function showJob(id: string | null) {
-  if (id) open('agent');
-  showJobIn?.(id);
+  if (id) open('agent', [id]);
+  else lives.get('agent')?.show?.([]);
 }
 
 function openEditor(name?: string) {
-  open('kineto', name ? [name] : []);
+  location.hash = name ? `#/characters/${encodeURIComponent(name)}` : '#/characters';
 }
 
 let lastJobs = new Map<string, string>();
@@ -284,6 +291,8 @@ function ask(text = '') {
 }
 
 document.addEventListener('keydown', (e) => {
+  // In an agent's terminal, Ctrl+K belongs to the terminal.
+  if ((e.target as HTMLElement).closest?.('.xterm')) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') (e.preventDefault(), ask());
 });
 Object.assign(window, { klin: { ask, openDrawer: showJob, showJob, openEditor, open, bindPicks, resetLayout: () => (localStorage.removeItem(LAYOUT), defaultLayout()), get dock() { return dock; } } });

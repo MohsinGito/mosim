@@ -1,6 +1,7 @@
 import { phaseCost, usd } from './cost.js';
 import { planNode, planView, startPlan } from './plan.js';
 import { qaNode, qaView, runQa, testerNode } from './qa.js';
+import { panZoom } from '../lib/panzoom';
 import { $, api, artUrl, confirmBox, esc, icon, store, title, toast } from '../ui.js';
 
 const COL = 330;
@@ -227,13 +228,19 @@ function apply() {
   $('#zoom-label').textContent = `${Math.round(view.k * 100)}%`;
 }
 
-function zoomAt(f, cx, cy) {
-  const k = Math.min(1.6, Math.max(0.15, view.k * f));
-  view.x = cx - ((cx - view.x) * k) / view.k;
-  view.y = cy - ((cy - view.y) * k) / view.k;
-  view.k = k;
-  apply();
-}
+// The board's camera for the shared pan/zoom gestures.
+const camera = {
+  zoomAt(cx, cy, f) {
+    const k = Math.min(1.6, Math.max(0.15, view.k * f));
+    view.x = cx - ((cx - view.x) * k) / view.k;
+    view.y = cy - ((cy - view.y) * k) / view.k;
+    view.k = k;
+  },
+  panBy(dx, dy) {
+    view.x += dx;
+    view.y += dy;
+  },
+};
 
 // Opens readable on the selected phase; Fit shows the whole graph.
 function focus(el) {
@@ -280,41 +287,12 @@ async function runPhase(n, gateFirst) {
 
 export function initCanvas() {
   const vp = $('#viewport');
-  let drag = null;
-  vp.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.node')) return;
-    drag = { x: e.clientX - view.x, y: e.clientY - view.y };
-    vp.setPointerCapture(e.pointerId);
-    vp.classList.add('dragging');
-  });
-  vp.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    view.x = e.clientX - drag.x;
-    view.y = e.clientY - drag.y;
-    apply();
-  });
-  vp.addEventListener('pointerup', () => {
-    drag = null;
-    vp.classList.remove('dragging');
-  });
-  vp.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const r = vp.getBoundingClientRect();
-    if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
-    else {
-      view.x -= e.deltaX;
-      view.y -= e.deltaY;
-      apply();
-    }
-  }, { passive: false });
-  document.querySelectorAll('[data-zoom]').forEach((b) => {
+  const pz = panZoom(vp, camera, { onChange: apply, drag: (e) => !e.target.closest('.node') });
+  // Only this board's buttons: other panels use data-zoom too.
+  vp.closest('.stage').querySelectorAll('[data-zoom]').forEach((b) => {
     const z = b.dataset.zoom;
     b.innerHTML = icon(z === 'in' ? 'zoomIn' : z === 'out' ? 'zoomOut' : 'fit', 16);
-    b.onclick = () => {
-      const r = vp.getBoundingClientRect();
-      if (z === 'fit') fit();
-      else zoomAt(z === 'in' ? 1.2 : 1 / 1.2, r.width / 2, r.height / 2);
-    };
+    b.onclick = () => (z === 'fit' ? fit() : pz.zoomCenter(z === 'in' ? 1.2 : 1 / 1.2));
   });
   $('#nodes').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-act]');

@@ -17,6 +17,18 @@ export function claudeArgs(text: string, o: ClaudeOpts = {}) {
   ];
 }
 
+// The same guard for an interactive `claude` (Klin's agent jobs, in tmux). A prompt goes after `--`.
+export function claudeTui(o: ClaudeOpts & { session?: string; settings?: string; name?: string }) {
+  return [
+    '--permission-mode', 'auto',
+    '--disallowedTools', ...NO_RELEASE,
+    ...(o.model ? ['--model', o.model] : []),
+    ...(o.settings ? ['--settings', o.settings] : []),
+    ...(o.name ? ['--name', o.name] : []),
+    ...(o.resume ? ['--resume', o.resume] : o.session ? ['--session-id', o.session] : []),
+  ];
+}
+
 export function claudeDetached(text: string, log: string, o: ClaudeOpts = {}) {
   const fd = openSync(log, 'a');
   const p = spawn('claude', claudeArgs(text, o), { detached: true, stdio: ['ignore', fd, fd] });

@@ -113,11 +113,6 @@
 .file-row .input:first-child { width: 190px; flex: none; }
 .ref-thumb { width: 56px; height: 56px; object-fit: contain; border-radius: 8px; background: var(--surface-3); margin-top: 8px; }
 
-/* Agents */
-.agents { display: grid; grid-template-columns: 380px minmax(0, 1fr); height: 100%; }
-.agents-list { border-right: 1px solid var(--line); overflow: auto; background: var(--bg-2); }
-.agents-chat { display: flex; flex-direction: column; min-height: 0; }
-
 /* Setup */
 .setup-row { display: grid; grid-template-columns: minmax(200px, 1.3fr) minmax(140px, 1fr) 150px auto; gap: 8px 16px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .setup-row:last-child { border-bottom: 0; }
@@ -133,12 +128,10 @@
 @media (max-width: 1200px) {
   .char-detail, .studio-grid, .two-col { grid-template-columns: 1fr; }
   .char-side { position: static; }
-  .agents { grid-template-columns: 300px minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .setup-row { grid-template-columns: 1fr; }
   .setup-act { justify-content: flex-start; }
-  .agents { grid-template-columns: 1fr; }
 }
 .art-grid { align-items: start; }
 .art-thumbs { grid-auto-rows: minmax(0, 1fr); overflow: hidden; }

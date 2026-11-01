@@ -15,7 +15,10 @@ import { mountInspector } from './panels/inspector/index';
 import { mountPalette } from './panels/palette';
 import { mountTopbar } from './panels/topbar';
 import { mountTree } from './panels/tree';
+import { save } from './panels/topbar';
+import { openAnimation } from './panels/inspector/animation';
 import { bindShortcuts } from './shortcuts';
+import { mountSimple } from './simple/studio';
 import { Viewport } from './view/viewport';
 
 const MAX_DT = 0.1;
@@ -29,13 +32,25 @@ export interface MountOpts {
   onNavigate?: (query: string) => void;
   /** Keys go to the editor only while this is true (default: pointer or focus inside root). */
   active?: () => boolean;
+  /** 'simple' (clips, stage, one timeline) or 'pro' (tree, inspector, curves). Default: the last one used. */
+  layout?: Layout;
+  /** Simple layout: host content at the left of the top bar. */
+  head?: HTMLElement;
+  /** Simple layout: host content at the top of the right column. */
+  side?: HTMLElement;
+  onLayout?: (l: Layout) => void;
 }
+
+export type Layout = 'simple' | 'pro';
+const LAYOUT_KEY = 'kineto.layout';
 
 export interface Editor {
   app: App;
   view: Viewport;
   name: string;
   dirty: () => boolean;
+  save: () => Promise<void>;
+  setLayout: (l: Layout) => void;
   dispose: () => void;
 }
 
@@ -47,9 +62,11 @@ async function pickSource(params: URLSearchParams, list: Samples, ex: Example | 
   return sampleSource(s);
 }
 
-const SHELL = `<header data-k="top"></header><nav data-k="left"></nav>
-<main data-k="view"><canvas data-k="gl"></canvas><canvas data-k="overlay"></canvas><div data-k="hud"></div></main>
-<aside data-k="right"></aside><footer data-k="bottom"></footer>`;
+// Both layouts share the viewport and the open document; CSS shows one set of panels.
+const SHELL = `<header data-k="top"></header><header data-k="stop"></header><nav data-k="left"></nav><nav data-k="clips"></nav>
+<main data-k="view"><canvas data-k="gl"></canvas><canvas data-k="overlay"></canvas><div data-k="hud"></div>
+<div data-k="tools"></div><div data-k="hint"></div><div data-k="part" class="s-card"></div></main>
+<aside data-k="right"></aside><aside data-k="side"></aside><footer data-k="bottom"></footer><footer data-k="sbottom"></footer>`;
 
 /** Builds the whole editor inside root. One editor at a time per page. */
 export async function mountEditor(root: HTMLElement, o: MountOpts = {}): Promise<Editor> {
@@ -85,7 +102,21 @@ export async function mountEditor(root: HTMLElement, o: MountOpts = {}): Promise
     app.on('view', syncView);
     syncView();
 
-    mountTopbar($('top'), app, list, { fit: () => view.fit(), examples: () => openDrawer(samples, example?.id ?? null) });
+    const setLayout = (l: Layout) => {
+      root.dataset.layout = app.layout = l;
+      localStorage.setItem(LAYOUT_KEY, l);
+      // The simple layout always edits a clip: no setup pose, no multi-track preview.
+      if (l === 'simple') {
+        if (app.player.preview) app.setTab('dopesheet');
+        if (app.player.mode === 'setup') app.setMode('animate');
+      }
+      app.emit('view', 'mode');
+      requestAnimationFrame(() => view.fit());
+      o.onLayout?.(l);
+    };
+    const anim = params.get('anim');
+    if (anim && app.data.findAnimation(anim)) openAnimation(app, anim);
+    mountTopbar($('top'), app, list, { fit: () => view.fit(), examples: () => openDrawer(samples, example?.id ?? null), simple: () => setLayout('simple') });
     mountPalette($('left'), app);
     const exBox = el('div', { class: 'ex-box' }), treeBox = el('div', { class: 'tree-box' }), inspBox = el('div', { class: 'insp-box' });
     $('right').append(exBox, treeBox, inspBox);
@@ -93,8 +124,12 @@ export async function mountEditor(root: HTMLElement, o: MountOpts = {}): Promise
     mountInspector(inspBox, app);
     const bottom = mountBottom($('bottom'), app);
     const fields = new Fields(app);
+    const simple = mountSimple({ top: $('stop'), clips: $('clips'), tools: $('tools'), hint: $('hint'), part: $('part'), side: $('side'), bottom: $('sbottom') },
+      app, view, fields, { head: o.head, side: o.side, advanced: () => setLayout('pro') });
     bindShortcuts(app, view, fields);
     hud(app, $('hud'));
+    // Examples drive the pro panels; everything else opens where the user last was.
+    setLayout(example ? 'pro' : o.layout ?? (localStorage.getItem(LAYOUT_KEY) as Layout | null) ?? 'simple');
 
     let runner: ExampleRunner | null = null;
     if (example) {
@@ -115,12 +150,13 @@ export async function mountEditor(root: HTMLElement, o: MountOpts = {}): Promise
       runner?.update(dt);
       if (app.player.advance(dt)) app.emit('time');
       view.frame(dt);
-      if (!framed) { framed = true; view.fit(true); }
-      bottom.draw();
+      // Frame once the canvas has a size: a panel can mount before it is laid out.
+      if (!framed && view.view.width > 1) { framed = true; view.fit(true); }
+      if (app.layout === 'simple') simple.draw(); else bottom.draw();
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
-    return { app, view, name: example?.title ?? session.name, dirty: () => session.dirty, dispose };
+    return { app, view, name: example?.title ?? session.name, dirty: () => session.dirty, save: () => save(app), setLayout, dispose };
   } catch (e) {
     $('view').append(el('div', { class: 'fatal' }, String((e as Error)?.message ?? e)));
     throw e;

@@ -24,13 +24,13 @@ ElevenLabs makes sound, Seedance films. It runs any game that has a `klin.json`.
 
 ## A game's klin.json
 
-Lives at `<game>/klin/klin.json` (or `<game>/klin.json`). Keys, all optional except `name`:
+Lives at `<game>/.klin/klin.json` (or `<game>/klin.json`). `.klin/` has its own `.gitignore` (`*`), so it stays out of git. Keys, all optional except `name`:
 `slug`, `data`, `plans`, `docs`, `gate` (commands), `dev.server|client` (`cmd`, `port`), `qa` (`adapter`, `designWidth`, `notes`),
 `notes` (`plan`, `build`, `art`), `art` (`requests`, `png`, `sheets`), `audio.dir`, `characters` (`source`, `shipped`),
 `studio` (`profile`, `library`), `liveops` (adapter path).
 
 - Game code Klin needs lives in the game: QA sign-in adapter (`setup({ context, page, player })`), live-ops adapter, notes.
-- Example: Little Wick's `klin/klin.json`, `klin/adapters/`, `klin/notes/`.
+- Example: Little Wick's `.klin/klin.json`, `.klin/adapters/`, `.klin/notes/`.
 
 ## CLI (from a game folder)
 

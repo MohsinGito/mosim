@@ -1,3 +1,4 @@
+import { panZoom } from '../../../../../ui/src/lib/panzoom';
 import { listen } from '../core/host';
 import type { Bone } from '../../../engine/core/Bone';
 import { IkConstraint } from '../../../engine/core/IkConstraint';
@@ -23,11 +24,11 @@ export class ViewInput {
 
   constructor(private readonly app: App, private readonly view: View2D, private readonly el: HTMLElement) {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
-    el.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const [x, y] = this.local(e);
-      view.zoomAt(x, y, Math.exp(-e.deltaY * 0.0015));
-    }, { passive: false });
+    // Same wheel and pinch as every other canvas in Klin; drag panning stays below, tied to the tools.
+    panZoom(el, {
+      zoomAt: (x, y, f) => view.zoomAt(x, y, f),
+      panBy: (dx, dy) => { view.x -= dx / view.zoom; view.y += dy / view.zoom; },
+    });
     el.addEventListener('mousedown', (e) => this.down(e));
     el.addEventListener('mouseenter', () => { this.pointer.inside = true; });
     el.addEventListener('mouseleave', () => { this.pointer.inside = false; });
@@ -73,7 +74,7 @@ export class ViewInput {
   private begin(bone: Bone, wx: number, wy: number) {
     const app = this.app, p = app.player;
     const setup = p.mode === 'setup';
-    if (!setup && p.preview) return;
+    if (!setup && (p.preview || !p.animation())) return;
     app.session.checkpoint();
     p.playing = false;
     app.emit('play');

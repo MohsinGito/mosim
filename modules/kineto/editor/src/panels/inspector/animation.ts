@@ -31,27 +31,33 @@ export function openAnimation(app: App, name: string | null) {
   app.emit('structure', 'time', 'keys', 'mode');
 }
 
-function uniqueName(app: App, base: string) {
+export function uniqueName(app: App, base: string) {
   let n = base, i = 2;
   while (app.doc!.animations.some((a) => a.name === n)) n = `${base}${i++}`;
   return n;
 }
 
+/** Adds an empty animation and opens it. Returns its name, or null when the name is taken. */
+export function createAnimation(app: App, name: string) {
+  if (!app.doc || !name || app.doc.animations.some((a) => a.name === name)) return null;
+  app.session.checkpoint();
+  app.doc.animations.push({ name, duration: 1, timelines: [] });
+  app.edited(true);
+  app.sync();
+  openAnimation(app, name);
+  app.select({ kind: 'animation', name });
+  return name;
+}
+
 export function addAnimation(app: App) {
   if (!app.doc) return;
   const n = window.prompt('Animation name', uniqueName(app, 'animation'));
-  if (!n || app.doc.animations.some((a) => a.name === n)) return;
-  app.session.checkpoint();
-  app.doc.animations.push({ name: n, duration: 1, timelines: [] });
-  app.edited(true);
-  app.sync();
-  openAnimation(app, n);
-  app.select({ kind: 'animation', name: n });
+  if (n) createAnimation(app, n);
 }
 
-function duplicate(app: App, name: string) {
+export function duplicateAnimation(app: App, name: string, select = true) {
   const doc = app.doc!, src = doc.animations.find((a) => a.name === name);
-  if (!src) return;
+  if (!src) return null;
   app.session.checkpoint();
   // Round-trip through the file format for a deep copy whose index references stay valid.
   const copy = readSkeleton(writeSkeleton({ ...doc, animations: [src] }), doc.name).animations[0];
@@ -60,28 +66,42 @@ function duplicate(app: App, name: string) {
   app.edited(true);
   app.sync();
   openAnimation(app, copy.name);
-  app.select({ kind: 'animation', name: copy.name });
+  if (select) app.select({ kind: 'animation', name: copy.name });
+  return copy.name;
 }
 
-function rename(app: App, name: string) {
+/** Renames without asking. Returns false when the new name is empty or taken. */
+export function renameAnimation(app: App, name: string, to: string, select = true) {
   const doc = app.doc!, a = doc.animations.find((x) => x.name === name);
-  const n = window.prompt('Rename animation', name);
-  if (!a || !n || n === name || doc.animations.some((x) => x.name === n)) return;
+  if (!a || !to || to === name || doc.animations.some((x) => x.name === to)) return false;
   app.session.checkpoint();
-  a.name = n;
+  a.name = to;
   app.edited(true);
   app.sync();
-  if (app.player.anim === name) app.player.anim = n;
-  app.select({ kind: 'animation', name: n });
+  if (app.player.anim === name) app.player.anim = to;
+  if (select) app.select({ kind: 'animation', name: to });
+  app.emit('structure');
+  return true;
 }
 
-function remove(app: App, name: string) {
+export function deleteAnimation(app: App, name: string) {
   const doc = app.doc!;
-  if (!window.confirm(`Delete "${name}"?`)) return;
   app.session.checkpoint();
   doc.animations = doc.animations.filter((a) => a.name !== name);
   app.edited(true);
   app.sync();
   if (app.player.anim === name) openAnimation(app, doc.animations[0]?.name ?? null);
   app.select(null);
+  app.emit('structure');
+}
+
+function duplicate(app: App, name: string) { duplicateAnimation(app, name); }
+
+function rename(app: App, name: string) {
+  const n = window.prompt('Rename animation', name);
+  if (n) renameAnimation(app, name, n);
+}
+
+function remove(app: App, name: string) {
+  if (window.confirm(`Delete "${name}"?`)) deleteAnimation(app, name);
 }

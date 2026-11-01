@@ -6,7 +6,7 @@ import type { App } from '../model/app';
 import { icon } from './icons';
 import { viewMenu } from './view-menu';
 
-export interface TopbarActions { fit: () => void; examples: () => void }
+export interface TopbarActions { fit: () => void; examples: () => void; simple?: () => void }
 
 /** Logo, file picker, Setup | Animate, undo/redo, View menu, Save. */
 export function mountTopbar(root: HTMLElement, app: App, list: Samples, actions: TopbarActions) {
@@ -22,6 +22,7 @@ export function mountTopbar(root: HTMLElement, app: App, list: Samples, actions:
     { title: src.savable ? 'Save (Ctrl/Cmd+S)' : 'Download JSON (Ctrl/Cmd+S)', cls: 'primary', disabled: !app.doc });
   const dirty = el('span', { class: 'dirty', title: 'Unsaved changes' }, '●');
   root.append(
+    ...(actions.simple ? [button(el('span', { class: 'lbl-icon' }, icon('back'), 'Simple view'), actions.simple, { title: 'Back to the simple editor' })] : []),
     el('div', { class: 'brand' }, el('span', { class: 'logo' }), 'Kineto'),
     picker,
     button(el('span', { class: 'lbl-icon' }, icon('examples'), 'Examples'), actions.examples, { title: 'Scripted example scenes' }),

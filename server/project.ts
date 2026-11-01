@@ -1,5 +1,5 @@
-import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 
 export const KLIN = resolve(import.meta.dir, '..');
 
@@ -34,12 +34,16 @@ const DEFAULTS: Omit<Config, 'name' | 'slug'> = {
   studio: { profile: 'tools/promotions' },
 };
 
-const CONFIG_NAMES = ['klin/klin.json', 'klin.json'];
+// A game's Klin folder. It ignores itself, so it never lands in git.
+export const DOT = '.klin';
+const CONFIG_NAMES = [`${DOT}/klin.json`, 'klin.json'];
 
 // Game root: KLIN_GAME, else the nearest folder up from cwd that has a klin.json.
 function findGame() {
   if (process.env.KLIN_GAME) return resolve(process.env.KLIN_GAME);
   for (let d = process.cwd(); ; d = dirname(d)) {
+    // Inside the game's own Klin folder: the game is the folder around it.
+    if (basename(d) === DOT && existsSync(join(d, 'klin.json'))) return dirname(d);
     if (CONFIG_NAMES.some((n) => existsSync(join(d, n)))) return d;
     if (dirname(d) === d) throw new Error('No klin.json here or above. Run Klin from a game folder.');
   }
@@ -47,6 +51,8 @@ function findGame() {
 
 export const GAME = findGame();
 process.chdir(GAME);
+mkdirSync(DOT, { recursive: true });
+if (!existsSync(`${DOT}/.gitignore`)) writeFileSync(`${DOT}/.gitignore`, '*\n');
 
 const raw = JSON.parse(readFileSync(CONFIG_NAMES.map((n) => join(GAME, n)).find(existsSync)!, 'utf8'));
 export const cfg: Config = {
