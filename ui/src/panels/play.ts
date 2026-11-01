@@ -444,6 +444,11 @@ export function playPanel(el: HTMLElement) {
   ro.observe(stage);
   const wake = () => !document.hidden && void poll();
   document.addEventListener('visibilitychange', wake);
+  // The Feel tab plays sequences in every device's copy of the game; a game with klin-feel.js answers back.
+  const feelPlay = (e: Event) => new Set(views.values()).forEach((v) => v.frame.contentWindow?.postMessage({ klinFeel: (e as CustomEvent).detail }, '*'));
+  const feelAck = (e: MessageEvent) => e.data?.klinFeelAck && [...views.values()].some((v) => v.frame.contentWindow === e.source) && window.dispatchEvent(new CustomEvent('klin:feel-ack'));
+  window.addEventListener('klin:feel-play', feelPlay);
+  window.addEventListener('message', feelAck);
   paint();
   paintStatus();
   void poll();
@@ -454,6 +459,8 @@ export function playPanel(el: HTMLElement) {
       pz.dispose();
       ro.disconnect();
       document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('klin:feel-play', feelPlay);
+      window.removeEventListener('message', feelAck);
       views.forEach((v) => v.frame.removeAttribute('src'));
     },
   };

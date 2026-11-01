@@ -17,6 +17,10 @@ Game notes:
 
 {{ART_NOTES}}
 
+Style guide:
+
+{{STYLE}}
+
 Don't commit. No sub-agents. End with a short summary: built, left, unsure.
 
 Never release: no `git push`, PR, deploy, upload, store submission or turning anything live. Write release steps as a checklist for the user instead.

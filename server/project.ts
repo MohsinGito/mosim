@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
 export const KLIN = resolve(import.meta.dir, '..');
@@ -17,6 +17,7 @@ export type Config = {
   audio: { dir: string };
   characters: { source: string; shipped: string };
   studio: { profile: string; library?: string };
+  feel: { dir: string };
   liveops?: string;
 };
 
@@ -32,6 +33,7 @@ const DEFAULTS: Omit<Config, 'name' | 'slug'> = {
   audio: { dir: 'public/assets/audio' },
   characters: { source: 'art-source/anim', shipped: 'public/assets/anim' },
   studio: { profile: 'tools/promotions' },
+  feel: { dir: 'art-source/feel' },
 };
 
 // A game's Klin folder. It ignores itself, so it never lands in git.
@@ -45,7 +47,7 @@ function findGame() {
     // Inside the game's own Klin folder: the game is the folder around it.
     if (basename(d) === DOT && existsSync(join(d, 'klin.json'))) return dirname(d);
     if (CONFIG_NAMES.some((n) => existsSync(join(d, n)))) return d;
-    if (dirname(d) === d) throw new Error('No klin.json here or above. Run Klin from a game folder.');
+    if (dirname(d) === d) throw new Error('No klin.json here or above. Run Klin from a game folder, or set one up with: klin init');
   }
 }
 
@@ -64,6 +66,7 @@ export const cfg: Config = {
   audio: { ...DEFAULTS.audio, ...raw.audio },
   characters: { ...DEFAULTS.characters, ...raw.characters },
   studio: { ...DEFAULTS.studio, ...raw.studio },
+  feel: { ...DEFAULTS.feel, ...raw.feel },
 };
 
 export const deps = JSON.parse(readFileSync(join(KLIN, 'deps.json'), 'utf8')) as {
@@ -107,6 +110,7 @@ export function loadEnv() {
     KLIN_PNG: resolve(GAME, cfg.art.png),
     KLIN_SHEETS: resolve(GAME, cfg.art.sheets),
     KLIN_AUDIO: resolve(GAME, cfg.audio.dir),
+    KLIN_FEEL: resolve(GAME, cfg.feel.dir),
     CS_PROFILE: resolve(GAME, cfg.studio.profile),
     KLIN_DATA: resolve(GAME, cfg.data),
     KLIN_CLIENT_URL: cfg.dev.client ? `http://localhost:${cfg.dev.client.port}` : '',
@@ -137,6 +141,32 @@ export function getKey(id: string) {
 
 const note = (f?: string) => (f && existsSync(f) ? readFileSync(f, 'utf8').trim() : '');
 
+// The game's style guide (the Style tab): one file every generator reads.
+export const STYLE_DIR = join(DOT, 'style');
+export type Style = { summary: string; palette: string[]; art: string; motion: string; audio: string; avoid: string };
+export const STYLE_KEYS = ['summary', 'art', 'motion', 'audio', 'avoid'] as const;
+export function readStyle(): Style {
+  const f = join(STYLE_DIR, 'style.json');
+  const s = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
+  return { summary: '', art: '', motion: '', audio: '', avoid: '', ...s, palette: Array.isArray(s.palette) ? s.palette : [] };
+}
+
+// The style as prompt text; references are named by path so an agent can attach them.
+export function styleText() {
+  const s = readStyle();
+  const refs = existsSync(join(STYLE_DIR, 'refs')) ? readdirSync(join(STYLE_DIR, 'refs')).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)) : [];
+  const parts = [
+    s.summary && s.summary,
+    s.palette.length && `Palette: ${s.palette.join(', ')}`,
+    s.art && `Art: ${s.art}`,
+    s.motion && `Motion and feel: ${s.motion}`,
+    s.audio && `Audio: ${s.audio}`,
+    s.avoid && `Avoid: ${s.avoid}`,
+    refs.length && `Style references: ${refs.map((r) => `\`${STYLE_DIR}/refs/${r}\``).join(', ')}`,
+  ].filter(Boolean);
+  return parts.length ? parts.join('\n\n') : '(No style guide yet. Follow the game\'s existing art and the notes below.)';
+}
+
 // Every prompt can use these; prompts never name a game or a path themselves.
 export function promptVars(): Record<string, string> {
   return {
@@ -145,6 +175,7 @@ export function promptVars(): Record<string, string> {
     KLIN,
     PLANS: cfg.plans,
     ART: cfg.art.requests,
+    FEEL: cfg.feel.dir,
     DATA: cfg.data,
     DOCS: cfg.docs.filter((d) => existsSync(d)).map((d) => `\`${d}\``).join(', ') || 'the README',
     GATE: cfg.gate.map((g) => `\`${g}\``).join(', '),
@@ -155,6 +186,7 @@ export function promptVars(): Record<string, string> {
     PLAN_NOTES: note(cfg.notes.plan),
     BUILD_NOTES: note(cfg.notes.build),
     ART_NOTES: note(cfg.notes.art),
+    STYLE: styleText(),
   };
 }
 

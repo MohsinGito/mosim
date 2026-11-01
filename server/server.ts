@@ -1,33 +1,25 @@
 // From a game folder: bun <klin>/server/server.ts [V3] → http://localhost:4800
-import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { basename, extname, join, normalize } from 'node:path';
+import { existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import * as act from './actions';
 import * as artApi from './art';
 import * as audio from './audio';
 import * as chars from './characters';
-import { KLIN, cfg, getKey, loadEnv, setKey } from './project';
+import * as feel from './feel';
+import { GAME, KLIN, cfg, getKey, loadEnv, setKey } from './project';
 import { ART, ROOT, latestVersion, messages, read, sh, status } from './data';
 import * as jobs from './jobs';
 import * as play from './play';
+import * as projects from './projects';
 import { install, setup } from './setup';
 import * as studio from './studio';
+import * as style from './style';
+import { buildUi, replaceOthers, staticFile } from './web';
 
 loadEnv();
 const PORT = Number(process.env.PORT ?? 4800);
-const UI = join(KLIN, 'ui');
-const WEB = join(UI, 'dist');
-const TYPES: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-
-// The UI is built once and rebuilt when its sources (or the Kineto editor's) are newer than the build.
-const newest = (d: string): number => !existsSync(d) ? 0 : Math.max(0, ...readdirSync(d, { withFileTypes: true }).map((e) =>
-  e.name === 'node_modules' || e.name === 'dist' ? 0 : e.isDirectory() ? newest(join(d, e.name)) : statSync(join(d, e.name)).mtimeMs));
-const built = existsSync(join(WEB, 'index.html')) ? statSync(join(WEB, 'index.html')).mtimeMs : 0;
-if (built < Math.max(newest(UI), newest(join(KLIN, 'modules/kineto/editor/src')), newest(join(KLIN, 'modules/kineto/engine')))) {
-  console.log('Building the UI…');
-  const b = spawnSync('bun', ['x', 'vite', 'build', '--config', join(UI, 'vite.config.ts'), '--logLevel', 'warn'], { cwd: KLIN, stdio: 'inherit' });
-  if (b.status !== 0) console.log('UI build failed; see above.');
-}
+projects.remember(GAME, cfg.name);
+buildUi();
 const ok = (data: unknown) => Response.json(data);
 const err = (msg: string, code = 400) => Response.json({ error: msg }, { status: code });
 const file = (f: string | null, type?: string) =>
@@ -36,6 +28,10 @@ const file = (f: string | null, type?: string) =>
 // The Kineto runtime, bundled once for the browser: the app plays characters live.
 const runtime = await Bun.build({ entrypoints: [join(KLIN, 'modules/kineto/engine/index.ts')], target: 'browser', format: 'esm', minify: true });
 const RUNTIME = runtime.success ? await runtime.outputs[0].text() : `throw new Error(${JSON.stringify(runtime.logs.join('\n'))})`;
+// Klin Feel for a game's dev page: plays sequences the Play tab sends it.
+const feelBuild = await Bun.build({ entrypoints: [join(KLIN, 'modules/feel/browser.ts')], target: 'browser', format: 'iife', minify: true });
+const FEEL_JS = feelBuild.success ? await feelBuild.outputs[0].text() : `console.error(${JSON.stringify(feelBuild.logs.join('\n'))})`;
+const ANY = { 'access-control-allow-origin': '*', 'cache-control': 'no-cache' };
 
 async function post(req: Request, path: string) {
   // Actions start agents: only this page may call them.
@@ -72,6 +68,14 @@ async function post(req: Request, path: string) {
       case '/api/studio/new': return ok(studio.create(b));
       case '/api/studio/seedance': return ok(studio.seedance(b));
       case '/api/audio/new': return ok(audio.create(b));
+      case '/api/style/save': return ok(style.save(b));
+      case '/api/style/ref': return ok(style.addRef(b));
+      case '/api/style/ref/remove': return ok(style.removeRef(String(b.name)));
+      case '/api/style/draft': return ok(style.draft(b));
+      case '/api/feel/new': return ok(feel.create(b));
+      case '/api/feel/save': return ok(feel.save(String(b.slug), b.seq));
+      case '/api/feel/revise': return ok(feel.revise(b));
+      case '/api/feel/wire': return ok(feel.wire(b));
       case '/api/players/ask': return ok(jobs.create('players', String(b.text ?? '').slice(0, 80), 'players', jobs.prompt('players', { ASK: String(b.text ?? '').trim() || '(empty)' }), b.model));
     }
   } catch (e) {
@@ -80,11 +84,7 @@ async function post(req: Request, path: string) {
   return err('not found', 404);
 }
 
-// A fresh start replaces any older copy of this app.
-const others = sh('pgrep', ['-f', '^[^ ]*bun [^ ]*server/server\\.ts']).split('\n').map(Number).filter((p) => p && p !== process.pid);
-for (const p of others) process.kill(p, 'SIGTERM');
-for (let i = 0; i < 20 && others.some((p) => sh('ps', ['-o', 'pid=', '-p', String(p)])); i++) await Bun.sleep(100);
-if (others.length) console.log(`Stopped old copy (pid ${others.join(', ')})`);
+await replaceOthers();
 
 // An agent's terminal: keystrokes and resizes in as JSON ({ i } / { r: [cols, rows] }), screen bytes out.
 type Tty = { id: string; cols: number; rows: number; t?: Awaited<ReturnType<typeof jobs.terminal>>; closed?: boolean };
@@ -127,6 +127,8 @@ Bun.serve<Tty>({
       const data: Tty = { id, cols: size(url.searchParams.get('cols'), 120), rows: size(url.searchParams.get('rows'), 40) };
       return server.upgrade(req, { data }) ? undefined : err('expected a websocket', 400);
     }
+    const pr = await projects.handle(req, url, GAME, PORT);
+    if (pr) return pr;
     const q = (k: string) => url.searchParams.get(k) ?? '';
     const v = q('v') || process.argv[2] || latestVersion();
     if (url.pathname.startsWith('/kineto/api/')) {
@@ -150,6 +152,11 @@ Bun.serve<Tty>({
         case '/api/studio': return ok(studio.overview());
         case '/api/art/all': return ok(artApi.all());
         case '/api/audio': return ok(audio.overview());
+        case '/api/style': return ok(style.get());
+        case '/style-ref': return file(style.file(q('f')));
+        case '/api/feel': return ok(feel.list());
+        case '/api/feel/one': return ok(feel.detail(q('s')));
+        case '/klin-feel.js': return new Response(FEEL_JS, { headers: { ...ANY, 'content-type': 'text/javascript; charset=utf-8' } });
         case '/audio-file': return file(audio.file(q('f')));
         case '/kineto.js': return new Response(RUNTIME, { headers: { 'content-type': 'text/javascript; charset=utf-8' } });
         case '/char-file': { const f = chars.exportFile(q('c'), q('f')); return file(f, f ? chars.mime(f) : undefined); }
@@ -158,6 +165,11 @@ Bun.serve<Tty>({
       }
     } catch (e) {
       return err((e as Error).message ?? String(e), 400);
+    }
+    if (url.pathname.startsWith('/feel-file/')) {
+      const [, , slug = '', ...rest] = url.pathname.split('/');
+      const f = (() => { try { return feel.file(slug, rest.map(decodeURIComponent).join('/')); } catch { return null; } })();
+      return f ? new Response(Bun.file(f.path), { headers: { ...ANY, 'content-type': f.type } }) : err('not found', 404);
     }
     if (url.pathname === '/api/log') {
       const f = basename(q('f'));
@@ -180,9 +192,7 @@ Bun.serve<Tty>({
       const f = q('f').replace(/^.*\/shots\//, '');
       return /^qa-[\w-]+\/[\w.-]+\.png$/.test(f) ? file(join(ROOT, 'shots', f)) : err('not found', 404);
     }
-    const path = normalize(url.pathname === '/' ? '/index.html' : url.pathname);
-    if (!/^\/[\w/.-]+\.(html|css|js|svg|woff2)$/.test(path) || path.includes('..')) return err('not found', 404);
-    return file(join(WEB, path), (TYPES[extname(path)] ?? 'text/plain') + '; charset=utf-8');
+    return staticFile(url.pathname);
   },
 });
 console.log(`Klin: http://localhost:${PORT}`);

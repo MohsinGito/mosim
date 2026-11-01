@@ -10,15 +10,20 @@ ElevenLabs makes sound, Seedance films. It runs any game that has a `klin.json`.
 <klin>/bin/klin serve      # same server in the foreground (PORT= to change)
 ```
 
+**Projects** (like an editor's Open Recent): `klin` opens the current folder's project, else the most recent one, else a
+welcome page. `klin <folder>` opens any folder (offers to set it up), `klin init [dir] [name]` sets one up.
+In the app, ⌘O or the project name atop the Project panel switches project; switching restarts the server on that game.
+Recent projects live in `~/.klin/projects.json` (`server/projects.ts`); `server/welcome.ts` serves the page with no project open.
+
 ## Layout
 
 | Folder | Does |
 |---|---|
-| `server/` | Bun server. `project.ts` finds the game and resolves every path from its `klin.json`. |
+| `server/` | Bun server. `project.ts` finds the game and resolves every path from its `klin.json`; `projects.ts` keeps recent projects. |
 | `ui/` | The editor app (Vite + dockview): project tree, centre tabs, agent dock, agents console. Built to `ui/dist` on start. |
 | `agents/` | `claude.ts` (every `claude -p`), `art.ts` (Codex start/wait/trim/pack), `guard.ts`, `transcripts.ts`. |
 | `stages/` | Version runs: plan, build, QA, fix. `job.ts` runs one app job. |
-| `modules/` | `kineto/` (bones, editor, runtime), `art/`, `audio/`, `studio/`, `liveops/`, `klin_env.py` (keys for Python). |
+| `modules/` | `kineto/` (bones, editor, runtime), `art/`, `audio/`, `studio/`, `liveops/`, `feel/` (VFX and feedback sequences: runtime, presets, guide), `klin_env.py` (keys for Python). |
 | `prompts/` | `jobs/base.md` (shared toolkit) + one per job; `versions/` for stages. Prompts never name a game or path. |
 | `skills/` | Stubs for a game's `.claude/skills`: `klin skills` installs them. |
 
@@ -27,7 +32,10 @@ ElevenLabs makes sound, Seedance films. It runs any game that has a `klin.json`.
 Lives at `<game>/.klin/klin.json` (or `<game>/klin.json`). `.klin/` has its own `.gitignore` (`*`), so it stays out of git. Keys, all optional except `name`:
 `slug`, `data`, `plans`, `docs`, `gate` (commands), `dev.server|client` (`cmd`, `port`), `qa` (`adapter`, `designWidth`, `notes`),
 `notes` (`plan`, `build`, `art`), `art` (`requests`, `png`, `sheets`), `audio.dir`, `characters` (`source`, `shipped`),
-`studio` (`profile`, `library`), `liveops` (adapter path).
+`studio` (`profile`, `library`), `feel.dir` (sequences, default `art-source/feel`), `liveops` (adapter path).
+
+- Style guide: `.klin/style/style.json` + `refs/` (Style tab). Every job prompt gets it as `{{STYLE}}`.
+- Live effect previews: the game's dev page loads `http://localhost:4800/klin-feel.js`; the Feel tab's "In game" plays through the Play tab.
 
 - Game code Klin needs lives in the game: QA sign-in adapter (`setup({ context, page, player })`), live-ops adapter, notes.
 - Example: Little Wick's `.klin/klin.json`, `.klin/adapters/`, `.klin/notes/`.

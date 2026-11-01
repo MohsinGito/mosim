@@ -53,6 +53,12 @@ body { font: 13px/1.45 var(--sans); display: grid; grid-template-columns: minmax
 .k-row.on { background: var(--surface-3); color: var(--text); border-left-color: var(--blue); }
 .k-row span { flex: 1; min-width: 0; }
 .k-sep { height: 1px; margin: 6px 12px; background: var(--line); }
+.k-group { padding: 10px 14px 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.k-group:first-child { padding-top: 4px; }
+.k-ask { display: flex; align-items: center; gap: 8px; margin: 8px 10px 2px; height: 30px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface-2); color: var(--text); font-size: 12.5px; cursor: pointer; }
+.k-ask:hover { border-color: var(--blue); }
+.k-ask span { flex: 1; text-align: left; }
+.k-ask kbd { font: 10.5px var(--sans); color: var(--faint); }
 .k-row.bad em { color: #f05252; }
 .k-row em { font-style: normal; color: var(--faint); font-size: 11px; }
 .k-row.live em, .k-row.warn em { display: inline-flex; align-items: center; gap: 5px; }

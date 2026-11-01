@@ -6,7 +6,7 @@ import { jobDir, transcript, type Job } from '../stages/job';
 import { cfg, prompt as fill, tool } from './project';
 
 const ROOT = join(cfg.data, 'jobs');
-const KINDS = ['character', 'animation', 'studio', 'audio', 'players', 'ask', 'terminal'];
+const KINDS = ['character', 'animation', 'studio', 'audio', 'players', 'ask', 'style', 'feel', 'terminal'];
 
 // Each job is one tmux session on Klin's tmux server.
 const tty = (id: string) => `klin-${id}`;

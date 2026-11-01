@@ -1,7 +1,9 @@
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { start } from '../agents/art';
 import { ART, art } from './data';
+import { readStyle } from './project';
+import * as style from './style';
 
 export function all() {
   if (!existsSync(ART)) return [];
@@ -29,10 +31,18 @@ export function request(o: Ask) {
     writeFileSync(join(dir, 'reference', name), Buffer.from(m[2], 'base64'));
     return [name];
   });
+  // No style given: the game's style guide speaks for it, with a few of its references.
+  const guide = readStyle().art;
+  if (!o.style?.trim() && !refs.length)
+    for (const r of style.get().refs.slice(0, 3)) {
+      copyFileSync(style.file(r)!, join(dir, 'reference', `style-${r}`));
+      refs.push(`style-${r}`);
+    }
+  const look = [guide, refs.length ? `Match ${refs.map((r) => `reference/${r}`).join(', ')}.` : ''].filter(Boolean).join(' ');
   const md = [
     `# ${o.title.trim() || slug}`,
     o.for?.trim() ? `For: ${o.for.trim()}` : '',
-    o.style?.trim() ? `Style: ${o.style.trim()}` : refs.length ? `Style: match ${refs.map((r) => `reference/${r}`).join(', ')}.` : '',
+    o.style?.trim() ? `Style: ${o.style.trim()}` : look ? `Style: ${look}` : '',
     '',
     'Files:',
     ...files.map((f) => `- ${f.name.trim()} — ${f.desc.trim()}`),

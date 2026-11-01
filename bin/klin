@@ -1,6 +1,8 @@
 #!/bin/sh
 # Klin, from any game folder (one with klin.json):
-#   klin                 start the app if needed and open it
+#   klin                 open this folder's project (else the most recent one) in the app
+#   klin <folder>        open that folder's project; offers to set one up if it has none
+#   klin init [dir] [name]  set Klin up in a folder (default: here)
 #   klin serve           run the app in the foreground
 #   klin stage <plan|build|qa|fix> V4 [flags]
 #   klin art <start|wait|trim|pack|fill> ...
@@ -18,28 +20,48 @@ KLIN="$(cd "$(dirname "$self")/.." && pwd)"
 cmd="${1:-open}"
 [ $# -gt 0 ] && shift
 case "$cmd" in
-  serve)  exec bun "$KLIN/server/server.ts" "$@" ;;
+  serve)
+    game="$(bun "$KLIN/server/projects.ts" pick)"
+    [ -z "$game" ] && exec bun "$KLIN/server/welcome.ts"
+    cd "$game" && KLIN_GAME="$game" exec bun "$KLIN/server/server.ts" "$@" ;;
   stage)  exec bun "$KLIN/stages/klin.ts" "$@" ;;
   art)    exec bun "$KLIN/agents/art.ts" "$@" ;;
   kineto) exec bun "$KLIN/modules/kineto/tools/kineto.ts" "$@" ;;
   ops)    exec bun "$KLIN/modules/liveops/ops.ts" "$@" ;;
   skills) exec bun "$KLIN/server/install-skills.ts" "$@" ;;
-  open) ;;
-  *) sed -n '2,9p' "$self"; exit 1 ;;
+  init)   exec bun "$KLIN/server/projects.ts" init "$@" > /dev/null ;;
+  open)   target="" ;;
+  *) if [ -d "$cmd" ]; then target="$cmd"; else sed -n '2,11p' "$self"; exit 1; fi ;;
 esac
 port="${PORT:-4800}"
 url="http://localhost:$port"
-game="$(bun -e "process.env.KLIN_GAME ??= ''; const p = await import('$KLIN/server/project.ts'); console.log(p.GAME)")"
-running="$(curl -s "$url/api/project" | sed -n 's/.*"game":"\([^"]*\)".*/\1/p')"
-if [ "$running" != "$game" ]; then
+set +e
+game="$(bun "$KLIN/server/projects.ts" pick "$target")"
+code=$?
+set -e
+if [ $code -eq 3 ]; then
+  printf 'No Klin project in %s. Set it up? [Y/n] ' "$target"
+  read -r yes
+  case "$yes" in n*|N*) exit 1 ;; esac
+  game="$(bun "$KLIN/server/projects.ts" init "$target")"
+elif [ $code -ne 0 ]; then
+  exit $code
+fi
+# The open project's folder; '' is the welcome page, and offline when nothing answers.
+running() { r="$(curl -s "$url/api/project")" || { echo "-offline-"; return; }; printf '%s' "$r" | sed -n 's/.*"game":"\([^"]*\)".*/\1/p'; }
+if [ "$(running)" != "$game" ]; then
   log="${TMPDIR:-/tmp}/klin.log"
-  (cd "$game" && PORT="$port" nohup bun "$KLIN/server/server.ts" > "$log" 2>&1 &)
+  if [ -n "$game" ]; then
+    (cd "$game" && KLIN_GAME="$game" PORT="$port" nohup bun "$KLIN/server/server.ts" > "$log" 2>&1 &)
+  else
+    (cd "$HOME" && PORT="$port" nohup bun "$KLIN/server/welcome.ts" > "$log" 2>&1 &)
+  fi
   i=0
-  until [ "$(curl -s "$url/api/project" | sed -n 's/.*"game":"\([^"]*\)".*/\1/p')" = "$game" ]; do
+  until [ "$(running)" = "$game" ]; do
     i=$((i + 1))
-    [ $i -gt 80 ] && { echo "Klin didn't start. Log: $log"; exit 1; }
+    [ $i -gt 120 ] && { echo "Klin didn't start. Log: $log"; exit 1; }
     sleep 0.25
   done
 fi
-echo "Klin: $url ($game)"
+echo "Klin: $url (${game:-pick a project})"
 open "$url"

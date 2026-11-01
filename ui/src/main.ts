@@ -4,10 +4,15 @@ import './shell.css';
 import './views.css';
 import '../../modules/kineto/editor/src/style.css';
 import './klin.css';
+import './projects.css';
+import './feel.css';
 import { createDockview, type DockviewApi, type IContentRenderer } from 'dockview-core';
 import { audioPanel } from './panels/audio';
+import { feelPanel } from './panels/feel';
 import { playPanel } from './panels/play';
 import { playersPanel } from './panels/players';
+import { stylePanel } from './panels/style';
+import { bindProjectKeys, mountWelcome, openPalette } from './panels/projects';
 import { treePanel } from './panels/tree';
 import { $, api, esc, icon, toast } from './ui.js';
 import { agentDock } from './views/agents.js';
@@ -61,6 +66,8 @@ const PANELS: Record<string, Panel> = {
   // Characters and their animation editor (Kineto) are one tab: #/characters/<name>[/<clip>].
   characters: page('Characters', 'bone', characters),
   art: page('Art', 'palette', art),
+  style: { title: 'Style', icon: 'book', create: (el) => stylePanel(el) },
+  feel: { title: 'Feel', icon: 'sparkles', create: (el, args) => feelPanel(el, args) },
   audio: { title: 'Audio', icon: 'music', create: (el) => audioPanel(el) },
   studio: page('Studio', 'film', studio),
   players: { title: 'Players', icon: 'users', create: (el) => playersPanel(el) },
@@ -75,7 +82,7 @@ const PANELS: Record<string, Panel> = {
   },
   setup: page('Settings', 'settings', setup),
 };
-const MENU = ['play', 'build', 'characters', 'art', 'audio', 'studio', 'players'];
+const MENU = ['play', 'build', 'style', 'characters', 'art', 'feel', 'audio', 'studio', 'players'];
 const lives = new Map<string, Live>();
 
 let dock: DockviewApi;
@@ -107,7 +114,7 @@ function open(id: string, args: string[] = []) {
     lives.get(id)?.show?.(args);
     return;
   }
-  const ref = ['play', 'build', 'characters', 'art', 'audio', 'studio', 'players', 'setup'].map((p) => dock.getPanel(p)).find(Boolean);
+  const ref = [...MENU, 'setup'].map((p) => dock.getPanel(p)).find(Boolean);
   dock.addPanel({
     id,
     component: id,
@@ -257,6 +264,7 @@ async function pollJobs() {
 
 const IDEAS = [
   'Add a daily login reward with a small popup',
+  'Make enemy hits feel punchier: hit-stop, sparks and a meaty thud',
   'Make a new enemy: a grumpy mushroom with idle, walk, attack and hit',
   'Make a punchy coin pickup sound and wire it in',
   'Cut a 15 s 9:16 ad from the current build',
@@ -292,12 +300,17 @@ function ask(text = '') {
 
 document.addEventListener('keydown', (e) => {
   // In an agent's terminal, Ctrl+K belongs to the terminal.
-  if ((e.target as HTMLElement).closest?.('.xterm')) return;
+  if ((e.target as HTMLElement).closest?.('.xterm') || document.body.classList.contains('pj-home')) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') (e.preventDefault(), ask());
 });
-Object.assign(window, { klin: { ask, openDrawer: showJob, showJob, openEditor, open, bindPicks, resetLayout: () => (localStorage.removeItem(LAYOUT), defaultLayout()), get dock() { return dock; } } });
-boot();
-void poll();
-void pollJobs();
-setInterval(poll, 20_000);
-setInterval(pollJobs, 4000);
+Object.assign(window, { klin: { ask, projects: openPalette, openDrawer: showJob, showJob, openEditor, open, bindPicks, resetLayout: () => (localStorage.removeItem(LAYOUT), defaultLayout()), get dock() { return dock; } } });
+// No project open (the welcome server): the page is the project picker instead of the editor.
+void fetch('/api/project').then((r) => r.json()).catch(() => null).then((p) => {
+  if (p?.home) return void mountWelcome();
+  bindProjectKeys();
+  boot();
+  void poll();
+  void pollJobs();
+  setInterval(poll, 20_000);
+  setInterval(pollJobs, 4000);
+});
