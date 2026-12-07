@@ -61,6 +61,11 @@ export interface ConvertOptions {
    * Outfits worn under every other (faces, held props) are always folded in.
    */
   base?: string[];
+  /**
+   * The rig's own frame (rig units, y up: Spine's `skeleton` x, y, width, height) to use as the
+   * canvas instead of the art's bounds, so the body lines up with the painting the rig was built on.
+   */
+  frame?: { x: number; y: number; width: number; height: number };
 }
 
 /** Thinning tolerances per channel (keys a straight line between neighbours reproduces go). */
@@ -293,12 +298,13 @@ export class RigConverter {
 
     // Scale: the art's own resolution (atlas pixels per unit), then the canvas fits.
     this.scale = this.density();
-    const bounds = this.bounds();
+    const f = options.frame;
+    const bounds = f ? { x: f.x, y: f.y, w: f.width, h: f.height } : this.bounds();
     const maxCanvas = options.maxCanvas ?? 2048;
     const span = Math.max(bounds.w, bounds.h, 1);
     if (span * this.scale > maxCanvas - 8) this.scale = (maxCanvas - 8) / span;
     const k = this.scale;
-    const margin = 4;
+    const margin = f ? 0 : 4;
     this.canvas = [
       Math.max(16, Math.ceil(bounds.w * k) + margin * 2),
       Math.max(16, Math.ceil(bounds.h * k) + margin * 2),

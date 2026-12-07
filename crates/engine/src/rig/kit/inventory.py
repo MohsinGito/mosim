@@ -2,6 +2,7 @@
 # turn, move and scale, plus how many keys per joint and the delay down chains. An agent's idea of "a lively idle"
 # misses most of what pros move (claws, crests, small plates); measuring the closest reference doesn't.
 import collections
+import glob
 import gzip
 import json
 import math
@@ -13,13 +14,13 @@ import common as C
 
 def load(src):
     if not os.path.exists(src):
-        d = os.path.expanduser(f'~/.mosim/demos/{src}')
-        for f in ('rig.json.gz', 'rig.json'):
-            if os.path.exists(os.path.join(d, f)):
-                src = os.path.join(d, f)
-                break
-        else:
-            C.die(f'no rig at {src} or in ~/.mosim/demos/{src}')
+        # A demo id: `~/.mosim/demos/<id>/` or, inside a game's folder, `~/.mosim/demos/<game>/<id>/`.
+        root = os.path.expanduser('~/.mosim/demos')
+        dirs = [os.path.join(root, src)] + sorted(glob.glob(os.path.join(glob.escape(root), '*', glob.escape(src))))
+        found = [os.path.join(d, f) for d in dirs for f in ('rig.json.gz', 'rig.json') if os.path.isfile(os.path.join(d, f))]
+        if not found:
+            C.die(f'no rig at {src} or in ~/.mosim/demos/')
+        src = found[0]
     op = gzip.open if src.endswith('.gz') else open
     with op(src, 'rt') as f:
         return json.load(f)
@@ -51,7 +52,12 @@ def main(args):
         else:
             v = [max(abs(k.get('x', 1) - 1), abs(k.get('y', 1) - 1)) * 100 for k in ks]
         return round(max(v) - min(v), 1)
-    groups = collections.defaultdict(lambda: [0, 0, 0, set()])
+    fps = d.get('skeleton', {}).get('fps') or 30
+
+    def frames(b):
+        ks = an.get(b, {}).get('rotate') or an.get(b, {}).get('translate') or []
+        return [round(k.get('time', 0) * fps) for k in ks]
+    groups = collections.defaultdict(lambda: [0, 0, 0, set(), None])
     for slot, atts in sk.items():
         for a in atts.values():
             top = []
@@ -74,8 +80,11 @@ def main(args):
             G[0] = max(G[0], *[rng(b, 'rotate') for b in top])
             G[1] = max(G[1], *[rng(b, 'translate') for b in top])
             G[2] = max(G[2], *[rng(b, 'scale') for b in top])
+            if G[4] is None or (frames(top[0]) and not G[4]):
+                G[4] = frames(top[0])
     keyed = [b for b in an if any(an[b].values())]
     nkeys = sorted(len(ks) for b in keyed for ks in an[b].values())
     print(f'{args[1]}: {len(keyed)} joints keyed, median {nkeys[len(nkeys) // 2] if nkeys else 0} keys per channel')
-    for g, (r, t, s, sl) in sorted(groups.items(), key=lambda x: -x[1][0]):
-        print(f'  {g:16s} pieces {len(sl):3d}  turn {r:6}°  move {t:6} px  scale {s:5} %')
+    for g, (r, t, s, sl, fr) in sorted(groups.items(), key=lambda x: -x[1][0]):
+        keys = f'  keys at {" ".join(map(str, fr))}' if fr else ''
+        print(f'  {g:16s} pieces {len(sl):3d}  turn {r:6}°  move {t:6} px  scale {s:5} %{keys}')

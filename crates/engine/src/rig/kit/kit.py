@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-COMMANDS = ['regions', 'cut', 'spikes', 'ask', 'fit', 'compose', 'build', 'audit', 'inventory', 'compare']
+COMMANDS = ['regions', 'cut', 'spikes', 'fit', 'compose', 'build', 'audit', 'inventory', 'compare']
 NEEDS = {'numpy': 'numpy', 'scipy': 'scipy', 'PIL': 'pillow', 'cv2': 'opencv-python-headless', 'skimage': 'scikit-image'}
 
 

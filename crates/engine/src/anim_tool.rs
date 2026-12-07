@@ -201,6 +201,36 @@ pub fn film(project: &Project, id: &str, name: &str) -> Result<Value> {
     call(project, id, "film", extra)
 }
 
+/// Draws a move's motion graph to `out`: one chart per moving chain, with `vs` (another
+/// character's move) below and `pairs` (ours, theirs) side by side. Returns the tool's answer.
+pub fn graph(
+    project: &Project,
+    id: &str,
+    name: &str,
+    vs: Option<(&str, &str)>,
+    pairs: &[(&str, &str)],
+    out: &Path,
+) -> Result<Value> {
+    let mut extra = Map::new();
+    extra.insert("move".into(), json!(name));
+    extra.insert("out".into(), json!(out.to_string_lossy()));
+    if let Some((other, m)) = vs {
+        extra.insert(
+            "vs".into(),
+            json!({
+                "dir": character_dir(project, other).to_string_lossy(),
+                "id": other,
+                "template": template_of(project, other)?,
+                "move": m,
+            }),
+        );
+    }
+    if !pairs.is_empty() {
+        extra.insert("pairs".into(), json!(pairs));
+    }
+    call(project, id, "graph", extra)
+}
+
 /// Runs TypeScript builder jobs (`runtime/src/anim/parity.ts`) for the Rust builder's parity
 /// tests (doc 19, engine split): one answer per job, `{ "error": … }` when a job throws.
 pub fn parity(jobs: &[Value]) -> Result<Vec<Value>> {
@@ -375,7 +405,7 @@ impl std::str::FromStr for ReferenceMove {
         let rest = s.strip_prefix("ref:").unwrap_or(s);
         let (rig, name) = rest.split_once('/').ok_or_else(|| {
             Error::Invalid(format!(
-                "{s:?}: write ref:<rig>/<move>, e.g. ref:character_Female_1/idle"
+                "{s:?}: write ref:<rig>/<move>, e.g. ref:monster-3206/idle_01"
             ))
         })?;
         Ok(Self {
@@ -416,15 +446,12 @@ pub fn measure(
     );
     let mut extra = Map::new();
     if let Some(r) = reference {
-        let rig = crate::anim::references(project)
-            .into_iter()
-            .find(|x| x.name == r.rig)
-            .ok_or_else(|| Error::NotFound(format!("reference rig {}", r.rig)))?;
+        let json = crate::anim::reference_json(project, &r.rig)?;
         extra.insert(
             "reference".into(),
             json!({
-                "json": project.root().join(&rig.json).to_string_lossy(),
-                "rig": rig.name,
+                "json": json.to_string_lossy(),
+                "rig": r.rig,
                 "move": r.r#move,
             }),
         );

@@ -93,6 +93,78 @@ pub fn add_handle(
     save(project, id, &controls::upsert(&body, "handles", item), name)
 }
 
+/// What `mosim anim lag` asks for: chains (a base joint, or `a,b,c`) and how the spring feels.
+#[derive(Debug, Clone, Default)]
+pub struct LagSpec {
+    pub chains: Vec<String>,
+    /// Frames each joint arrives later.
+    pub delay: Option<f64>,
+    /// How far past it swings, 0..0.9.
+    pub overshoot: Option<f64>,
+    /// Swing growth per joint toward the tip.
+    pub grow: Option<f64>,
+    /// Most one joint bends, degrees.
+    pub cap: Option<f64>,
+}
+
+/// Follow-through as keys: each chain's joints after its base lag behind like a damped spring,
+/// written as the move's layer `lag:<base>` (replacing one of that name). Returns what it wrote.
+pub fn lag(project: &Project, id: &str, name: &str, spec: &LagSpec) -> Result<Vec<String>> {
+    let mut data = crate::anim::read_moves(project, id)
+        .into_iter()
+        .find(|m| m.name == name)
+        .map(|m| m.data)
+        .filter(Value::is_object)
+        .ok_or_else(|| Error::NotFound(format!("move {name} of {id}")))?;
+    let mut extra = Map::new();
+    extra.insert("move".into(), json!(name));
+    extra.insert("chains".into(), json!(spec.chains));
+    let options = controls::object(vec![
+        ("delay", spec.delay.map(|v| json!(v))),
+        ("overshoot", spec.overshoot.map(|v| json!(v))),
+        ("grow", spec.grow.map(|v| json!(v))),
+        ("cap", spec.cap.map(|v| json!(v))),
+    ]);
+    extra.insert("options".into(), options);
+    let out = anim_tool::call_op(project, id, "lag", extra)?;
+    let mut lines = Vec::new();
+    let layers = data
+        .as_object_mut()
+        .map(|o| o.entry("layers").or_insert_with(|| json!([])))
+        .and_then(Value::as_array_mut)
+        .ok_or_else(|| Error::Invalid(format!("move {name}: layers is not a list")))?;
+    for r in out["results"].as_array().into_iter().flatten() {
+        let layer = r["layer"].as_str().unwrap_or("lag");
+        layers.retain(|l| l["name"].as_str() != Some(layer));
+        let curves = r["curves"].as_object().cloned().unwrap_or_default();
+        if curves.is_empty() {
+            lines.push(format!(
+                "{layer}: nothing to follow (removed if it was there)"
+            ));
+        } else {
+            let said: Vec<String> = curves
+                .iter()
+                .map(|(j, c)| {
+                    let n = c["rotate"].as_array().map_or(0, Vec::len);
+                    format!("{j} {n} keys")
+                })
+                .collect();
+            lines.push(format!("{layer}: {}", said.join(", ")));
+            layers.push(json!({ "name": layer, "curves": curves }));
+        }
+        for n in r["notes"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            lines.push(format!("  {n}"));
+        }
+    }
+    crate::anim::save_move(project, id, name, &data, None)?;
+    Ok(lines)
+}
+
 /// What a follow edit asks for.
 #[derive(Debug, Clone, Default)]
 pub struct FollowSpec {
@@ -376,14 +448,11 @@ pub fn set_mix(project: &Project, id: &str, from: &str, to: &str, secs: Option<f
 
 /// Our character's numbers beside a reference rig's (`mosim anim target`), from files only.
 pub fn target(project: &Project, id: &str, reference: &str) -> Result<Value> {
-    let rig = crate::anim::references(project)
-        .into_iter()
-        .find(|r| r.name == reference)
-        .ok_or_else(|| Error::NotFound(format!("reference rig {reference}")))?;
+    let json = crate::anim::reference_json(project, reference)?;
     let mut extra = Map::new();
     extra.insert(
         "reference".into(),
-        json!({ "json": project.root().join(&rig.json).to_string_lossy(), "rig": rig.name }),
+        json!({ "json": json.to_string_lossy(), "rig": reference }),
     );
     let mut out = anim_tool::call_op(project, id, "target", extra)?;
     // Our moves as keyed (`rig::measure`); the player only reads the body and the reference.

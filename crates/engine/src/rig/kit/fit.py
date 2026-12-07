@@ -1,11 +1,11 @@
 # fit <folder|file…> [--as <piece>]: put drawings back where their piece sits in the master.
 #
-# A drawing made from an ask (`rig/asks/<piece>.png`) is keyed (flat green, or its own alpha), scaled into its crop and
-# placed by its SHAPE: it must cover the piece's visible area and must not stick out of the master's silhouette
-# (everything hidden lies behind something opaque). That search over size and shift is colour-blind, so it also places
-# mostly hidden pieces whose colours differ; an image alignment (ECC) then refines it when it stays sane.
-# A drawing with no ask (a whole-frame edit, like the body with its moving parts removed) is placed by a shift only,
-# found from the outlines (an edit keeps the framing; a big shift would be a false match).
+# A drawing of one piece, in any framing (its own alpha, or flat green keyed out), is trimmed and placed by its SHAPE
+# where the piece shows in the master: it must cover the piece's visible area and must not stick out of the master's
+# silhouette (everything hidden lies behind something opaque). That search over size and shift is colour-blind, so it
+# also places mostly hidden pieces whose colours differ; an image alignment (ECC) then refines it when it stays sane.
+# A `base` piece (a whole-frame edit, like the body with its moving parts removed) is placed by a shift only, found
+# from the outlines (an edit keeps the framing; a big shift would be a false match).
 # Writes rig/drawn/<piece>.png (canvas-sized, transparent) and rig/drawn/fit.json; prints how well each fits.
 import json
 import os
@@ -39,10 +39,16 @@ def measure(al, M, vis):
     return cov, diff, off
 
 
-def fit_piece(n, D, box, vis, M):
+def fit_piece(D, vis, M):
     H, W = M.shape[:2]
-    bx, by, side = box
-    G = cv2.resize(D, (side, side), interpolation=cv2.INTER_AREA)
+    ys, xs = np.nonzero(D[..., 3] > 128)
+    D = D[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    ys, xs = np.nonzero(vis)
+    vx0, vy0, vx1, vy1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    k = max(vx1 - vx0, vy1 - vy0) / max(D.shape[:2])     # drawing scaled so its long side spans the visible part
+    G = cv2.resize(D, (max(round(D.shape[1] * k), 1), max(round(D.shape[0] * k), 1)), interpolation=cv2.INTER_AREA)
+    pad = max(vx1 - vx0, vy1 - vy0) // 3                  # room for what hides under its neighbours
+    bx, by, side = vx0 - pad, vy0 - pad, max(vx1 - vx0, vy1 - vy0) + 2 * pad
     # shape score at half size over scale and shift
     h, Pd = 2, 220
     sil = cv2.dilate((M[..., 3] > 128).astype(np.uint8), np.ones((7, 7), np.uint8))
@@ -51,7 +57,7 @@ def fit_piece(n, D, box, vis, M):
     Ga = G[..., 3] / 255
     vsum = vis.sum() / h / h
     best = (-9, 1.0, bx, by)
-    for s in np.linspace(0.8, 1.25, 19):
+    for s in np.geomspace(0.3, 2.5, 41):   # where a piece shows can be smaller or bigger than the whole piece
         As = cv2.resize(Ga, None, fx=s / h, fy=s / h, interpolation=cv2.INTER_AREA).astype(np.float32)
         if As.shape[0] >= visd.shape[0] or As.shape[1] >= visd.shape[1] or As.sum() < 1:
             continue
@@ -87,7 +93,7 @@ def fit_piece(n, D, box, vis, M):
         ok = False
         Wm = W0
     al = cv2.warpAffine(G, Wm, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderValue=0)
-    return al, dict(shape_score=round(float(score), 3), size=round(float(s * side / max(D.shape[:2])), 3), refined=ok)
+    return al, dict(shape_score=round(float(score), 3), size=round(float(s * k), 3), refined=ok)
 
 
 def fit_frame(D, M):
@@ -120,7 +126,6 @@ def main(args):
             files.append(a)
     if not files:
         C.die('usage: mosim rig fit <char> <folder or files> [--as <piece>]')
-    book = json.load(open(C.path('asks', 'asks.json'))) if os.path.exists(C.path('asks', 'asks.json')) else {}
     names = C.piece_names(plan)
     vis_all = C.visible_masks(plan, (H, W))
     C.ensure('drawn')
@@ -132,9 +137,13 @@ def main(args):
             print(f'  {os.path.basename(f)}: no piece of that name in the plan, skipped')
             continue
         D = C.load_drawing(f)
-        if n in book:
-            vis = np.array(Image.open(C.path('asks', f'{n}.visible.png'))) > 127 if os.path.exists(C.path('asks', f'{n}.visible.png')) else vis_all.get(n)
-            al, info = fit_piece(n, D, book[n]['box'], vis, M)
+        base = next((p.get('base') for p in plan['pieces'] if p['name'] == n), False)
+        if not base and n not in vis_all:
+            print(f'  {n}: no visible area to place it by (cut it, or give it an `outline` or `box` in the plan), skipped')
+            continue
+        if not base:
+            vis = vis_all[n] & (M[..., 3] > 64)
+            al, info = fit_piece(D, vis, M)
         else:
             al, info, vis = fit_frame(D, M)
             if n in vis_all:

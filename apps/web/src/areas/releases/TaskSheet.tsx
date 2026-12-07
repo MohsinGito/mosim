@@ -61,7 +61,13 @@ export function TaskSheet({
       : visuals.top.flatMap((v) => (v.item ? [v.item.id] : []));
     return subPlan(release?.plan, named);
   }, [release?.plan, card.from, visuals.top]);
-  const [tab, setTab] = useState<"plan" | "checklist" | "made">("plan");
+  const blocked = isBlocked(card);
+  const [tab, setTab] = useState<"questions" | "plan" | "checklist" | "made">(
+    blocked ? "questions" : "plan",
+  );
+  // Opens on the agent's questions while it waits on them; back to Plan once they are answered.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the task or its block changes
+  useEffect(() => setTab(blocked ? "questions" : "plan"), [card.id, blocked]);
 
   const patch = async (p: TaskPatch) => {
     if (!projectId) return;
@@ -109,17 +115,17 @@ export function TaskSheet({
         onChange={setTab}
         className="border-b border-line px-4"
         tabs={[
+          ...(blocked ? [{ value: "questions" as const, label: "Questions" }] : []),
           { value: "plan", label: "Plan" },
           { value: "checklist", label: "Checklist" },
           { value: "made", label: "Made" },
         ]}
       />
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-4 py-4 [&>*]:shrink-0">
-        {tab === "plan" ? (
+        {tab === "questions" ? (
+          <Blockers card={card} answers={blockers.answers} onAnswer={blockers.setAnswer} />
+        ) : tab === "plan" ? (
           <>
-            {isBlocked(card) ? (
-              <Blockers card={card} answer={blockers.answer} onAnswer={blockers.setAnswer} />
-            ) : null}
             <TaskHandConflicts task={card.id} />
             {release && planItems.length > 0 ? (
               // The board fills the tab.
@@ -230,7 +236,8 @@ function Actions({
         variant="primary"
         icon={StepForward}
         loading={blockers.continuing}
-        disabled={running || blockers.approving}
+        disabled={blockers.approving || !blockers.ready}
+        title={blockers.ready ? undefined : "Answer every question first"}
         onClick={() => void blockers.fixed()}
       >
         Fixed, continue
@@ -288,25 +295,24 @@ function Actions({
   );
 }
 
-/** What only the user can fix, at the top of the panel: "Fixed, continue" resumes the session
- * with the answer typed here; "Approve anyway" accepts the task with these left open (noted in
- * the release log). */
+/** What only the user can answer, in its own tab: "Fixed, continue" resumes the session with
+ * the answers typed here once every question has one. */
 function Blockers({
   card,
-  answer,
+  answers,
   onAnswer,
 }: {
   card: Task;
-  answer: string;
-  onAnswer: (answer: string) => void;
+  answers: string[];
+  onAnswer: (i: number, answer: string) => void;
 }) {
   return (
-    <div className="grid gap-1.5 rounded-[var(--radius-control)] border border-warn/30 bg-warn/10 px-3 py-2.5">
+    <div className="grid gap-3">
       <span className="flex items-center gap-1.5 text-xs font-medium text-warn">
         <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
-        Blocked · {plural(card.blocked.length, "thing")} only you can fix
+        Blocked · {plural(card.blocked.length, "question")} only you can answer
       </span>
-      <BlockerList task={card} answer={answer} onAnswer={onAnswer} />
+      <BlockerList task={card} answers={answers} onAnswer={onAnswer} />
     </div>
   );
 }

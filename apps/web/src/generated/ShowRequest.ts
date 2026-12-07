@@ -48,4 +48,16 @@ silhouette: boolean,
 /**
  * Moves: joints, hulls, paths and hit shapes drawn on top.
  */
-xray: boolean, };
+xray: boolean, 
+/**
+ * Moves: how each chain of joints turns over time, one chart per chain.
+ */
+graph: boolean, 
+/**
+ * Moves, with `graph`: another move charted below, `<character>/<move>`.
+ */
+vs?: string, 
+/**
+ * Moves, with `graph` and `vs`: charts side by side, `ours=theirs,…` (chain numbers or joint names).
+ */
+pair?: string, };

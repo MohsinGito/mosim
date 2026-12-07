@@ -12,13 +12,22 @@ motion style and its move recipes are the `direction-animation` skill.
 
 ## Parts from the art agent
 
-The art agent makes the parts from the painting: `mosim art new characters/<char>/parts --ref master.png …`,
-then `mosim art start <id> --wait`. Name requests `characters/<char>/<what>` so they stay out of the Art tab.
+The art agent paints the parts: `mosim art new characters/<char>/parts --ref master.png …`, then
+`mosim art start <id> --wait`. Name requests `characters/<char>/<what>` so they stay out of the Art tab.
 
-- Each part is a PNG the size of the whole painting, in its own place, transparent around it, so the parts stack
-  back into the painting exactly.
-- Parts keep the painting's own pixels wherever they show; only hidden areas (under an arm, behind hair) are
-  painted new, in the same style. A redrawn body stops looking like the painting.
+What has worked best so far: all the parts (often 8–15) painted together on one sheet, laid out apart on a
+transparent background at one shared scale, with the painting attached for the look. Painted together they match
+in style and size, and the parts put back together become the character, so nothing has to match a painting pixel
+for pixel. Cutting the painting itself (`mosim rig cut`, `rigging.md`) is still there for when it must stay exact.
+
+- Joints that don't show: where a part tucks under its neighbour, its ink line stops and its plain colour carries
+  on deep under that neighbour, with no rim, cap or cup; the part in front keeps its outline. The demo rigs' parts
+  (`mosim anim demos`) show this well, and the art agent can look at them. Say which part goes under which, and
+  that the hidden ends stay crisp (image models tend to fade them into a blur).
+- Fewer seams: a leg with its foot or a wing with its fingers can be one part that bends over several bones.
+- To put the sheet together, cut it into one PNG per part (the parts stand apart, so transparency splits them),
+  then place each where it joins its parent, a point on the part onto a point on the parent, at the sheet's
+  scale. The parts on one canvas in `rig/drawn/` go through `mosim rig compose` and `build`.
 - Extra pictures the moves need (closed eyes, a fist) come the same way.
 
 `mosim art use <id> --to .mosim/characters/<char>/parts` places them. `mosim anim assemble <char>` compares the
@@ -47,9 +56,18 @@ stack with the painting (red is missing, blue is spill). `mosim art redraw <id> 
 - `mosim anim lint <char>` tries test poses and reports folds and reach problems.
 
 The rig kit (`mosim rig …`) can help: `regions` and `cut` give rough part outlines to brief from, `build` makes
-joints, bending meshes and a wave idle from a plan (`rigging.md`).
+joints, bending meshes and foot handles from a plan (`rigging.md`).
 
 ## Moves
+
+Plans come first. Before keying any move, write one plan per move the character needs: `moves/<name>.plan.md`,
+the animator's timing sheet. It is the contract for the move: how you picture it frame by frame before you build
+it, and what the user reads and changes; then key the move to it. When the move turns out different, change the
+plan with it so the two agree. A professional sheet has the move's purpose in a line; fps, length and
+whether it loops; the reference it was timed from and its numbers (`mosim rig inventory <demo> <move>`); then the
+key frames in order (anticipation, extreme, impact, overshoot, settle, holds) with what each part does and how
+much (degrees, a share of the character's height), how each gap plays (snap, ease, hold), which chains trail and
+by how many frames, picture swaps, and beats (signal, fx, sound).
 
 `moves/<name>.move.json`:
 
@@ -74,9 +92,12 @@ joints, bending meshes and a wave idle from a plan (`rigging.md`).
   `order: [{ "at": 6, "front": ["arm_r"] }, { "at": 20 }]` brings a part in front for a while. `colors` tint.
 - `beats` fire things at a frame: `signal` (`hit`), `sound`, `fx`, `moment` (a Feel moment).
 
-Tools: `mosim anim pose` (try a pose), `mosim show move:<char>/<move>` (poses, ghosts, arcs; `--frames A-B`, `--sheet`, `--silhouette`, `--xray`), `mosim anim lint` (sliding feet,
-pops, seams), `mosim rig film <char> <move>` (every frame at 1:1 with gif), `mosim rig inventory <demo> <move>`
-(how much a reference in `~/.mosim/demos/` moves).
+Tools: `mosim anim pose` (try a pose), `mosim show move:<char>/<move>` (poses, ghosts, arcs, or the extremes of a
+move with few poses; `--frames A-B`, `--sheet`, `--silhouette`, `--xray`), `--graph` (each chain's turn over time,
+one chart per chain; `--vs <char>/<move>` charts another below, `--pair 2=5` side by side), `mosim anim lag` (a
+chain's follow-through as keys), `mosim anim lint` (sliding feet, pops, seams), `mosim rig film <char> <move>`
+(every frame at 1:1 with gif), `mosim rig inventory <demo> <move>` (how much a reference in `~/.mosim/demos/`
+moves, and on which frames).
 
 ## Demo characters
 
@@ -102,7 +123,8 @@ Each control in `craft.md`'s Rig controls has its command (`add` / `remove`, eac
   sets how long one move blends into the next.
 - `mosim anim body` and `mosim anim moves` print what the character has; `mosim anim library` lists ready moves
   that fit its template; `mosim anim skills` writes one move per row of a skill table.
-- `mosim anim measure <char> <move> --vs ref:…` and `mosim anim target` put our numbers beside a reference's;
+- `mosim anim measure <char> <move> --vs ref:<demo>/<move>` and `mosim anim target --vs <demo>` put our numbers
+  beside a reference's, read from its own keys;
   `mosim anim profile` shows or picks the genre's timing targets the lint reads.
 
 ## Parts from a scene plan

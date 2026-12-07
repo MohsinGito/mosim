@@ -5,27 +5,36 @@ import { useProjectId } from "@/data/project";
 import { showTask } from "@/dock/ask";
 import type { Task } from "@/generated/Task";
 import { Textarea } from "@/kit";
-import { CircleAlert, Sparkles } from "@/kit/icons";
-import { cn } from "@/lib/utils";
+import { Sparkles } from "@/kit/icons";
 
 /**
- * A blocked task's two ways on: "Fixed, continue" clears its blockers and its session goes on
- * with `answer` (shown in Ask Mosim); "Approve anyway" accepts it with them left open (noted in the release log).
+ * A blocked task's two ways on: "Fixed, continue" (once every question has an answer) clears its
+ * blockers and its session goes on with the answers; "Approve anyway" accepts it with them left
+ * open (noted in the release log).
  */
 export function useBlockerActions(task: Task) {
   const projectId = useProjectId();
-  const [answer, setAnswer] = useState("");
+  const [answers, setAnswers] = useState<string[]>([]);
   const [continuing, setContinuing] = useState(false);
   const [approving, setApproving] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new task starts empty
-  useEffect(() => setAnswer(""), [task.id]);
+  useEffect(() => setAnswers([]), [task.id]);
+  const setAnswer = (i: number, text: string) =>
+    setAnswers((a) => {
+      const next = [...a];
+      next[i] = text;
+      return next;
+    });
+  const ready = task.blocked.every((_, i) => answers[i]?.trim());
   const fixed = async () => {
     if (!projectId) return;
     setContinuing(true);
     try {
-      const note = answer.trim();
+      const note = task.blocked
+        .map((b, i) => `${b.text}\nAnswer: ${answers[i]?.trim() ?? ""}`)
+        .join("\n\n");
       await rpc("task.unblock", { project: projectId, id: task.id, ...(note ? { note } : {}) });
-      setAnswer("");
+      setAnswers([]);
       showTask(projectId, task.id);
     } catch (e) {
       toast.error((e as Error).message);
@@ -47,84 +56,53 @@ export function useBlockerActions(task: Task) {
       setApproving(false);
     }
   };
-  return { answer, setAnswer, fixed, approve, continuing, approving };
+  return { answers, setAnswer, ready, fixed, approve, continuing, approving };
 }
 
-/**
- * The blockers with the agent's suggested answers ("Use" puts one in the answer), and the answer
- * box "Fixed, continue" sends. `dense` for the Board card.
- */
+/** Each question on its own card with its own answer box; "Use" puts the agent's suggestion in it. */
 export function BlockerList({
   task,
-  answer,
+  answers,
   onAnswer,
-  dense = false,
 }: {
   task: Task;
-  answer: string;
-  onAnswer: (answer: string) => void;
-  dense?: boolean;
+  answers: string[];
+  onAnswer: (i: number, answer: string) => void;
 }) {
-  const use = (suggest: string) => {
-    const now = answer.trim();
-    if (now.includes(suggest)) return;
-    onAnswer(now ? `${now}\n${suggest}` : suggest);
-  };
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
-      <ul className="grid min-w-0 gap-2">
-        {task.blocked.map((b) => (
-          <li
-            key={b.text}
-            className={cn(
-              "flex min-w-0 items-start gap-2",
-              dense ? "text-xs leading-4" : "text-sm",
-            )}
-          >
-            {dense ? (
-              <CircleAlert className="mt-px size-3.5 shrink-0 text-warn" aria-hidden />
-            ) : null}
-            <span className="grid min-w-0 gap-0.5">
-              <span className="break-words text-fg">{b.text}</span>
-              {b.fix ? (
-                <span className={cn("break-words text-muted", !dense && "text-xs")}>
-                  Fix: {b.fix}
-                </span>
-              ) : null}
-              {b.suggest ? (
-                <span
-                  className={cn(
-                    "pointer-events-auto mt-0.5 flex min-w-0 items-start gap-1.5 rounded-[var(--radius-control)] bg-iris/10 px-2 py-1 text-iris-2",
-                    !dense && "text-xs",
-                  )}
-                >
-                  <Sparkles className="mt-px size-3 shrink-0" aria-hidden />
-                  <span className="min-w-0 flex-1 break-words">Suggested: {b.suggest}</span>
-                  <button
-                    type="button"
-                    onClick={() => use(b.suggest ?? "")}
-                    className="shrink-0 font-medium text-iris hover:underline"
-                  >
-                    Use
-                  </button>
-                </span>
-              ) : null}
+    <ul className="grid min-w-0 gap-3">
+      {task.blocked.map((b, i) => (
+        <li
+          key={b.text}
+          className="grid min-w-0 gap-1.5 rounded-[var(--radius-control)] border border-line bg-surface-2 px-3 py-2.5 text-sm"
+        >
+          <span className="break-words text-fg">{b.text}</span>
+          {b.fix ? <span className="break-words text-xs text-muted">Fix: {b.fix}</span> : null}
+          {b.suggest ? (
+            <span className="flex min-w-0 items-start gap-1.5 rounded-[var(--radius-control)] bg-iris/10 px-2 py-1 text-xs text-iris-2">
+              <Sparkles className="mt-px size-3 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 break-words">Suggested: {b.suggest}</span>
+              <button
+                type="button"
+                onClick={() => onAnswer(i, b.suggest ?? "")}
+                className="shrink-0 font-medium text-iris hover:underline"
+              >
+                Use
+              </button>
             </span>
-          </li>
-        ))}
-      </ul>
-      <Textarea
-        rows={2}
-        value={answer}
-        onChange={(e) => onAnswer(e.target.value)}
-        placeholder={
-          task.blocked.some((b) => b.suggest)
-            ? "Your answer, or Use the suggestion"
-            : "Your answer or what you did"
-        }
-        aria-label="Your answer"
-        className={cn("pointer-events-auto bg-surface", dense && "text-xs")}
-      />
-    </div>
+          ) : null}
+          <Textarea
+            rows={2}
+            value={answers[i] ?? ""}
+            onChange={(e) => onAnswer(i, e.target.value)}
+            placeholder={
+              b.suggest ? "Your answer, or Use the suggestion" : "Your answer or what you did"
+            }
+            aria-label="Your answer"
+            className="bg-surface"
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

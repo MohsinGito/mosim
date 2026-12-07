@@ -30,6 +30,7 @@ const SCENARIO_AT: f64 = 1.5;
 const MOMENT_WAIT_MS: u64 = 10_000;
 
 /// What to show and when.
+#[allow(clippy::struct_excessive_bools)] // one per `mosim show` flag
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
 #[ts(export)]
@@ -64,6 +65,14 @@ pub struct ShowRequest {
     pub silhouette: bool,
     /// Moves: joints, hulls, paths and hit shapes drawn on top.
     pub xray: bool,
+    /// Moves: how each chain of joints turns over time, one chart per chain.
+    pub graph: bool,
+    /// Moves, with `graph`: another move charted below, `<character>/<move>`.
+    #[ts(optional)]
+    pub vs: Option<String>,
+    /// Moves, with `graph` and `vs`: charts side by side, `ours=theirs,…` (chain numbers or joint names).
+    #[ts(optional)]
+    pub pair: Option<String>,
 }
 
 /// One frame of what was shown.
@@ -454,6 +463,9 @@ fn moves(project: &Project, req: &ShowRequest, dir: &Path, rest: &str) -> Result
     let (character, name) = rest
         .split_once('/')
         .ok_or_else(|| Error::Invalid("say move:<character>/<move>".to_owned()))?;
+    if req.graph {
+        return graph(project, req, dir, character, name);
+    }
     let mode = match (req.frames.as_deref(), req.sheet) {
         (Some(range), _) => {
             let (a, b) = range
@@ -484,6 +496,53 @@ fn moves(project: &Project, req: &ShowRequest, dir: &Path, rest: &str) -> Result
     notes.extend(r.notes.iter().map(|n| format!("note: {n}")));
     Ok(Shown {
         picture: r.out,
+        notes,
+        ..Shown::default()
+    })
+}
+
+/// A move's motion graph, with another move below it (`--vs`) and pairs side by side (`--pair`).
+fn graph(
+    project: &Project,
+    req: &ShowRequest,
+    dir: &Path,
+    character: &str,
+    name: &str,
+) -> Result<Shown> {
+    let vs = match req.vs.as_deref() {
+        Some(v) => Some(v.split_once('/').ok_or_else(|| {
+            Error::Invalid(format!(
+                "--vs {v}: say <character>/<move> (`mosim anim demos <id> --add` brings a demo in)"
+            ))
+        })?),
+        None => None,
+    };
+    let pairs: Vec<(&str, &str)> = match req.pair.as_deref() {
+        Some(p) => p
+            .split(',')
+            .map(|x| {
+                x.trim()
+                    .split_once('=')
+                    .ok_or_else(|| Error::Invalid(format!("--pair {x}: say ours=theirs")))
+            })
+            .collect::<Result<_>>()?,
+        None => Vec::new(),
+    };
+    if !pairs.is_empty() && vs.is_none() {
+        return Err(Error::Invalid("--pair needs --vs".to_owned()));
+    }
+    let out = dir.join("graph.png");
+    let r = crate::anim_tool::graph(project, character, name, vs, &pairs, &out)?;
+    let notes = r
+        .get("cells")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    Ok(Shown {
+        picture: out.display().to_string(),
         notes,
         ..Shown::default()
     })

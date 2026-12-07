@@ -267,7 +267,7 @@ function ScenarioRow({
           {s.link === "broken" ? "Broken" : STATUS[s.play]}
         </span>
       </span>
-      <NewDot kind="scenario" id={[s.id, ...chapters.map((c) => c.id)]} />
+      {chosen ? null : <NewDot kind="scenario" id={[s.id, ...chapters.map((c) => c.id)]} />}
       {playing ? <Badge tone="accent">Playing</Badge> : null}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: keeps menu clicks off the row */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: only stops clicks bubbling */}

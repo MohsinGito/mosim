@@ -600,7 +600,7 @@ function drawBounds(list) {
 */
 var PI = 3.1415927;
 var RAD$2 = PI / 180;
-var DEG$3 = 180 / PI;
+var DEG$4 = 180 / PI;
 /** Settings per dangle in `Rig.dangleSettings` (see `DANGLE_KEYS`). */
 var DS = DANGLE_KEYS.length;
 var [INERTIA, STRENGTH, DAMPING, MASS, WIND, GRAVITY, MIX] = [
@@ -970,7 +970,7 @@ var Rig = class {
 	/** World angle of a joint's x axis, degrees. */
 	angle(joint) {
 		const o = joint * 6;
-		return Math.atan2(this.world[o + 2] ?? 0, this.world[o] ?? 1) * DEG$3;
+		return Math.atan2(this.world[o + 2] ?? 0, this.world[o] ?? 1) * DEG$4;
 	}
 	/** Whether the world matrix mirrors (negative determinant). */
 	flipped(joint) {
@@ -1268,8 +1268,8 @@ var Rig = class {
 		const phi = Math.acos(Math.max(-1, Math.min(1, u))) * bend;
 		const vx = sx * (cx + L * Math.cos(phi));
 		const vy = sy * L * Math.sin(phi);
-		const want1 = (Math.atan2(gy, gx) - Math.atan2(vy, vx)) * DEG$3;
-		const have1 = Math.atan2(pc, pa) * DEG$3;
+		const want1 = (Math.atan2(gy, gx) - Math.atan2(vy, vx)) * DEG$4;
+		const have1 = Math.atan2(pc, pa) * DEG$4;
 		const rot1 = (have1 + wrapDeg(want1 - have1) * mix) * RAD$2;
 		A[mp] = Math.cos(rot1) * sx;
 		A[mp + 1] = -Math.sin(rot1) * sy;
@@ -1277,8 +1277,8 @@ var Rig = class {
 		A[mp + 3] = Math.cos(rot1) * sy;
 		this.worldOf(p);
 		this.redoChildren(p);
-		const have2 = Math.atan2(cc, ca) * DEG$3;
-		const turn = wrapDeg(phi * DEG$3 - have2) * mix * RAD$2;
+		const have2 = Math.atan2(cc, ca) * DEG$4;
+		const turn = wrapDeg(phi * DEG$4 - have2) * mix * RAD$2;
 		const cos = Math.cos(turn);
 		const sin = Math.sin(turn);
 		A[mc] = cos * ca - sin * cc;
@@ -1293,7 +1293,7 @@ var Rig = class {
 	/** Turns joint j so its x axis points at (tx, ty), by `mix`. */
 	aim(j, tx, ty, mix, stretch) {
 		const [ox, oy] = this.origin(j);
-		const want = Math.atan2(ty - oy, tx - ox) * DEG$3;
+		const want = Math.atan2(ty - oy, tx - ox) * DEG$4;
 		const have = this.angle(j);
 		this.rotateWorld(j, wrapDeg(want - have) * mix);
 		const len = this.data.joints[j]?.length ?? 0;
@@ -1324,19 +1324,19 @@ var Rig = class {
 		if (d > far && !stretch) d = far;
 		if (d < Math.abs(a - b) && !compress) d = Math.abs(a - b) + 1e-6;
 		const cosA = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d || 1)));
-		const angA = Math.acos(cosA) * DEG$3;
-		const wantPC = Math.atan2(ty - py, tx - px) * DEG$3 - bend * (this.flipped(p) ? -1 : 1) * angA;
-		const havePC = Math.atan2(cy - py, cx - px) * DEG$3;
-		const haveBend = wrapDeg(Math.atan2(ey - cy, ex - cx) * DEG$3 - havePC);
+		const angA = Math.acos(cosA) * DEG$4;
+		const wantPC = Math.atan2(ty - py, tx - px) * DEG$4 - bend * (this.flipped(p) ? -1 : 1) * angA;
+		const havePC = Math.atan2(cy - py, cx - px) * DEG$4;
+		const haveBend = wrapDeg(Math.atan2(ey - cy, ex - cx) * DEG$4 - havePC);
 		const elbowX = px + a * Math.cos(wantPC * RAD$2);
 		const elbowY = py + a * Math.sin(wantPC * RAD$2);
-		const wantBend = wrapDeg(Math.atan2(ty - elbowY, tx - elbowX) * DEG$3 - wantPC);
+		const wantBend = wrapDeg(Math.atan2(ty - elbowY, tx - elbowX) * DEG$4 - wantPC);
 		this.rotateWorld(p, wrapDeg(wantPC - havePC) * mix);
 		this.settle(p);
 		const [ncx, ncy] = this.origin(c);
 		const [nex, ney] = this.tip(c);
-		const want = Math.atan2(ncy - py, ncx - px) * DEG$3 + haveBend + wrapDeg(wantBend - haveBend) * mix;
-		const haveCE = Math.atan2(ney - ncy, nex - ncx) * DEG$3;
+		const want = Math.atan2(ncy - py, ncx - px) * DEG$4 + haveBend + wrapDeg(wantBend - haveBend) * mix;
+		const haveCE = Math.atan2(ney - ncy, nex - ncx) * DEG$4;
 		this.rotateWorld(c, wrapDeg(want - haveCE));
 		this.settle(c);
 	}
@@ -1745,7 +1745,7 @@ var Rig = class {
 		if (turn === 0 && x === this.world[m + 4] && y === this.world[m + 5]) return;
 		this.world[m + 4] = x;
 		this.world[m + 5] = y;
-		this.rotateWorld(j, turn * DEG$3);
+		this.rotateWorld(j, turn * DEG$4);
 		this.settle(j);
 	}
 };
@@ -1972,7 +1972,7 @@ var DANGLE_PRESETS = {
 		wind: 0
 	}
 };
-var DEG$2 = 180 / Math.PI;
+var DEG$3 = 180 / Math.PI;
 var RAD$1 = Math.PI / 180;
 /** Points evenly along a polyline (n + 1 points for n joints). */
 function resample$1(points, n) {
@@ -2051,7 +2051,7 @@ function buildBody(body) {
 		let angle;
 		let length = 0;
 		if (target && Math.hypot(target[0] - at[0], target[1] - at[1]) > .001) {
-			angle = Math.atan2(target[1] - at[1], target[0] - at[0]) * DEG$2;
+			angle = Math.atan2(target[1] - at[1], target[0] - at[0]) * DEG$3;
 			length = Math.hypot(target[0] - at[0], target[1] - at[1]);
 		} else angle = parent >= 0 ? drawn[parent]?.angle ?? 0 : 0;
 		if (i === 0 && !j.parent) angle = 0;
@@ -3013,7 +3013,7 @@ function scaleGoals(goals, k) {
 	}
 	return out;
 }
-var DEG$1 = 180 / Math.PI;
+var DEG$2 = 180 / Math.PI;
 var Poser = class {
 	rig;
 	built;
@@ -3236,7 +3236,7 @@ var Poser = class {
 	/** Turns a joint so its tip points at a world target. */
 	aimTip(joint, target) {
 		const [ox, oy] = this.rig.origin(joint);
-		const want = Math.atan2(target[1] - oy, target[0] - ox) * DEG$1;
+		const want = Math.atan2(target[1] - oy, target[0] - ox) * DEG$2;
 		const have = this.rig.angle(joint);
 		this.set(joint, CH.rotate, this.get(joint, CH.rotate) + wrapDeg(want - have));
 		this.rig.update(0, "off");
@@ -3307,7 +3307,7 @@ var Poser = class {
 			const pe = rig.origin(h.joint);
 			const want = Math.atan2(target[1] - pu[1], target[0] - pu[0]);
 			const have = Math.atan2(pe[1] - pu[1], pe[0] - pu[0]);
-			this.set(u, CH.rotate, this.get(u, CH.rotate) + wrapDeg((want - have) * DEG$1));
+			this.set(u, CH.rotate, this.get(u, CH.rotate) + wrapDeg((want - have) * DEG$2));
 			rig.update(0, "off");
 			return;
 		}
@@ -3322,15 +3322,15 @@ var Poser = class {
 		let d = Math.hypot(target[0] - pu[0], target[1] - pu[1]);
 		d = Math.max(Math.abs(a - b) + .001, Math.min(a + b - .001, d));
 		const cosA = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)));
-		const angA = Math.acos(cosA) * DEG$1;
-		const wantUL = Math.atan2(target[1] - pu[1], target[0] - pu[0]) * DEG$1 - h.bend * angA;
-		const haveUL = Math.atan2(pl[1] - pu[1], pl[0] - pu[0]) * DEG$1;
+		const angA = Math.acos(cosA) * DEG$2;
+		const wantUL = Math.atan2(target[1] - pu[1], target[0] - pu[0]) * DEG$2 - h.bend * angA;
+		const haveUL = Math.atan2(pl[1] - pu[1], pl[0] - pu[0]) * DEG$2;
 		this.set(u, CH.rotate, this.get(u, CH.rotate) + wrapDeg(wantUL - haveUL));
 		rig.update(0, "off");
 		const ql = rig.origin(l);
 		const qe = rig.origin(h.joint);
-		const wantLE = Math.atan2(target[1] - ql[1], target[0] - ql[0]) * DEG$1;
-		const haveLE = Math.atan2(qe[1] - ql[1], qe[0] - ql[0]) * DEG$1;
+		const wantLE = Math.atan2(target[1] - ql[1], target[0] - ql[0]) * DEG$2;
+		const haveLE = Math.atan2(qe[1] - ql[1], qe[0] - ql[0]) * DEG$2;
 		this.set(l, CH.rotate, this.get(l, CH.rotate) + wrapDeg(wantLE - haveLE));
 		rig.update(0, "off");
 	}
@@ -4264,7 +4264,7 @@ function paste(dst, src, x, y) {
 *   So a move looks the same whatever constraints made it. Look switches, colours, draw order and
 *   events are kept; what can't be carried yet is listed in `notes`.
 */
-var DEG = 180 / Math.PI;
+var DEG$1 = 180 / Math.PI;
 /** Thinning tolerances per channel (keys a straight line between neighbours reproduces go). */
 var TOLERANCE$1 = {
 	rotate: .01,
@@ -4350,10 +4350,10 @@ function appliedOf(rig, joint) {
 }
 /** Local channels (x, y, rotate, scaleX, scaleY, shearY) of a matrix, shearX 0. */
 function channelsOf(m) {
-	const rotate = Math.atan2(m[2], m[0]) * DEG;
+	const rotate = Math.atan2(m[2], m[0]) * DEG$1;
 	const sx = Math.hypot(m[0], m[2]);
 	const sy = Math.hypot(m[1], m[3]);
-	const shearY = wrapDeg(Math.atan2(m[3], m[1]) * DEG - 90 - rotate);
+	const shearY = wrapDeg(Math.atan2(m[3], m[1]) * DEG$1 - 90 - rotate);
 	return [
 		m[4],
 		m[5],
@@ -4372,7 +4372,7 @@ function crop(img, x, y, w, h) {
 	}
 	return out;
 }
-var round$1 = (v, places = 3) => {
+var round$2 = (v, places = 3) => {
 	const k = 10 ** places;
 	const r = Math.round(v * k) / k;
 	return Object.is(r, -0) ? 0 : r;
@@ -4400,7 +4400,7 @@ function thinKeys(values, tolerance) {
 		}
 	}
 	if (n > 1) keep.push(n - 1);
-	return keep.map((f) => [f, round$1(values[f] ?? 0)]);
+	return keep.map((f) => [f, round$2(values[f] ?? 0)]);
 }
 /** loop (idle, run), reaction (hit, block, die) or action, by the move's name. */
 function moveKind(name) {
@@ -4464,20 +4464,26 @@ var RigConverter = class {
 			if (!merged.includes(i)) this.outfits.set(o.name, outfitNames.take(o.name));
 		});
 		this.scale = this.density();
-		const bounds = this.bounds();
+		const f = options.frame;
+		const bounds = f ? {
+			x: f.x,
+			y: f.y,
+			w: f.width,
+			h: f.height
+		} : this.bounds();
 		const maxCanvas = options.maxCanvas ?? 2048;
 		const span = Math.max(bounds.w, bounds.h, 1);
 		if (span * this.scale > maxCanvas - 8) this.scale = (maxCanvas - 8) / span;
 		const k = this.scale;
-		const margin = 4;
-		this.canvas = [Math.max(16, Math.ceil(bounds.w * k) + 8), Math.max(16, Math.ceil(bounds.h * k) + 8)];
-		this.origin = [round$1(-bounds.x * k + margin, 2), round$1((bounds.y + bounds.h) * k + margin, 2)];
+		const margin = f ? 0 : 4;
+		this.canvas = [Math.max(16, Math.ceil(bounds.w * k) + margin * 2), Math.max(16, Math.ceil(bounds.h * k) + margin * 2)];
+		this.origin = [round$2(-bounds.x * k + margin, 2), round$2((bounds.y + bounds.h) * k + margin, 2)];
 		const bodyJoints = data.joints.map((j, i) => {
 			const w = worldOf(rig, i);
 			const at = this.toCanvas(w[4], w[5]);
 			const angle = Math.atan2(w[2], w[0]);
 			const len = Math.max(1, j.length * Math.hypot(w[0], w[2]) * k);
-			const tip = [round$1(at[0] + Math.cos(angle) * len, 2), round$1(at[1] - Math.sin(angle) * len, 2)];
+			const tip = [round$2(at[0] + Math.cos(angle) * len, 2), round$2(at[1] - Math.sin(angle) * len, 2)];
 			return {
 				name: this.jointNames[i] ?? `joint_${i}`,
 				...j.parent >= 0 ? { parent: this.jointNames[j.parent] ?? "" } : {},
@@ -4524,12 +4530,12 @@ var RigConverter = class {
 				} else if (setup.type === "point") {
 					const w = worldOf(rig, p.joint);
 					const [x, y] = rig.toWorld(p.joint, setup.x, setup.y);
-					const angle = Math.atan2(w[2], w[0]) * DEG + setup.rotate;
+					const angle = Math.atan2(w[2], w[0]) * DEG$1 + setup.rotate;
 					points.push({
 						name,
 						joint,
 						at: this.toCanvas(x, y),
-						rotate: round$1(angle, 2)
+						rotate: round$2(angle, 2)
 					});
 					map.name = name;
 				} else if (setup.type === "box") {
@@ -4634,12 +4640,12 @@ var RigConverter = class {
 			const at = bodyJoints[d.joint];
 			const name = dangleNames.take(`${this.jointNames[d.joint]}_sway`);
 			const settings = {
-				inertia: round$1(Math.min(1, Math.max(0, d.inertia))),
-				strength: round$1(Math.max(0, d.strength)),
-				damping: round$1(Math.min(1, Math.max(0, d.damping))),
-				mass: round$1(Math.max(.01, d.mass)),
-				gravity: round$1(d.gravity),
-				wind: round$1(d.wind)
+				inertia: round$2(Math.min(1, Math.max(0, d.inertia))),
+				strength: round$2(Math.max(0, d.strength)),
+				damping: round$2(Math.min(1, Math.max(0, d.damping))),
+				mass: round$2(Math.max(.01, d.mass)),
+				gravity: round$2(d.gravity),
+				wind: round$2(d.wind)
 			};
 			const always = merged.some((oi) => data.outfits[oi]?.dangles.includes(di));
 			for (const o of always ? [] : data.outfits) {
@@ -4714,7 +4720,7 @@ var RigConverter = class {
 	}
 	toCanvas(x, y) {
 		const [ox, oy] = this.origin ?? [0, 0];
-		return [round$1(ox + x * this.scale, 2), round$1(oy - y * this.scale, 2)];
+		return [round$2(ox + x * this.scale, 2), round$2(oy - y * this.scale, 2)];
 	}
 	canvasPoints(world) {
 		const out = [];
@@ -4815,7 +4821,7 @@ var RigConverter = class {
 					const j = look.weights[p] ?? 0;
 					const w = look.weights[p + 3] ?? 0;
 					p += 4;
-					if (w > 0) list.push([this.jointNames[j] ?? "", round$1(w, 4)]);
+					if (w > 0) list.push([this.jointNames[j] ?? "", round$2(w, 4)]);
 				}
 				weights.push(list);
 			}
@@ -5036,7 +5042,7 @@ var RigConverter = class {
 			prevOrder = key;
 		});
 		const beats = clip.events.map((e) => ({
-			at: round$1(e.t * fps, 2),
+			at: round$2(e.t * fps, 2),
 			signal: e.name
 		}));
 		if (deformed || clip.deforms.length) this.noteOnce("mesh bends keyed in some moves not carried over");
@@ -5075,6 +5081,950 @@ var RigConverter = class {
 		return out;
 	}
 };
+// runtime/src/core/rig/xray.ts
+/**
+* X-ray (doc 19, engine split): what a posed rig is made of, as plain lines in world space (rig space,
+* y up), for editors, contact sheets and `mosim show move:… --xray`: joints, picture boxes, mesh
+* outlines and triangles, hit boxes, paths, points and masks. Draw it with `drawXray` (software)
+* or any line renderer.
+*/
+/** Colours per kind (the editor's x-ray uses these too). */
+var XRAY_COLORS = {
+	joint: [
+		1,
+		.35,
+		.3,
+		.9
+	],
+	region: [
+		.45,
+		.65,
+		1,
+		.6
+	],
+	hull: [
+		1,
+		.85,
+		.3,
+		.8
+	],
+	triangles: [
+		1,
+		.85,
+		.3,
+		.25
+	],
+	box: [
+		.3,
+		1,
+		.45,
+		.9
+	],
+	path: [
+		1,
+		.5,
+		1,
+		.9
+	],
+	point: [
+		.3,
+		1,
+		1,
+		.9
+	],
+	clip: [
+		.85,
+		.45,
+		1,
+		.9
+	]
+};
+var RAD = Math.PI / 180;
+/** The x-ray lines of a posed rig (call after `rig.update`). */
+function xrayList(rig, options = {}) {
+	const skip = new Set(options.skip ?? []);
+	const out = [];
+	const add = (kind, name, pts, closed) => {
+		if (!skip.has(kind) && pts.length >= 4) out.push({
+			kind,
+			name,
+			points: Float32Array.from(pts),
+			closed,
+			color: XRAY_COLORS[kind]
+		});
+	};
+	rig.data.pieces.forEach((p, i) => {
+		if (!rig.active[p.joint]) return;
+		const look = rig.lookOf(i);
+		if (!look) return;
+		const deform = rig.deform.get(`${i}|${rig.looks[i]}`);
+		switch (look.type) {
+			case "region": {
+				const corners = [];
+				const hw = look.width / 2 * look.scaleX;
+				const hh = look.height / 2 * look.scaleY;
+				const c = Math.cos(look.rotate * RAD);
+				const s = Math.sin(look.rotate * RAD);
+				for (const [x, y] of [
+					[-hw, -hh],
+					[-hw, hh],
+					[hw, hh],
+					[hw, -hh]
+				]) corners.push(...rig.toWorld(p.joint, look.x + x * c - y * s, look.y + x * s + y * c));
+				add("region", p.name, corners, true);
+				break;
+			}
+			case "mesh": {
+				const v = lookVertices(rig, p.joint, look, deform);
+				add("hull", p.name, v.subarray(0, look.hull * 2), true);
+				const tri = [];
+				for (let t = 0; t + 2 < look.triangles.length; t += 3) for (const k of [
+					0,
+					1,
+					1,
+					2,
+					2,
+					0
+				]) {
+					const vi = look.triangles[t + k] ?? 0;
+					tri.push(v[vi * 2] ?? 0, v[vi * 2 + 1] ?? 0);
+				}
+				add("triangles", p.name, tri, false);
+				break;
+			}
+			case "box":
+				add("box", p.name, lookVertices(rig, p.joint, look, deform), true);
+				break;
+			case "clip":
+				add("clip", p.name, lookVertices(rig, p.joint, look, deform), true);
+				break;
+			case "point": {
+				const [x, y] = rig.toWorld(p.joint, look.x, look.y);
+				const [dx, dy] = rig.toWorld(p.joint, look.x + Math.cos(look.rotate * RAD) * 12, look.y + Math.sin(look.rotate * RAD) * 12);
+				add("point", p.name, [
+					x,
+					y,
+					dx,
+					dy
+				], false);
+				break;
+			}
+			case "path": {
+				const v = lookVertices(rig, p.joint, look, deform, new Float64Array(look.count * 2));
+				const knots = look.count / 3;
+				const curves = look.closed ? knots : knots - 1;
+				const pts = [];
+				for (let c = 0; c < curves; c++) {
+					const at = (k) => {
+						const i = (c * 3 + 1 + k) % look.count * 2;
+						return [v[i] ?? 0, v[i + 1] ?? 0];
+					};
+					const [x0, y0] = at(0);
+					const [x1, y1] = at(1);
+					const [x2, y2] = at(2);
+					const [x3, y3] = at(3);
+					for (let s = 0; s <= 16; s++) {
+						const t = s / 16;
+						const u = 1 - t;
+						pts.push(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3);
+					}
+				}
+				add("path", p.name, pts, false);
+				break;
+			}
+		}
+	});
+	rig.data.joints.forEach((j, i) => {
+		if (!rig.active[i]) return;
+		const [x, y] = rig.origin(i);
+		const [tx, ty] = j.length > 0 ? rig.tip(i) : rig.toWorld(i, 4, 0);
+		add("joint", j.name, [
+			x,
+			y,
+			tx,
+			ty
+		], false);
+	});
+	return out;
+}
+/** Draws x-ray lines into a software target with the same view as `rasterize`. */
+function drawXray(target, lines, view) {
+	const toX = (x) => (x - view.x) * view.zoom + target.width / 2;
+	const toY = (y) => target.height / 2 - (y - view.y) * view.zoom;
+	for (const l of lines) {
+		const p = l.points;
+		const n = p.length / 2;
+		const thick = l.kind === "joint" ? 2 : 1;
+		const step = l.kind === "triangles" || l.kind === "point" || l.kind === "joint" ? 2 : 1;
+		for (let i = 0; i + 1 < n; i += step) line(target, toX(p[i * 2] ?? 0), toY(p[i * 2 + 1] ?? 0), toX(p[i * 2 + 2] ?? 0), toY(p[i * 2 + 3] ?? 0), l.color, thick);
+		if (l.closed && n > 2) line(target, toX(p[n * 2 - 2] ?? 0), toY(p[n * 2 - 1] ?? 0), toX(p[0] ?? 0), toY(p[1] ?? 0), l.color, thick);
+	}
+}
+// runtime/src/core/rig/sheet.ts
+/**
+* Headless pictures of a character (doc 19, Agent): whitespace-stripped regions, and
+* contact sheets the agent looks at after every change (poses with onion skin and arcs, a frame
+* range, or the whole move). Software-rendered, so they run under node with no GPU.
+*/
+/** Whitespace-stripped region for an image drawn whole (its own page). */
+function imageBoxRegion(name, img) {
+	const [x, y, w, h] = opaqueBox(img) ?? [
+		0,
+		0,
+		img.width,
+		img.height
+	];
+	return {
+		name,
+		page: name,
+		x,
+		y,
+		w: Math.max(1, w),
+		h: Math.max(1, h),
+		rotate: 0,
+		offX: x,
+		offY: img.height - y - h,
+		origW: img.width,
+		origH: img.height,
+		pageW: img.width,
+		pageH: img.height
+	};
+}
+var BG$1 = [
+	.13,
+	.14,
+	.16,
+	1
+];
+var ARC_COLORS = {
+	"hand.r": [
+		1,
+		.55,
+		.2,
+		.9
+	],
+	"hand.l": [
+		.3,
+		.7,
+		1,
+		.9
+	],
+	"foot.r": [
+		1,
+		.85,
+		.3,
+		.8
+	],
+	"foot.l": [
+		.5,
+		.9,
+		.5,
+		.8
+	],
+	"weapon.r": [
+		1,
+		.35,
+		.6,
+		.9
+	]
+};
+/** Pictures in a grid, every cell framed the same (the bounds of all of them), ground drawn. */
+function contactSheet(cells, options) {
+	const side = options.cell ?? 256;
+	const columns = Math.max(1, Math.min(options.columns ?? 6, cells.length));
+	const rows = Math.max(1, Math.ceil(cells.length / columns));
+	let x0 = Number.POSITIVE_INFINITY;
+	let y0 = Number.POSITIVE_INFINITY;
+	let x1 = Number.NEGATIVE_INFINITY;
+	let y1 = Number.NEGATIVE_INFINITY;
+	const grow = (b) => {
+		if (!b) return;
+		x0 = Math.min(x0, b.x);
+		y0 = Math.min(y0, b.y);
+		x1 = Math.max(x1, b.x + b.width);
+		y1 = Math.max(y1, b.y + b.height);
+	};
+	for (const c of cells) {
+		grow(drawBounds(c.main.list));
+		if (c.ghost) grow(drawBounds(c.ghost.list));
+		for (const p of c.main.handles.values()) grow({
+			x: p[0],
+			y: p[1],
+			width: 0,
+			height: 0
+		});
+	}
+	if (!Number.isFinite(x0)) {
+		x0 = -50;
+		y0 = 0;
+		x1 = 50;
+		y1 = 100;
+	}
+	y0 = Math.min(y0, 0);
+	const w = x1 - x0;
+	const h = y1 - y0;
+	const zoom = side * .9 / Math.max(w, h, 1);
+	const cw = Math.max(32, Math.ceil(w * zoom + side * .1));
+	const ch = Math.max(32, Math.ceil(h * zoom + side * .1));
+	const view = {
+		x: x0 + w / 2,
+		y: y0 + h / 2,
+		zoom
+	};
+	const sheet = blank(columns * cw + (columns + 1) * 4, rows * ch + (rows + 1) * 4, [
+		.08,
+		.08,
+		.09,
+		1
+	]);
+	const toCell = (p) => [(p[0] - view.x) * zoom + cw / 2, ch / 2 - (p[1] - view.y) * zoom];
+	cells.forEach((c, i) => {
+		const target = blank(cw, ch, BG$1);
+		const [, gy] = toCell([0, 0]);
+		line(target, 0, gy, cw, gy, [
+			1,
+			1,
+			1,
+			.18
+		], 1);
+		const flat = options.silhouette ? [
+			.02,
+			.02,
+			.02,
+			1
+		] : null;
+		if (c.ghost) rasterize(target, c.ghost.list, view, {
+			pages: options.pages,
+			alpha: .28,
+			silhouette: [
+				.55,
+				.75,
+				1,
+				1
+			]
+		});
+		rasterize(target, c.main.list, view, {
+			pages: options.pages,
+			silhouette: flat ? [...flat] : null
+		});
+		if (options.xray && c.main.xray) drawXray(target, c.main.xray, view);
+		for (const [name, pts] of c.arcs ?? []) {
+			const color = ARC_COLORS[name] ?? [
+				.8,
+				.8,
+				.8,
+				.6
+			];
+			for (let k = 1; k < pts.length; k++) {
+				const a = toCell(pts[k - 1] ?? [0, 0]);
+				const b = toCell(pts[k] ?? [0, 0]);
+				line(target, a[0], a[1], b[0], b[1], color, 1.5);
+			}
+		}
+		for (const [name, p] of c.main.handles) {
+			const color = ARC_COLORS[name];
+			if (!color) continue;
+			const [px, py] = toCell(p);
+			line(target, px - 2, py, px + 2, py, [
+				color[0],
+				color[1],
+				color[2],
+				1
+			], 4);
+		}
+		const col = i % columns;
+		const row = Math.floor(i / columns);
+		paste(sheet, target, 4 + col * (cw + 4), 4 + row * (ch + 4));
+	});
+	return sheet;
+}
+/** A picture of a solved pose (dangles at rest). */
+function posePicture(poser, state, resolve) {
+	poser.rig.pose();
+	poser.apply(state);
+	for (const [piece, look] of state.looks) poser.rig.looks[piece] = look;
+	poser.rig.update(0, "off");
+	for (const [piece, look] of ruleLooks(poser.built, poser.rig, (h) => state.pins.has(h))) {
+		const own = poser.rig.data.pieces[piece]?.look ?? null;
+		if ((state.looks.get(piece) ?? own) === own) poser.rig.looks[piece] = look;
+	}
+	return pictureOf(poser.rig, poser, resolve);
+}
+function pictureOf(rig, poser, resolve) {
+	const handles = /* @__PURE__ */ new Map();
+	for (const h of poser.handles) handles.set(h.name, h.tip ? rig.tip(h.joint) : rig.origin(h.joint));
+	return {
+		list: drawList(rig, resolve),
+		handles,
+		xray: xrayList(rig)
+	};
+}
+/**
+* Pictures of a baked move at the given frames, with dangles simulated from frame 0 so hair and
+* cloth lag as they will in game.
+*/
+function framePictures(built, poser, baked, frames, resolve) {
+	const rig = new Rig(built.rig);
+	const want = new Set(frames);
+	const out = /* @__PURE__ */ new Map();
+	const last = Math.max(0, ...frames);
+	const dt = 1 / baked.fps;
+	rig.dangleWeight = baked.dangleWeight;
+	for (let f = 0; f <= last; f++) {
+		rig.pose();
+		applyClip(rig, baked.clip, Math.min(f, baked.frames) / baked.fps, { pieces: true });
+		rig.update(f === 0 ? 0 : dt, f === 0 ? "off" : "step");
+		if (want.has(f)) {
+			const handles = /* @__PURE__ */ new Map();
+			for (const h of poser.handles) handles.set(h.name, h.tip ? rig.tip(h.joint) : rig.origin(h.joint));
+			out.set(f, {
+				list: drawList(rig, resolve),
+				handles,
+				xray: xrayList(rig)
+			});
+		}
+	}
+	return out;
+}
+// runtime/src/core/rig/graph.ts
+/**
+* Motion graphs (`mosim show move:<char>/<move> --graph`): how every chain of joints turns over
+* time, one small chart per chain, beside the same picture of another move (`--vs`). Agents read
+* charts better than frames: a hold is a flat line, a snap a steep drop, an overshoot a bump past
+* the target, lag down a chain lines shifted later. Chains come from the skeleton's shape (never
+* from joint names), numbered on a key picture of the character so the agent can say which is the
+* ear and pair it (`--pair 2=5`).
+*/
+var DEG = 180 / Math.PI;
+function worldAngle(rig, j) {
+	const o = j * 6;
+	return Math.atan2(rig.world[o + 2] ?? 0, rig.world[o] ?? 1) * DEG;
+}
+/** Plays a character's move and records every joint's turn and lift per frame. */
+function motionOf(c, name) {
+	const move = c.input.moves.find((m) => m.name === name);
+	if (!move) throw new Error(`no move "${name}" in ${c.input.id}`);
+	const baked = bakeMove(c.poser, move);
+	const rig = new Rig(c.built.rig);
+	rig.dangleWeight = baked.dangleWeight;
+	const joints = c.built.rig.joints.map((j) => ({
+		name: j.name,
+		parent: j.parent
+	}));
+	const n = joints.length;
+	rig.pose();
+	rig.update(0, "off");
+	const rel = (j) => {
+		const p = joints[j]?.parent ?? -1;
+		return worldAngle(rig, j) - (p >= 0 ? worldAngle(rig, p) : 0);
+	};
+	const setupTurn = joints.map((_, j) => rel(j));
+	const origins = joints.map((_, j) => rig.origin(j));
+	const frames = baked.frames;
+	const turn = joints.map(() => new Float64Array(frames + 1));
+	const lift = joints.map(() => new Float64Array(frames + 1));
+	const dt = 1 / baked.fps;
+	const warm = move.kind === "loop" ? frames : 0;
+	const last = new Float64Array(n);
+	for (let f = 0; f <= warm + frames; f++) {
+		const at = f < warm ? f : f - warm;
+		rig.pose();
+		applyClip(rig, baked.clip, Math.min(at, frames) / baked.fps, { pieces: true });
+		rig.update(f === 0 ? 0 : dt, f === 0 ? "off" : "step");
+		if (f < warm) continue;
+		for (let j = 0; j < n; j++) {
+			const raw = wrapDeg(rel(j) - (setupTurn[j] ?? 0));
+			const v = at === 0 ? raw : (last[j] ?? 0) + wrapDeg(raw - (last[j] ?? 0));
+			last[j] = v;
+			turn[j][at] = v;
+			lift[j][at] = rig.origin(j)[1] - (origins[j]?.[1] ?? 0);
+		}
+	}
+	return {
+		name,
+		fps: baked.fps,
+		frames,
+		joints,
+		turn,
+		lift,
+		origins
+	};
+}
+var range = (a) => {
+	let lo = Number.POSITIVE_INFINITY;
+	let hi = Number.NEGATIVE_INFINITY;
+	for (const v of a) {
+		lo = Math.min(lo, v);
+		hi = Math.max(hi, v);
+	}
+	return a.length ? hi - lo : 0;
+};
+/** The skeleton cut into chains (by shape only), keeping those that move in this motion. */
+function chainsOf(m) {
+	const kids = m.joints.map(() => []);
+	m.joints.forEach((j, i) => {
+		if (j.parent >= 0) kids[j.parent]?.push(i);
+	});
+	const out = [];
+	m.joints.forEach((j, i) => {
+		if (j.parent >= 0 && kids[j.parent]?.length === 1) return;
+		const run = [i];
+		let cur = i;
+		while (kids[cur]?.length === 1) {
+			cur = kids[cur]?.[0] ?? cur;
+			run.push(cur);
+		}
+		const turns = Math.max(...run.map((k) => range(m.turn[k])));
+		const lifts = range(m.lift[i]);
+		if (turns >= .5) out.push({
+			joints: run,
+			channel: "turn",
+			size: turns
+		});
+		else if (lifts >= .5) out.push({
+			joints: run,
+			channel: "lift",
+			size: lifts
+		});
+	});
+	return out;
+}
+/**
+* Frames where the motion turns around (the extremes): the turning points of the joints that move
+* most, the busiest few, in order. For moves with few or no poses (keyed or imported ones).
+*/
+function extremeFrames(m, most = 8) {
+	const votes = new Float64Array(m.frames + 1);
+	const ranked = m.turn.map((t, j) => ({
+		j,
+		size: range(t)
+	})).filter((x) => x.size >= .5).sort((a, b) => b.size - a.size).slice(0, 12);
+	for (const { j, size } of ranked) {
+		const t = m.turn[j];
+		for (let f = 1; f < m.frames; f++) {
+			const a = (t[f] ?? 0) - (t[f - 1] ?? 0);
+			const b = (t[f + 1] ?? 0) - (t[f] ?? 0);
+			if (a * b < 0 || a !== 0 && b === 0) votes[f] = (votes[f] ?? 0) + size;
+		}
+	}
+	const picked = [];
+	const order = [...votes.keys()].filter((f) => (votes[f] ?? 0) > 0);
+	order.sort((a, b) => (votes[b] ?? 0) - (votes[a] ?? 0));
+	for (const f of order) {
+		if (picked.length >= most - 1) break;
+		if (picked.every((p) => Math.abs(p - f) > 2)) picked.push(f);
+	}
+	return [0, ...picked].sort((a, b) => a - b);
+}
+var PALETTE = [
+	[
+		.98,
+		.42,
+		.38,
+		1
+	],
+	[
+		.36,
+		.7,
+		1,
+		1
+	],
+	[
+		.98,
+		.78,
+		.3,
+		1
+	],
+	[
+		.45,
+		.88,
+		.5,
+		1
+	],
+	[
+		.85,
+		.5,
+		1,
+		1
+	],
+	[
+		.3,
+		.9,
+		.88,
+		1
+	],
+	[
+		1,
+		.55,
+		.8,
+		1
+	],
+	[
+		.75,
+		.85,
+		.4,
+		1
+	]
+];
+var colorOf = (n) => PALETTE[(n - 1) % PALETTE.length];
+/** Deeper joints of a chain go lighter, so lag reads as lines shifting. */
+var shade = (c, k) => [
+	c[0] + (1 - c[0]) * k,
+	c[1] + (1 - c[1]) * k,
+	c[2] + (1 - c[2]) * k,
+	1
+];
+var DIGITS = [
+	"111101101101111",
+	"010110010010111",
+	"111001111100111",
+	"111001111001111",
+	"101101111001001",
+	"111100111001111",
+	"111100111101111",
+	"111001001001001",
+	"111101111101111",
+	"111101111001111"
+];
+/** A number in a 3×5 pixel font, `px` pixels per dot. */
+function digits(target, text, x, y, color, px = 3) {
+	[...text].forEach((ch, i) => {
+		const bits = DIGITS[Number(ch)];
+		if (!bits) return;
+		for (let k = 0; k < 15; k++) {
+			if (bits[k] !== "1") continue;
+			const dx = x + i * 4 * px + k % 3 * px;
+			const dy = y + Math.floor(k / 3) * px;
+			for (let r = 0; r < px; r++) line(target, dx, dy + r + .5, dx + px, dy + r + .5, color, 1);
+		}
+	});
+}
+var BG = [
+	.11,
+	.12,
+	.14,
+	1
+];
+var PANEL = [
+	.15,
+	.16,
+	.19,
+	1
+];
+var GRID = [
+	1,
+	1,
+	1,
+	.1
+];
+var CHART_W = 300;
+var CHART_H = 110;
+var GAP = 8;
+/** The character in its setup pose, dimmed, each moving chain drawn in its colour and numbered. */
+function keyPicture(c, m, chains, side) {
+	const pic = posePicture(c.poser, c.poser.stance(), c.resolve);
+	const b = drawBounds(pic.list) ?? {
+		x: -50,
+		y: 0,
+		width: 100,
+		height: 100
+	};
+	const zoom = side * .86 / Math.max(b.width, b.height, 1);
+	const w = Math.ceil(b.width * zoom + side * .14);
+	const h = Math.ceil(b.height * zoom + side * .14);
+	const view = {
+		x: b.x + b.width / 2,
+		y: b.y + b.height / 2,
+		zoom
+	};
+	const out = blank(w, h, PANEL);
+	rasterize(out, pic.list, view, {
+		pages: c.pages,
+		alpha: .45
+	});
+	const at = (p) => [(p[0] - view.x) * zoom + w / 2, h / 2 - (p[1] - view.y) * zoom];
+	chains.forEach((ch, i) => {
+		const color = colorOf(i + 1);
+		const pts = ch.joints.map((j) => at(m.origins[j] ?? [0, 0]));
+		for (let k = 1; k < pts.length; k++) {
+			const p = pts[k - 1];
+			const q = pts[k];
+			line(out, p[0], p[1], q[0], q[1], color, 3);
+		}
+		for (const p of pts) line(out, p[0] - 2, p[1], p[0] + 2, p[1], color, 5);
+		const mid = pts[Math.floor((pts.length - 1) / 2)];
+		digits(out, String(i + 1), Math.round(mid[0] + 5), Math.round(mid[1] - 18), color);
+	});
+	return out;
+}
+/** The biggest value a chain's chart plots, either way from 0. */
+function reach(m, ch) {
+	const series = ch.channel === "turn" ? ch.joints.map((j) => m.turn[j]) : [m.lift[ch.joints[0] ?? 0]];
+	let most = 0;
+	for (const s of series) for (const v of s ?? []) most = Math.max(most, Math.abs(v));
+	return most || 1;
+}
+/** One chain's chart over `seconds`, values scaled to ±`scale`. */
+function chart(m, ch, n, seconds, scale) {
+	const out = blank(CHART_W, CHART_H, PANEL);
+	const pad = 6;
+	const plotW = 288;
+	const mid = 61;
+	const half = CHART_H / 2 - 14;
+	line(out, pad, mid, 294, mid, GRID, 1);
+	for (let s = 0; s <= seconds + 1e-6; s += .5) {
+		const x = pad + s / seconds * plotW;
+		line(out, x, 20, x, 102, s % 1 === 0 ? GRID : [
+			1,
+			1,
+			1,
+			.05
+		], 1);
+	}
+	const end = pad + m.frames / m.fps / seconds * plotW;
+	line(out, end, 20, end, 102, [
+		1,
+		1,
+		1,
+		.35
+	], 1);
+	const color = colorOf(n);
+	const series = ch.channel === "turn" ? ch.joints.map((j) => m.turn[j]) : [m.lift[ch.joints[0] ?? 0]];
+	series.forEach((s, k) => {
+		if (!s) return;
+		const c = shade(color, series.length > 1 ? k / (series.length - 1) * .65 : 0);
+		for (let f = 1; f <= m.frames; f++) {
+			const x0 = pad + (f - 1) / m.fps / seconds * plotW;
+			const x1 = pad + f / m.fps / seconds * plotW;
+			const y0 = mid - (s[f - 1] ?? 0) / scale * half;
+			const y1 = mid - (s[f] ?? 0) / scale * half;
+			line(out, x0, y0, x1, y1, c, 2);
+		}
+	});
+	digits(out, String(n), 6, 5, color, 2);
+	const size = String(Math.round(scale));
+	digits(out, size, 294 - size.length * 8, 5, [
+		1,
+		1,
+		1,
+		.55
+	], 2);
+	return out;
+}
+/** Charts in a grid of `columns`. */
+function grid(charts, columns) {
+	const rows = Math.max(1, Math.ceil(charts.length / columns));
+	const out = blank(columns * 308 - GAP, rows * 118 - GAP, BG);
+	charts.forEach((c, i) => {
+		paste(out, c, i % columns * 308, Math.floor(i / columns) * 118);
+	});
+	return out;
+}
+/** Pictures stacked top to bottom (or side by side). */
+function stack(parts, across = false) {
+	const out = blank(across ? parts.reduce((s, p) => s + p.width, 0) + GAP * (parts.length - 1) : Math.max(...parts.map((p) => p.width)), across ? Math.max(...parts.map((p) => p.height)) : parts.reduce((s, p) => s + p.height, 0) + GAP * (parts.length - 1), BG);
+	let at = 0;
+	for (const p of parts) {
+		paste(out, p, across ? at : 0, across ? 0 : at);
+		at += (across ? p.width : p.height) + GAP;
+	}
+	return out;
+}
+function pad(img, by) {
+	const out = blank(img.width + by * 2, img.height + by * 2, BG);
+	paste(out, img, by, by);
+	return out;
+}
+/** Finds a chain by its number or by a joint in it. */
+function pick$1(chains, m, key) {
+	const n = Number(key);
+	if (Number.isInteger(n) && n >= 1 && n <= chains.length) return n - 1;
+	const j = m.joints.findIndex((x) => x.name === key);
+	const i = chains.findIndex((c) => c.joints.includes(j));
+	if (i < 0) throw new Error(`--pair: no moving chain ${JSON.stringify(key)} in ${m.name}`);
+	return i;
+}
+function describe(side, m, chains) {
+	return chains.map((c, i) => {
+		const names = c.joints.map((j) => m.joints[j]?.name).join(" > ");
+		const what = c.channel === "turn" ? `turns ${c.size.toFixed(1)}°` : `lifts ${c.size.toFixed(1)} px`;
+		return `${side} ${i + 1}: ${names} · ${what}`;
+	});
+}
+/**
+* Ours (and theirs with `vs`): a key picture with the moving chains numbered, then one chart per
+* chain on one time scale. `pairs` ("2=5": our chain 2 beside their chain 5, numbers or joint
+* names) puts those charts side by side first, on one value scale.
+*/
+function renderGraph(ours, vs, pairs = []) {
+	const a = motionOf(ours.character, ours.move);
+	const ac = chainsOf(a);
+	const b = vs ? motionOf(vs.character, vs.move) : null;
+	const bc = b ? chainsOf(b) : [];
+	const seconds = Math.max(a.frames / a.fps, b ? b.frames / b.fps : 0, .1);
+	const lines = [`time: ${seconds.toFixed(2)} s across each chart, a line every 0.5 s; top left the chain, top right how far the chart reaches either way (degrees, px for a lift); deeper joints lighter`];
+	const parts = [];
+	if (b && pairs.length) {
+		const rows = [];
+		for (const [x, y] of pairs) {
+			const i = pick$1(ac, a, x);
+			const k = pick$1(bc, b, y);
+			const ci = ac[i];
+			const ck = bc[k];
+			const scale = Math.max(reach(a, ci), reach(b, ck));
+			rows.push(stack([chart(a, ci, i + 1, seconds, scale), chart(b, ck, k + 1, seconds, scale)], true));
+			lines.push(`pair: ours ${i + 1} beside theirs ${k + 1}, same scale (±${scale.toFixed(1)})`);
+		}
+		parts.push(stack(rows));
+	}
+	const section = (side, m, chains, label) => {
+		const key = keyPicture(side.character, m, chains, 300);
+		const charts = chains.map((c, i) => chart(m, c, i + 1, seconds, reach(m, c)));
+		parts.push(stack(charts.length ? [key, grid(charts, 3)] : [key], true));
+		lines.push(`${label}: ${side.character.input.id}/${side.move}, ${chains.length} moving chains`);
+		lines.push(...describe(label, m, chains));
+	};
+	section(ours, a, ac, "ours");
+	if (vs && b) section(vs, b, bc, "theirs");
+	return {
+		image: pad(stack(parts), GAP),
+		lines
+	};
+}
+// runtime/src/core/rig/lag.ts
+/** The chain from a base joint: it and each only child after it, or the joints listed (`a,b,c`). */
+function chainFrom(joints, spec) {
+	const index = (n) => {
+		const i = joints.findIndex((j) => j.name === n);
+		if (i < 0) throw new Error(`no joint ${JSON.stringify(n)}`);
+		return i;
+	};
+	if (spec.includes(",")) return spec.split(",").map((s) => index(s.trim()));
+	const run = [index(spec)];
+	for (;;) {
+		const last = run[run.length - 1] ?? -1;
+		const kids = joints.flatMap((j, i) => j.parent === last ? [i] : []);
+		if (kids.length !== 1) break;
+		run.push(kids[0]);
+	}
+	return run;
+}
+/** Keys that redraw `values` within `tolerance` with smooth keys: turning points first, then the worst frame. */
+function thin(values, tolerance) {
+	const n = values.length - 1;
+	const picked = /* @__PURE__ */ new Set([0, n]);
+	for (let f = 1; f < n; f++) if (((values[f] ?? 0) - (values[f - 1] ?? 0)) * ((values[f + 1] ?? 0) - (values[f] ?? 0)) < 0) picked.add(f);
+	const keys = () => [...picked].sort((x, y) => x - y).map((f) => [
+		f,
+		round$1(values[f] ?? 0),
+		"smooth"
+	]);
+	for (let guard = 0; guard < n; guard++) {
+		const k = keys();
+		let worst = -1;
+		let err = tolerance;
+		for (let f = 0; f <= n; f++) {
+			const e = Math.abs(keyValue(k, f) - (values[f] ?? 0));
+			if (e > err) {
+				err = e;
+				worst = f;
+			}
+		}
+		if (worst < 0) return k;
+		picked.add(worst);
+	}
+	return keys();
+}
+var round$1 = (v) => Math.round(v * 100) / 100;
+/**
+* Follow-through for the chains starting at `bases` in a move: the base keeps its own motion,
+* every joint after it lags behind the one before. Loops run a few cycles first and keep the last,
+* so the end meets the start.
+*/
+function lagChains(c, move, bases, options = {}) {
+	const found = c.input.moves.find((m) => m.name === move);
+	if (!found) throw new Error(`no move "${move}" in ${c.input.id}`);
+	const names = /* @__PURE__ */ new Set();
+	const m = motionOf(c, move);
+	const chains = bases.map((b) => chainFrom(m.joints, b));
+	for (const ch of chains) names.add(`lag:${m.joints[ch[0] ?? 0]?.name}`);
+	const motion = motionOf({
+		...c,
+		input: {
+			...c.input,
+			moves: c.input.moves.map((x) => x.name === move ? {
+				...x,
+				layers: (x.layers ?? []).filter((l) => !names.has(l.name))
+			} : x)
+		}
+	}, move);
+	const delay = Math.max(.5, options.delay ?? 3);
+	const os = Math.min(.9, Math.max(.01, options.overshoot ?? .3));
+	const grow = options.grow ?? 1;
+	const cap = Math.max(1, options.cap ?? 40);
+	const zeta = -Math.log(os) / Math.sqrt(Math.PI ** 2 + Math.log(os) ** 2);
+	const omega = Math.PI / (2 * delay);
+	const frames = motion.frames;
+	const loop = found.kind === "loop";
+	const cycles = loop ? 3 : 1;
+	const steps = 8;
+	const h = 1 / steps;
+	const world = (j, f) => {
+		let sum = 0;
+		for (let k = j; k >= 0; k = motion.joints[k]?.parent ?? -1) sum += motion.turn[k]?.[f] ?? 0;
+		return sum;
+	};
+	return chains.map((chain) => {
+		const base = chain[0] ?? 0;
+		const layer = `lag:${motion.joints[base]?.name}`;
+		const curves = {};
+		const notes = [];
+		let extra = new Float64Array(frames + 1);
+		const toWritten = (f) => round$1(f * found.length / Math.max(1, frames));
+		chain.slice(1).forEach((j, k) => {
+			const own = Float64Array.from({ length: frames + 1 }, (_, f) => world(j, f));
+			const goal = (f) => (own[f] ?? 0) - (own[0] ?? 0) + (extra[f] ?? 0);
+			let x = 0;
+			let v = 0;
+			const at = new Float64Array(frames + 1);
+			for (let cycle = 0; cycle < cycles; cycle++) for (let f = 0; f <= frames; f++) {
+				if (f > 0 || cycle > 0) {
+					const a = goal(f > 0 ? f - 1 : frames);
+					const b = goal(f);
+					for (let s = 1; s <= steps; s++) {
+						const g = a + (b - a) * (s * h);
+						const acc = omega * omega * (g - x) - 2 * zeta * omega * v;
+						v += acc * h;
+						x += v * h;
+					}
+				}
+				if (cycle === cycles - 1) at[f] = x;
+			}
+			const change = new Float64Array(frames + 1);
+			const grown = grow ** (k + 1);
+			for (let f = 0; f <= frames; f++) change[f] = cap * Math.tanh(((at[f] ?? 0) - goal(f)) * grown / cap);
+			if (loop) change[0] = change[frames] ?? 0;
+			const most = Math.max(...change.map(Math.abs));
+			const name = motion.joints[j]?.name ?? "";
+			const end = Math.abs(change[frames] ?? 0);
+			if (most < .05) notes.push(`${name}: the joint before it hardly turns here, so no lag`);
+			else {
+				curves[name] = { rotate: thin(change, Math.max(.3, most * .03)).map((key) => [
+					toWritten(key[0]),
+					key[1],
+					"smooth"
+				]) };
+				if (!loop && end > Math.max(.5, most * .1)) notes.push(`${name}: still ${end.toFixed(1)}° off at the end (a smaller --delay or --overshoot settles sooner)`);
+			}
+			extra = Float64Array.from({ length: frames + 1 }, (_, f) => (extra[f] ?? 0) + (change[f] ?? 0));
+		});
+		return {
+			layer,
+			curves,
+			notes
+		};
+	});
+}
 // runtime/src/core/rig/outfit.ts
 /**
 * Outfits and parts (doc 19, A7): what the art agent needs to draw parts that fit (a guide picture
@@ -5726,411 +6676,6 @@ function profileIssues(profile, moves) {
 					message: `${m.name}: landing squash ${Math.round(sq)} frames (target ${fmt(t.landSquash)})`
 				});
 			}
-		}
-	}
-	return out;
-}
-// runtime/src/core/rig/xray.ts
-/**
-* X-ray (doc 19, engine split): what a posed rig is made of, as plain lines in world space (rig space,
-* y up), for editors, contact sheets and `mosim show move:… --xray`: joints, picture boxes, mesh
-* outlines and triangles, hit boxes, paths, points and masks. Draw it with `drawXray` (software)
-* or any line renderer.
-*/
-/** Colours per kind (the editor's x-ray uses these too). */
-var XRAY_COLORS = {
-	joint: [
-		1,
-		.35,
-		.3,
-		.9
-	],
-	region: [
-		.45,
-		.65,
-		1,
-		.6
-	],
-	hull: [
-		1,
-		.85,
-		.3,
-		.8
-	],
-	triangles: [
-		1,
-		.85,
-		.3,
-		.25
-	],
-	box: [
-		.3,
-		1,
-		.45,
-		.9
-	],
-	path: [
-		1,
-		.5,
-		1,
-		.9
-	],
-	point: [
-		.3,
-		1,
-		1,
-		.9
-	],
-	clip: [
-		.85,
-		.45,
-		1,
-		.9
-	]
-};
-var RAD = Math.PI / 180;
-/** The x-ray lines of a posed rig (call after `rig.update`). */
-function xrayList(rig, options = {}) {
-	const skip = new Set(options.skip ?? []);
-	const out = [];
-	const add = (kind, name, pts, closed) => {
-		if (!skip.has(kind) && pts.length >= 4) out.push({
-			kind,
-			name,
-			points: Float32Array.from(pts),
-			closed,
-			color: XRAY_COLORS[kind]
-		});
-	};
-	rig.data.pieces.forEach((p, i) => {
-		if (!rig.active[p.joint]) return;
-		const look = rig.lookOf(i);
-		if (!look) return;
-		const deform = rig.deform.get(`${i}|${rig.looks[i]}`);
-		switch (look.type) {
-			case "region": {
-				const corners = [];
-				const hw = look.width / 2 * look.scaleX;
-				const hh = look.height / 2 * look.scaleY;
-				const c = Math.cos(look.rotate * RAD);
-				const s = Math.sin(look.rotate * RAD);
-				for (const [x, y] of [
-					[-hw, -hh],
-					[-hw, hh],
-					[hw, hh],
-					[hw, -hh]
-				]) corners.push(...rig.toWorld(p.joint, look.x + x * c - y * s, look.y + x * s + y * c));
-				add("region", p.name, corners, true);
-				break;
-			}
-			case "mesh": {
-				const v = lookVertices(rig, p.joint, look, deform);
-				add("hull", p.name, v.subarray(0, look.hull * 2), true);
-				const tri = [];
-				for (let t = 0; t + 2 < look.triangles.length; t += 3) for (const k of [
-					0,
-					1,
-					1,
-					2,
-					2,
-					0
-				]) {
-					const vi = look.triangles[t + k] ?? 0;
-					tri.push(v[vi * 2] ?? 0, v[vi * 2 + 1] ?? 0);
-				}
-				add("triangles", p.name, tri, false);
-				break;
-			}
-			case "box":
-				add("box", p.name, lookVertices(rig, p.joint, look, deform), true);
-				break;
-			case "clip":
-				add("clip", p.name, lookVertices(rig, p.joint, look, deform), true);
-				break;
-			case "point": {
-				const [x, y] = rig.toWorld(p.joint, look.x, look.y);
-				const [dx, dy] = rig.toWorld(p.joint, look.x + Math.cos(look.rotate * RAD) * 12, look.y + Math.sin(look.rotate * RAD) * 12);
-				add("point", p.name, [
-					x,
-					y,
-					dx,
-					dy
-				], false);
-				break;
-			}
-			case "path": {
-				const v = lookVertices(rig, p.joint, look, deform, new Float64Array(look.count * 2));
-				const knots = look.count / 3;
-				const curves = look.closed ? knots : knots - 1;
-				const pts = [];
-				for (let c = 0; c < curves; c++) {
-					const at = (k) => {
-						const i = (c * 3 + 1 + k) % look.count * 2;
-						return [v[i] ?? 0, v[i + 1] ?? 0];
-					};
-					const [x0, y0] = at(0);
-					const [x1, y1] = at(1);
-					const [x2, y2] = at(2);
-					const [x3, y3] = at(3);
-					for (let s = 0; s <= 16; s++) {
-						const t = s / 16;
-						const u = 1 - t;
-						pts.push(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3);
-					}
-				}
-				add("path", p.name, pts, false);
-				break;
-			}
-		}
-	});
-	rig.data.joints.forEach((j, i) => {
-		if (!rig.active[i]) return;
-		const [x, y] = rig.origin(i);
-		const [tx, ty] = j.length > 0 ? rig.tip(i) : rig.toWorld(i, 4, 0);
-		add("joint", j.name, [
-			x,
-			y,
-			tx,
-			ty
-		], false);
-	});
-	return out;
-}
-/** Draws x-ray lines into a software target with the same view as `rasterize`. */
-function drawXray(target, lines, view) {
-	const toX = (x) => (x - view.x) * view.zoom + target.width / 2;
-	const toY = (y) => target.height / 2 - (y - view.y) * view.zoom;
-	for (const l of lines) {
-		const p = l.points;
-		const n = p.length / 2;
-		const thick = l.kind === "joint" ? 2 : 1;
-		const step = l.kind === "triangles" || l.kind === "point" || l.kind === "joint" ? 2 : 1;
-		for (let i = 0; i + 1 < n; i += step) line(target, toX(p[i * 2] ?? 0), toY(p[i * 2 + 1] ?? 0), toX(p[i * 2 + 2] ?? 0), toY(p[i * 2 + 3] ?? 0), l.color, thick);
-		if (l.closed && n > 2) line(target, toX(p[n * 2 - 2] ?? 0), toY(p[n * 2 - 1] ?? 0), toX(p[0] ?? 0), toY(p[1] ?? 0), l.color, thick);
-	}
-}
-// runtime/src/core/rig/sheet.ts
-/**
-* Headless pictures of a character (doc 19, Agent): whitespace-stripped regions, and
-* contact sheets the agent looks at after every change (poses with onion skin and arcs, a frame
-* range, or the whole move). Software-rendered, so they run under node with no GPU.
-*/
-/** Whitespace-stripped region for an image drawn whole (its own page). */
-function imageBoxRegion(name, img) {
-	const [x, y, w, h] = opaqueBox(img) ?? [
-		0,
-		0,
-		img.width,
-		img.height
-	];
-	return {
-		name,
-		page: name,
-		x,
-		y,
-		w: Math.max(1, w),
-		h: Math.max(1, h),
-		rotate: 0,
-		offX: x,
-		offY: img.height - y - h,
-		origW: img.width,
-		origH: img.height,
-		pageW: img.width,
-		pageH: img.height
-	};
-}
-var BG = [
-	.13,
-	.14,
-	.16,
-	1
-];
-var ARC_COLORS = {
-	"hand.r": [
-		1,
-		.55,
-		.2,
-		.9
-	],
-	"hand.l": [
-		.3,
-		.7,
-		1,
-		.9
-	],
-	"foot.r": [
-		1,
-		.85,
-		.3,
-		.8
-	],
-	"foot.l": [
-		.5,
-		.9,
-		.5,
-		.8
-	],
-	"weapon.r": [
-		1,
-		.35,
-		.6,
-		.9
-	]
-};
-/** Pictures in a grid, every cell framed the same (the bounds of all of them), ground drawn. */
-function contactSheet(cells, options) {
-	const side = options.cell ?? 256;
-	const columns = Math.max(1, Math.min(options.columns ?? 6, cells.length));
-	const rows = Math.max(1, Math.ceil(cells.length / columns));
-	let x0 = Number.POSITIVE_INFINITY;
-	let y0 = Number.POSITIVE_INFINITY;
-	let x1 = Number.NEGATIVE_INFINITY;
-	let y1 = Number.NEGATIVE_INFINITY;
-	const grow = (b) => {
-		if (!b) return;
-		x0 = Math.min(x0, b.x);
-		y0 = Math.min(y0, b.y);
-		x1 = Math.max(x1, b.x + b.width);
-		y1 = Math.max(y1, b.y + b.height);
-	};
-	for (const c of cells) {
-		grow(drawBounds(c.main.list));
-		if (c.ghost) grow(drawBounds(c.ghost.list));
-		for (const p of c.main.handles.values()) grow({
-			x: p[0],
-			y: p[1],
-			width: 0,
-			height: 0
-		});
-	}
-	if (!Number.isFinite(x0)) {
-		x0 = -50;
-		y0 = 0;
-		x1 = 50;
-		y1 = 100;
-	}
-	y0 = Math.min(y0, 0);
-	const w = x1 - x0;
-	const h = y1 - y0;
-	const zoom = side * .9 / Math.max(w, h, 1);
-	const cw = Math.max(32, Math.ceil(w * zoom + side * .1));
-	const ch = Math.max(32, Math.ceil(h * zoom + side * .1));
-	const view = {
-		x: x0 + w / 2,
-		y: y0 + h / 2,
-		zoom
-	};
-	const sheet = blank(columns * cw + (columns + 1) * 4, rows * ch + (rows + 1) * 4, [
-		.08,
-		.08,
-		.09,
-		1
-	]);
-	const toCell = (p) => [(p[0] - view.x) * zoom + cw / 2, ch / 2 - (p[1] - view.y) * zoom];
-	cells.forEach((c, i) => {
-		const target = blank(cw, ch, BG);
-		const [, gy] = toCell([0, 0]);
-		line(target, 0, gy, cw, gy, [
-			1,
-			1,
-			1,
-			.18
-		], 1);
-		const flat = options.silhouette ? [
-			.02,
-			.02,
-			.02,
-			1
-		] : null;
-		if (c.ghost) rasterize(target, c.ghost.list, view, {
-			pages: options.pages,
-			alpha: .28,
-			silhouette: [
-				.55,
-				.75,
-				1,
-				1
-			]
-		});
-		rasterize(target, c.main.list, view, {
-			pages: options.pages,
-			silhouette: flat ? [...flat] : null
-		});
-		if (options.xray && c.main.xray) drawXray(target, c.main.xray, view);
-		for (const [name, pts] of c.arcs ?? []) {
-			const color = ARC_COLORS[name] ?? [
-				.8,
-				.8,
-				.8,
-				.6
-			];
-			for (let k = 1; k < pts.length; k++) {
-				const a = toCell(pts[k - 1] ?? [0, 0]);
-				const b = toCell(pts[k] ?? [0, 0]);
-				line(target, a[0], a[1], b[0], b[1], color, 1.5);
-			}
-		}
-		for (const [name, p] of c.main.handles) {
-			const color = ARC_COLORS[name];
-			if (!color) continue;
-			const [px, py] = toCell(p);
-			line(target, px - 2, py, px + 2, py, [
-				color[0],
-				color[1],
-				color[2],
-				1
-			], 4);
-		}
-		const col = i % columns;
-		const row = Math.floor(i / columns);
-		paste(sheet, target, 4 + col * (cw + 4), 4 + row * (ch + 4));
-	});
-	return sheet;
-}
-/** A picture of a solved pose (dangles at rest). */
-function posePicture(poser, state, resolve) {
-	poser.rig.pose();
-	poser.apply(state);
-	for (const [piece, look] of state.looks) poser.rig.looks[piece] = look;
-	poser.rig.update(0, "off");
-	for (const [piece, look] of ruleLooks(poser.built, poser.rig, (h) => state.pins.has(h))) {
-		const own = poser.rig.data.pieces[piece]?.look ?? null;
-		if ((state.looks.get(piece) ?? own) === own) poser.rig.looks[piece] = look;
-	}
-	return pictureOf(poser.rig, poser, resolve);
-}
-function pictureOf(rig, poser, resolve) {
-	const handles = /* @__PURE__ */ new Map();
-	for (const h of poser.handles) handles.set(h.name, h.tip ? rig.tip(h.joint) : rig.origin(h.joint));
-	return {
-		list: drawList(rig, resolve),
-		handles,
-		xray: xrayList(rig)
-	};
-}
-/**
-* Pictures of a baked move at the given frames, with dangles simulated from frame 0 so hair and
-* cloth lag as they will in game.
-*/
-function framePictures(built, poser, baked, frames, resolve) {
-	const rig = new Rig(built.rig);
-	const want = new Set(frames);
-	const out = /* @__PURE__ */ new Map();
-	const last = Math.max(0, ...frames);
-	const dt = 1 / baked.fps;
-	rig.dangleWeight = baked.dangleWeight;
-	for (let f = 0; f <= last; f++) {
-		rig.pose();
-		applyClip(rig, baked.clip, Math.min(f, baked.frames) / baked.fps, { pieces: true });
-		rig.update(f === 0 ? 0 : dt, f === 0 ? "off" : "step");
-		if (want.has(f)) {
-			const handles = /* @__PURE__ */ new Map();
-			for (const h of poser.handles) handles.set(h.name, h.tip ? rig.tip(h.joint) : rig.origin(h.joint));
-			out.set(f, {
-				list: drawList(rig, resolve),
-				handles,
-				xray: xrayList(rig)
-			});
 		}
 	}
 	return out;
@@ -7559,7 +8104,8 @@ function renderMove(c, name, mode, options = {}) {
 		const first = pts[0];
 		if (pts.some((p) => first && Math.hypot(p[0] - first[0], p[1] - first[1]) > 2)) arcs.set(h.name, pts);
 	}
-	if ("poses" in mode) {
+	const few = "poses" in mode && baked.poses.length < 3;
+	if ("poses" in mode && !few) {
 		let prev;
 		for (const p of baked.poses) {
 			const main = posePicture(c.poser, p.state, c.resolve);
@@ -7580,6 +8126,9 @@ function renderMove(c, name, mode, options = {}) {
 			const hi = Math.min(move.length, Math.max(a, b));
 			frames = [];
 			for (let f = lo; f <= hi && frames.length < 36; f++) frames.push(f);
+		} else if (few) {
+			const scale = baked.frames / Math.max(1, move.length);
+			frames = extremeFrames(motionOf(c, name)).map((f) => Math.round(f / scale));
 		} else {
 			const count = Math.min(12, move.length + 1);
 			frames = Array.from({ length: count }, (_, i) => Math.round(i * move.length / Math.max(1, count - 1)));
@@ -7596,7 +8145,7 @@ function renderMove(c, name, mode, options = {}) {
 				arcs
 			});
 			const pose = move.poses.find((p) => p.at === f);
-			labels.push(`frame ${f}${pose ? ` · ${pose.role ?? "pose"}` : ""}`);
+			labels.push(`frame ${f}${pose ? ` · ${pose.role ?? "pose"}` : few ? " · extreme" : ""}`);
 			prev = main;
 		});
 	}
@@ -8134,7 +8683,8 @@ var zlib = {
 	inflate: (d) => new Uint8Array((0, node_zlib.inflateSync)(d)),
 	deflate: (d) => new Uint8Array((0, node_zlib.deflateSync)(d, { level: 9 }))
 };
-var readJson = (path) => JSON.parse((0, node_fs.readFileSync)(path, "utf8"));
+/** A JSON file, gzipped or not (demo rigs come as `rig.json.gz`). */
+var readJson = (path) => JSON.parse(path.endsWith(".gz") ? (0, node_zlib.gunzipSync)((0, node_fs.readFileSync)(path)).toString("utf8") : (0, node_fs.readFileSync)(path, "utf8"));
 function readInput(req, needImages) {
 	const body = readJson((0, node_path.join)(req.dir, "body.json"));
 	const moves = [];
@@ -8184,10 +8734,23 @@ function importSpine(req) {
 	const atlas = parseAtlas((0, node_fs.readFileSync)((0, node_path.join)(req.spine, "rig.atlas"), "utf8"));
 	const pages = /* @__PURE__ */ new Map();
 	for (const p of atlas.pages) pages.set(p.name, decodePng(new Uint8Array((0, node_fs.readFileSync)((0, node_path.join)(req.spine, p.name))), zlib));
+	const sk = json.skeleton ?? {};
+	const frame = [
+		"x",
+		"y",
+		"width",
+		"height"
+	].every((k) => typeof sk[k] === "number") ? {
+		x: sk.x,
+		y: sk.y,
+		width: sk.width,
+		height: sk.height
+	} : void 0;
 	const conv = new RigConverter(fromSpineJson(json, req.id), {
 		resolve: (img) => atlas.regions.get(img),
 		pages,
-		base: []
+		base: [],
+		...frame && frame.width > 0 && frame.height > 0 ? { frame } : {}
 	});
 	for (const old of ["parts", (0, node_path.join)("scene", "pieces")]) (0, node_fs.rmSync)((0, node_path.join)(req.dir, old), {
 		recursive: true,
@@ -8198,6 +8761,7 @@ function importSpine(req) {
 	let parts = 0;
 	for (const [rel, bm] of conv.parts()) {
 		const file = (0, node_path.join)(req.dir, rel);
+		if (rel === "master.png" && (0, node_fs.existsSync)(file)) continue;
 		(0, node_fs.mkdirSync)((0, node_path.dirname)(file), { recursive: true });
 		(0, node_fs.writeFileSync)(file, encodePng(bm, zlib));
 		parts++;
@@ -8243,6 +8807,26 @@ function handle(req) {
 				height: r.image.height,
 				cells: r.cells,
 				notes: r.notes
+			};
+		}
+		case "lag": return { results: lagChains(loadCharacter(readInput(req, false)), req.move, req.chains, req.options ?? {}) };
+		case "graph": {
+			const ours = loadCharacter(readInput(req, true));
+			const vs = req.vs ? {
+				character: loadCharacter(readInput(req.vs, true)),
+				move: req.vs.move
+			} : void 0;
+			const r = renderGraph({
+				character: ours,
+				move: req.move
+			}, vs, req.pairs ?? []);
+			writePng(req.out, r.image);
+			return {
+				out: req.out,
+				width: r.image.width,
+				height: r.image.height,
+				cells: r.lines,
+				notes: []
 			};
 		}
 		case "pose": {

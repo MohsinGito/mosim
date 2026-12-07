@@ -97,7 +97,8 @@ The rail on the left, top to bottom:
   thought; a fresh session sorts it into the right recipe or doc and asks on its board when it can't tell.
   Study's takes a game to study.
 - **Releases**: the plan, one release at a time: Release → Feature → Task → Build, with a board per release.
-  A task opens in a side panel with three tabs: Plan (its corner of that board; the user's notes there are
+  A task opens in a side panel with three tabs (four when blocked: Questions comes first, one answer box per
+  blocker; "Fixed, continue" sends them once all are answered): Plan (its corner of that board; the user's notes there are
   their comments on the task), Checklist, and Made (what it built: its Scenarios grouped as
   Screens, Gameplay and Feel, each with Play, which opens the live game in the corner of the tasks canvas,
   and each screen it touches beside its plan picture; then the pictures it made, to approve, and the images
@@ -110,7 +111,8 @@ The rail on the left, top to bottom:
 - **One ask box** sits wherever an agent can help (a board, a playable, the bottom of Design, Directions and Study, Studio's
   Make): the same box everywhere, sending to that place's work. Ask Agent (the side panel) is the other way
   in and already knows where the user is.
-- **Animation**: characters, props and UI pieces that move; joints and posing are here.
+- **Animation**: characters, props and UI pieces that move; joints and posing are here. Each move has a
+  frame-by-frame plan (`moves/<name>.plan.md`) written before it is animated.
 - **Studio**: videos, ads and screenshots. **Reskin**: a new look, story or pace for the game.
 - **The game's tabs** (below Mosim's fixed ones): **Economy** and **Progression** (currencies, prices, curves,
   unlocks), **Live ops**, **Monetization**, **Retention** (running the live game), and any tab the game adds.

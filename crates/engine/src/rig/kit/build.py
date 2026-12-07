@@ -1,5 +1,5 @@
-# build: joints, weighted meshes and wave moves from rig/plan.json, written as a Spine 4.2 rig (rig/spine/), which
-# `mosim rig build` then turns into the character (body.json, parts/, moves/).
+# build: joints and weighted meshes from rig/plan.json, written as a Spine 4.2 rig (rig/spine/), which
+# `mosim rig build` then turns into the character (body.json, parts/, scene.json). Moves are move files, written after.
 #
 # Pictures: rig/stack/ (from `compose`, in its order) when there is one, else rig/layers/ in plan order.
 # Joints (`plan.joints`, canvas pixels, y down), any mix of:
@@ -11,13 +11,10 @@
 #   {"strokechain": "ribbon", "name": "rb", "parent": "chest", "n": 6}   along the piece's first cut stroke
 #   {"auto": "spike3", "name": "sp3", "parent": "head", "on": ["head"]}  one joint for a small piece, root to tip
 #   legs: {"name": "fla", …}, {"name": "flb", …}, {"name": "flp", …, "inherit": "noRotationOrReflection"},
-#         {"name": "flt", "at": ankle, "ik": ["fla", "flb"]}: the foot stays planted in every move (solved per frame)
+#         {"name": "flt", "at": ankle, "ik": ["fla", "flb"]}: `mosim rig build` makes `flt` a pinned handle on the
+#         foot `flp` that bends `fla`, `flb`, so the foot stays planted in every move
 # Pieces bend with `"joints": [...]` (joint or chain names; a chain name means all its joints) and `"falloff"` (px:
 # smaller = stiffer between joints). A drawn piece split by `compose` (`<piece>_back`) uses its piece's joints.
-# Moves (`plan.moves.<name>`): {"length": s, "waves": [...], "keys": {...}, "colors": {...}}. A wave is the reference
-# idles' recipe: {"joints": "tail" | [..], "amp": deg (px for x/y, ratio for scale), "delay": s per joint,
-# "grow": per joint toward the tip, "phase": s, "cycles": per loop, "prop": "rotate" | "x" | "y" | "scale",
-# "sy": scale's y share, "from": first joint index}. Keys come out at the turning points with bezier handles.
 import json
 import math
 import os
@@ -275,185 +272,9 @@ def main(args):
         skin[name] = {name: {'type': 'mesh', 'uvs': uvs, 'triangles': tri.ravel().tolist(), 'vertices': verts,
                              'hull': nh, 'width': w, 'height': h}}
 
-    # ---------- moves ----------
-    def channels(rec):
-        out = []
-        for ch in rec.get('waves', []):
-            js = expand(ch['joints'])[ch.get('from', 0):]
-            out.append(dict(ch, bones=js))
-        return out
-
-    def wave_value(ch, k, t, T):
-        amp = ch.get('amp', 0) * (ch.get('grow', 1.0) ** k)
-        ph = ch.get('phase', 0) + ch.get('delay', 0) * k
-        cyc = ch.get('cycles', 1)
-        return amp * np.sin(2 * np.pi * (cyc * t / T - ph / T * cyc)) + ch.get('offset', 0)
-
-    def sampled(rec):
-        """(bone, prop) -> per-component arrays on a fine grid, the sum of every wave on that channel."""
-        T = rec['length']
-        grid = np.linspace(0, T, 1601)
-        funcs = {}
-        for ch in channels(rec):
-            prop = ch.get('prop', 'rotate')
-            key = {'rotate': 'rotate', 'y': 'translate', 'x': 'translate', 'scale': 'scale'}[prop]
-            for k, bn in enumerate(ch['bones']):
-                cur = funcs.setdefault((bn, key), [np.zeros_like(grid)] if key == 'rotate' else [np.zeros_like(grid), np.zeros_like(grid)])
-                v = wave_value(ch, k, grid, T)
-                if prop in ('rotate', 'x'):
-                    cur[0] += v
-                elif prop == 'y':      # y up, like the rig
-                    cur[1] += v
-                else:
-                    cur[0] += v
-                    cur[1] += v * ch.get('sy', 1)
-        return grid, funcs
-
-    def peaks(rec):
-        """Pro-style keys: one at every turning point of each channel (plus the loop ends), bezier handles from the
-        motion's own slope (~4 keys per joint per cycle, like the reference idles)."""
-        grid, funcs = sampled(rec)
-        anim = {}
-        for (bn, prop), comps in funcs.items():
-            idx = {0, len(grid) - 1}
-            for c in comps:
-                d = np.diff(c)
-                idx.update((np.nonzero(np.sign(d[1:]) * np.sign(d[:-1]) < 0)[0] + 1).tolist())
-            idx = sorted(idx)
-            keep = [idx[0]]
-            for i in idx[1:]:
-                if grid[i] - grid[keep[-1]] >= 0.1 or i == idx[-1]:
-                    keep.append(i)
-            if len(keep) > 2 and grid[keep[-1]] - grid[keep[-2]] < 0.1:
-                keep.pop(-2)
-            slope = [np.gradient(c, grid) for c in comps]
-            keys = []
-            for a, b in zip(keep, keep[1:] + [None]):
-                t0 = float(grid[a])
-                off = 1 if prop == 'scale' else 0
-                vals = [float(c[a]) + off for c in comps]
-                k = {'time': round(t0, 4)}
-                if prop == 'rotate':
-                    k['value'] = round(vals[0], 3)
-                else:
-                    k['x'], k['y'] = round(vals[0], 4), round(vals[1], 4)
-                if b is not None:
-                    t1 = float(grid[b])
-                    dt = t1 - t0
-                    curve = []
-                    for ci, c in enumerate(comps):
-                        v0, v1 = float(c[a]) + off, float(c[b]) + off
-                        curve += [round(t0 + dt / 3, 4), round(v0 + slope[ci][a] * dt / 3, 4),
-                                  round(t1 - dt / 3, 4), round(v1 - slope[ci][b] * dt / 3, 4)]
-                    k['curve'] = curve
-                if k['time'] == 0:
-                    k.pop('time')
-                keys.append(k)
-            anim.setdefault(bn, {})[prop] = keys
-        for bn, chs in rec.get('keys', {}).items():
-            for prop, ks in chs.items():
-                anim.setdefault(bn, {})[prop] = [dict({'time': k[0]}, **({'x': k[1], 'y': k[2]} if prop != 'rotate' else {'value': k[1]})) for k in ks]
-        out = {'bones': anim}
-        if rec.get('colors'):
-            out['slots'] = {sl: {'rgba': [{'time': k[0], 'color': k[1]} for k in ks]} for sl, ks in rec['colors'].items()}
-        return out
-
-    def world_at(rec, t, T):
-        """World transform of every bone at time t from the waves (forward kinematics, Spine's y-up space)."""
-        add = {}
-        for ch in channels(rec):
-            prop = ch.get('prop', 'rotate')
-            for k, bn in enumerate(ch['bones']):
-                v = float(wave_value(ch, k, np.array(t), T))
-                a = add.setdefault(bn, [0.0, 0.0, 0.0])
-                if prop == 'rotate':
-                    a[2] += v
-                elif prop == 'x':
-                    a[0] += v
-                elif prop == 'y':
-                    a[1] += v
-        world = {'root': (np.eye(2), np.zeros(2), 0.0)}
-        for bn in names:
-            b = bones[bn]
-            lx, ly, lr = b['local']
-            dx, dy, dr = add.get(bn, (0, 0, 0))
-            pm, pp, pr = world[b['parent'] or 'root']
-            pos = pp + pm @ np.array([lx + dx, ly + dy])
-            if b.get('inherit') == 'noRotationOrReflection':
-                rot = lr + dr
-            else:
-                rot = pr + lr + dr
-            c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-            world[bn] = (np.array([[c, -s], [s, c]]), pos, rot)
-        return world
-
-    def bake_legs(anim, rec, legs):
-        """Planted feet: each two-joint leg solved per key so its ankle stays on its spot. A near-straight leg
-        flips its knee for a few px of body drop, so the knee bends a little in proportion to the drop (at most `cap`) and
-        both leg bones shorten a hair for the rest; the children slide along their parent."""
-        T = rec['length']
-        gain, cap = P.get('leg_bend', [1.5, 8.0])
-        for tgt, (a, b) in legs:
-            pchild = next((n for n, bb in bones.items() if bb['parent'] == b and bb.get('inherit')), None)
-            A0, B0, Cc = np.array(bones[a]['w']), np.array(bones[b]['w']), np.array(bones[tgt]['w'])
-            L1, L2 = np.linalg.norm(B0 - A0), np.linalg.norm(Cc - B0)
-            D0 = np.linalg.norm(Cc - A0)
-            par = bones[a]['parent'] or 'root'
-            pr0 = 0.0 if par == 'root' else bones[par]['wa']
-            ac, ab = Cc - A0, B0 - A0
-            side = np.sign(ac[0] * ab[1] - ac[1] * ab[0]) or 1.0   # knee stays on the side it is drawn
-            beta0 = math.pi - math.acos(np.clip((L1 * L1 + L2 * L2 - D0 * D0) / (2 * L1 * L2), -1, 1))
-            ka, kb, kbt, kpt = [], [], [], []
-            lx, ly, _ = bones[a]['local']
-            times = [f / 30 for f in range(0, int(round(T * 30)) + 1, 2)]
-            hips = []
-            for t in times:
-                pm, pp, pr = world_at(rec, t, T)[par]
-                hips.append((pp + pm @ np.array([lx, ly]), pr))
-            # the bend follows the drop linearly; a bigger drop lowers the gain rather than hitting the cap (a
-            # capped bend races through the middle of the breath and stalls at the ends)
-            drop = max(abs(D0 - np.linalg.norm(Cc - h)) for h, _ in hips) or 1.0
-            g = min(gain, cap / drop)
-            for t, (Apos, pr) in zip(times, hips):
-                d = Cc - Apos
-                D = np.linalg.norm(d)
-                beta = beta0 + math.radians(g * (D0 - D))
-                lo, hi = 0.85, 1.15
-                for _ in range(40):
-                    s = (lo + hi) / 2
-                    span = math.sqrt((s * L1) ** 2 + (s * L2) ** 2 + 2 * s * L1 * s * L2 * math.cos(beta))
-                    lo, hi = (s, hi) if span < D else (lo, s)
-                l1, l2 = s * L1, s * L2
-                base = math.atan2(d[1], d[0])
-                th_a = base + side * math.acos(np.clip((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1))
-                Bp = Apos + l1 * np.array([math.cos(th_a), math.sin(th_a)])
-                th_b = math.atan2(Cc[1] - Bp[1], Cc[0] - Bp[0])
-                wa, wb = math.degrees(th_a), math.degrees(th_b)
-                ra = ((wa - pr) - (bones[a]['wa'] - pr0) + 180) % 360 - 180
-                rb = ((wb - wa) - (bones[b]['wa'] - bones[a]['wa']) + 180) % 360 - 180
-                tt = round(t, 4)
-                ka.append({'time': tt, 'value': round(ra, 3)})
-                kb.append({'time': tt, 'value': round(rb, 3)})
-                kbt.append({'time': tt, 'x': round(l1 - L1, 3), 'y': 0})
-                kpt.append({'time': tt, 'x': round(l2 - L2, 3), 'y': 0})
-            anim['bones'].setdefault(a, {})['rotate'] = ka
-            anim['bones'].setdefault(b, {})['rotate'] = kb
-            anim['bones'][b]['translate'] = kbt
-            if pchild:
-                anim['bones'].setdefault(pchild, {})['translate'] = kpt
-            yield a, max(abs(k['value']) for k in kb), max(abs(x['value'] - y['value']) for x, y in zip(kb, kb[1:])) if len(kb) > 1 else 0
-
-    legs = [(bn, b['ik']) for bn, b in bones.items() if b.get('ik')]
-    moves = P.get('moves', {})
-    animations = {name: peaks(rec) for name, rec in moves.items()}
-    leg_notes = []
-    for name, rec in moves.items():
-        if legs and rec.get('plant', True):
-            for a, rng_, stepmax in bake_legs(animations[name], rec, legs):
-                leg_notes.append(f'{name}: leg {a} knee turns up to {rng_:.1f} deg, at most {stepmax:.2f} deg per key')
     doc = {'skeleton': {'spine': '4.2.28', 'x': -OX, 'y': OY - H, 'width': W, 'height': H},
            'bones': spine_bones, 'slots': slots, 'ik': [], 'skins': [{'name': 'default', 'attachments': skin}],
-           'animations': animations or {'still': {}}}
+           'animations': {'still': {}}}
     json.dump(doc, open(C.path('spine', 'rig.json'), 'w'))
     open(C.path('spine', 'rig.atlas'), 'w').write('\n'.join(pages))
     # x-ray: joints over the pieces, to check by eye
@@ -469,7 +290,5 @@ def main(args):
         a = b['at']
         dr.ellipse([a[0] - 5, a[1] - 5, a[0] + 5, a[1] + 5], fill=(255, 60, 60), outline=(0, 0, 0))
     dbg.save(C.path('spine', 'xray.png'))
-    print(f'{len(spine_bones) - 1} joints, {len(slots)} pieces, {nverts} mesh points, moves: {", ".join(moves) or "none"}')
-    for s in leg_notes:
-        print('  ' + s)
+    print(f'{len(spine_bones) - 1} joints, {len(slots)} pieces, {nverts} mesh points')
     print('rig/spine/xray.png shows the joints over the pieces')

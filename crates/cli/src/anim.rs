@@ -50,7 +50,7 @@ pub enum AnimCommand {
         r#move: Option<String>,
     },
     /// Timing numbers (keys/s, gap histogram, curve mix), optionally beside a reference move:
-    /// `--vs ref:character_Female_1/skill_04`.
+    /// `--vs ref:monster-3206/idle_01` (a decoded export or a demo id).
     Measure {
         character: String,
         r#move: String,
@@ -321,6 +321,29 @@ pub enum AnimCommand {
         piece: String,
         #[command(subcommand)]
         command: crate::anim_controls::ShapeCommand,
+    },
+    /// Follow-through as keys: each joint after a chain's base lags behind the one before like a
+    /// damped spring (drags, overshoots, settles), written as the move's layer `lag:<base>` to see
+    /// with `mosim show move:<char>/<move> --graph`, edit, mute or delete. Run again to redo it.
+    /// A chain gets this or a dangle, not both (both add on top of the keys). Loops meet their start.
+    Lag {
+        character: String,
+        r#move: String,
+        /// Chains: a base joint (it and each only child after it) or joints `a,b,c`.
+        #[arg(required = true)]
+        chains: Vec<String>,
+        /// Frames each joint arrives after the one before (default 3).
+        #[arg(long)]
+        delay: Option<f64>,
+        /// How far past it swings before settling, 0..0.9 (default 0.3).
+        #[arg(long)]
+        overshoot: Option<f64>,
+        /// Swing grows by this per joint toward the tip (default 1).
+        #[arg(long)]
+        grow: Option<f64>,
+        /// Most one joint bends, degrees (default 40), so chains don't curl up.
+        #[arg(long)]
+        cap: Option<f64>,
     },
     /// How long one move blends into the next: `mix wren run idle 0.2` (`none` removes it).
     Mix {
@@ -1090,6 +1113,27 @@ fn pipeline(
             piece,
             command,
         } => crate::anim_controls::shape(project, &character, &piece, command),
+        AnimCommand::Lag {
+            character,
+            r#move,
+            chains,
+            delay,
+            overshoot,
+            grow,
+            cap,
+        } => {
+            let spec = mosim_engine::anim_build::LagSpec {
+                chains,
+                delay,
+                overshoot,
+                grow,
+                cap,
+            };
+            for line in mosim_engine::anim_build::lag(project, &character, &r#move, &spec)? {
+                println!("{line}");
+            }
+            Ok(true)
+        }
         AnimCommand::Mix {
             character,
             from,

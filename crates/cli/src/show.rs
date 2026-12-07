@@ -10,6 +10,7 @@ use mosim_engine::show::{self, ShowRequest, Shown};
 
 use crate::agent::{ProjectArgs, open_project, print_json};
 
+#[allow(clippy::struct_excessive_bools)] // one per flag
 #[derive(Debug, Args)]
 pub struct ShowArgs {
     /// What to show: `ui:shop`, `actor:chest`, `scene:frost-1`, `scenario:fight.win`,
@@ -48,6 +49,17 @@ pub struct ShowArgs {
     /// Moves: joints, hulls, paths and hit shapes drawn on top.
     #[arg(long)]
     pub xray: bool,
+    /// Moves: how each chain of joints (ear, tail, leg…) turns over time, one chart per chain,
+    /// numbered on a picture of the character. A hold is a flat line, a snap a steep drop.
+    #[arg(long)]
+    pub graph: bool,
+    /// With --graph: another move charted below on the same time scale, `<character>/<move>`
+    /// (a demo comes in with `mosim anim demos <id> --add`).
+    #[arg(long, requires = "graph")]
+    pub vs: Option<String>,
+    /// With --vs: charts side by side on one scale, `ours=theirs,…` (chain numbers or joint names).
+    #[arg(long, requires = "vs")]
+    pub pair: Option<String>,
 }
 
 /// `mosim show …`.
@@ -69,6 +81,9 @@ pub fn cmd_show(args: &ProjectArgs, a: &ShowArgs) -> Result<bool> {
                 sheet: a.sheet,
                 silhouette: a.silhouette,
                 xray: a.xray,
+                graph: a.graph,
+                vs: a.vs.clone(),
+                pair: a.pair.clone(),
             },
         )?,
     };

@@ -3,7 +3,7 @@
 # 1. Every piece in the plan that has guides (`regions` numbers, `strokes` polylines along it, `seeds` points in it)
 #    grows over the art by a watershed that stops at outlines. Where the art has no line, `smooth_cuts` lets a blurred
 #    vote decide (watershed alone follows faint shading and leaves ragged edges). -> rig/cut/pieces.npy + overlay.png
-# 2. Pieces drawn elsewhere (`"from": "drawn"`) stop here: their cut only tells `ask` and `fit` where they show.
+# 2. Pieces drawn elsewhere (`"from": "drawn"`) stop here: their cut only tells `fit` where they show.
 #    The others become whole layers (rig/layers/<name>.png): outline pixels go to the front piece of the two they
 #    separate; the back piece continues under its front neighbours in its own flat colours with a fresh outline on
 #    the hidden edge; the hidden part keeps the piece's own shape (hull for claws, along its strokes for long pieces).

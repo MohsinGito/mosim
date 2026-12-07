@@ -36,16 +36,8 @@ pub enum RigCommand {
         #[arg(long, default_value_t = 40.0)]
         min: f64,
     },
-    /// One picture per piece to send to the art agent (`rig/asks/<piece>.png`): the piece in colour, the
-    /// rest faded, flat green. No names: every `"from": "drawn"` piece.
-    Ask {
-        character: String,
-        pieces: Vec<String>,
-        #[arg(long, default_value_t = 1024)]
-        size: u32,
-    },
     /// Puts drawings back where their piece sits in the master (`rig/drawn/`): by shape for a
-    /// piece drawn from an ask, by a shift for a whole-frame edit. Files are named after the piece.
+    /// piece drawn in any framing, by a shift for a whole-frame edit (`base`). Files are named after the piece.
     Fit {
         character: String,
         /// Drawings, or folders of them.
@@ -115,6 +107,9 @@ fn build(args: &ProjectArgs, project: &mosim_project::Project, character: &str) 
     let dir = kit::character_dir(project, character)?;
     let mut out = kit::run(&dir, "build", &[])?;
     let made = anim_tool::import_rig(project, character)?;
+    for line in plan_feet(project, character, &dir)? {
+        writeln!(out, "{line}")?;
+    }
     let card = dir.join("character.json");
     if !card.is_file() {
         let v = json!({ "id": character, "name": character, "dim": "rig", "source": "body.json" });
@@ -147,6 +142,57 @@ fn build(args: &ProjectArgs, project: &mosim_project::Project, character: &str) 
         "next: mosim anim lint {character}, then mosim rig film {character} <move>"
     )?;
     say(args, &out, json!({ "import": made }))
+}
+
+/// Each plan leg (`{"name": "flt", "ik": ["fla", "flb"]}`) becomes a pinned handle on its foot (the
+/// joint under `flb` that keeps its own turn, else `flb`'s first child), so feet stay planted in moves.
+fn plan_feet(project: &mosim_project::Project, character: &str, dir: &Path) -> Result<Vec<String>> {
+    let Ok(text) = std::fs::read_to_string(dir.join("rig").join("plan.json")) else {
+        return Ok(Vec::new());
+    };
+    let plan: Value = serde_json::from_str(&text)?;
+    let joints: Vec<&Value> = plan["joints"].as_array().into_iter().flatten().collect();
+    let name = |j: &Value| j["name"].as_str().map(str::to_owned);
+    let mut out = Vec::new();
+    for j in &joints {
+        let (Some(handle), Some([thigh, shin])) = (
+            name(j),
+            j["ik"]
+                .as_array()
+                .and_then(|a| <&[Value; 2]>::try_from(a.as_slice()).ok()),
+        ) else {
+            continue;
+        };
+        let (Some(thigh), Some(shin)) = (thigh.as_str(), shin.as_str()) else {
+            continue;
+        };
+        let kids: Vec<&&Value> = joints
+            .iter()
+            .filter(|k| k["parent"].as_str() == Some(shin))
+            .collect();
+        let foot = kids
+            .iter()
+            .find(|k| k.get("inherit").is_some())
+            .or_else(|| kids.first())
+            .and_then(|k| name(k));
+        let Some(foot) = foot else {
+            out.push(format!(
+                "  leg {handle}: no foot joint under {shin}, so no handle"
+            ));
+            continue;
+        };
+        let spec = mosim_engine::anim_build::HandleSpec {
+            joint: foot.clone(),
+            chain: vec![thigh.to_owned(), shin.to_owned()],
+            pin: true,
+            ..Default::default()
+        };
+        mosim_engine::anim_build::add_handle(project, character, &handle, &spec)?;
+        out.push(format!(
+            "  foot handle {handle} on {foot} (bends {thigh}, {shin}), pinned"
+        ));
+    }
+    Ok(out)
 }
 
 fn ffmpeg(input: &Path, filters: &[&str], out: &Path) -> bool {
@@ -220,14 +266,6 @@ pub fn cmd_rig(args: &ProjectArgs, command: RigCommand) -> Result<()> {
             piece,
             min,
         } => (character, "spikes", vec![piece, min.to_string()]),
-        RigCommand::Ask {
-            character,
-            mut pieces,
-            size,
-        } => {
-            pieces.extend(["--size".to_owned(), size.to_string()]);
-            (character, "ask", pieces)
-        }
         RigCommand::Fit {
             character,
             files,

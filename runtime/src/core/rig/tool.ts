@@ -9,6 +9,7 @@ import { type BodyFile, type BuiltBody, buildBody, type Template } from "./body"
 import { fitIssues } from "./check";
 import type { ResolveRegion } from "./draw";
 import type { Pt } from "./geom";
+import { extremeFrames, motionOf } from "./graph";
 import { type MoveMeasure, measureClip, movedJoints } from "./measure";
 import { type BakedMove, bakeMove, goalsOf, type MoveFile, type Spacing } from "./move";
 import { outfitIssues, partsGuide } from "./outfit";
@@ -109,7 +110,9 @@ export function renderMove(
     const moves = pts.some((p) => first && Math.hypot(p[0] - first[0], p[1] - first[1]) > 2);
     if (moves) arcs.set(h.name, pts);
   }
-  if ("poses" in mode) {
+  // A move with fewer than three poses (keyed or imported) shows its extremes instead.
+  const few = "poses" in mode && baked.poses.length < 3;
+  if ("poses" in mode && !few) {
     let prev: SheetCell["main"] | undefined;
     for (const p of baked.poses) {
       const main = posePicture(c.poser, p.state, c.resolve);
@@ -128,6 +131,9 @@ export function renderMove(
       const hi = Math.min(move.length, Math.max(a, b));
       frames = [];
       for (let f = lo; f <= hi && frames.length < 36; f++) frames.push(f);
+    } else if (few) {
+      const scale = baked.frames / Math.max(1, move.length);
+      frames = extremeFrames(motionOf(c, name)).map((f) => Math.round(f / scale));
     } else {
       const count = Math.min(12, move.length + 1);
       frames = Array.from({ length: count }, (_, i) =>
@@ -142,7 +148,7 @@ export function renderMove(
       if (!main) return;
       cells.push({ main, ...(prev ? { ghost: prev } : {}), arcs });
       const pose = move.poses.find((p) => p.at === f);
-      labels.push(`frame ${f}${pose ? ` · ${pose.role ?? "pose"}` : ""}`);
+      labels.push(`frame ${f}${pose ? ` · ${pose.role ?? "pose"}` : few ? " · extreme" : ""}`);
       prev = main;
     });
   }

@@ -12,10 +12,12 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
-import { deflateSync, inflateSync } from "node:zlib";
+import { deflateSync, gunzipSync, inflateSync } from "node:zlib";
 import { parseAtlas } from "../core/rig/atlas";
 import { type BodyFile, bodyImages, type Template } from "../core/rig/body";
 import { RigConverter } from "../core/rig/convert";
+import { renderGraph } from "../core/rig/graph";
+import { type LagOptions, lagChains } from "../core/rig/lag";
 import { bakeMove, type MoveFile, scaleMove } from "../core/rig/move";
 import { outfitFromParts, outfitIssues } from "../core/rig/outfit";
 import { decodePng, encodePng } from "../core/rig/png";
@@ -87,9 +89,25 @@ type Request =
   | (Base & { op: "track"; keypoints: string; options: TrackOptions })
   | (Base & { op: "skills"; table: string; library: MoveFile[] })
   | (Base & { op: "film"; move: string; out: string })
+  | (Base & { op: "lag"; move: string; chains: string[]; options?: LagOptions })
+  | (Base & {
+      op: "graph";
+      move: string;
+      /** Another character's move to chart below (a demo added to the project, or any). */
+      vs?: Base & { move: string };
+      /** Charts side by side: [ours, theirs], chain numbers or joint names. */
+      pairs?: [string, string][];
+      out: string;
+    })
   | { op: "import"; dir: string; id: string; spine: string };
 
-const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
+/** A JSON file, gzipped or not (demo rigs come as `rig.json.gz`). */
+const readJson = <T>(path: string): T =>
+  JSON.parse(
+    path.endsWith(".gz")
+      ? gunzipSync(readFileSync(path)).toString("utf8")
+      : readFileSync(path, "utf8"),
+  ) as T;
 
 function readInput(req: Base, needImages: boolean): CharacterInput {
   const body = readJson<BodyFile>(join(req.dir, "body.json"));
@@ -146,10 +164,22 @@ function importSpine(req: { dir: string; id: string; spine: string }): unknown {
   for (const p of atlas.pages) {
     pages.set(p.name, decodePng(new Uint8Array(readFileSync(join(req.spine, p.name))), zlib));
   }
+  // The kit builds on the painting's own canvas and says so in `skeleton`; keeping that frame keeps
+  // the body on the painting, which stays as it is.
+  const sk = (json.skeleton ?? {}) as Record<string, unknown>;
+  const frame = ["x", "y", "width", "height"].every((k) => typeof sk[k] === "number")
+    ? {
+        x: sk.x as number,
+        y: sk.y as number,
+        width: sk.width as number,
+        height: sk.height as number,
+      }
+    : undefined;
   const conv = new RigConverter(fromSpineJson(json, req.id), {
     resolve: (img) => atlas.regions.get(img),
     pages,
     base: [],
+    ...(frame && frame.width > 0 && frame.height > 0 ? { frame } : {}),
   });
   for (const old of ["parts", join("scene", "pieces")]) {
     rmSync(join(req.dir, old), { recursive: true, force: true });
@@ -159,6 +189,7 @@ function importSpine(req: { dir: string; id: string; spine: string }): unknown {
   let parts = 0;
   for (const [rel, bm] of conv.parts()) {
     const file = join(req.dir, rel);
+    if (rel === "master.png" && existsSync(file)) continue;
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, encodePng(bm, zlib));
     parts++;
@@ -211,6 +242,25 @@ function handle(req: Request): unknown {
         height: r.image.height,
         cells: r.cells,
         notes: r.notes,
+      };
+    }
+    case "lag": {
+      const c = loadCharacter(readInput(req, false));
+      return { results: lagChains(c, req.move, req.chains, req.options ?? {}) };
+    }
+    case "graph": {
+      const ours = loadCharacter(readInput(req, true));
+      const vs = req.vs
+        ? { character: loadCharacter(readInput(req.vs, true)), move: req.vs.move }
+        : undefined;
+      const r = renderGraph({ character: ours, move: req.move }, vs, req.pairs ?? []);
+      writePng(req.out, r.image);
+      return {
+        out: req.out,
+        width: r.image.width,
+        height: r.image.height,
+        cells: r.lines,
+        notes: [],
       };
     }
     case "pose": {

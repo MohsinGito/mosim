@@ -15,6 +15,16 @@ pose, not a curve setting. Picture swaps (`"look": "fist"`) are stepped, so they
 `feel.overlap` (by chain depth) and `offsets` (per joint, frames) shift joints in time. Every joint keyed on the
 same frames is lockstep (`anim.lockstep`). Dangles add follow-through on their own, so they are not keyed.
 
+The demo rigs look alive because of chains: few parts but many bones (a wing finger, ear, leg or tail is three or
+more), and motion rolls down each chain a little later and a little bigger at each bone. Their moves are a few
+strong key frames (a hit 5–6, a run about 12) on many joints, each joint on its own beat: holds, snaps, an
+overshoot. One way that works: key the big motion (body, head, jaw, the base of each ear, tail and wing) and let
+`mosim anim lag` write the rest of each chain's follow-through as keys. A chain gets `lag` or a dangle, not both:
+both add on top of the keys, so the swing doubles. `mosim show move:<char>/<move> --graph --vs <demo>/<move>`
+puts your chains' charts beside a demo's of the same body (a flat line is a hold, a steep drop a snap; even waves
+read as even waves). `mosim rig inventory <demo> <move>` lists how far each part of a reference move turns and on
+which frames.
+
 ## Weight
 
 `feel.weight` sets how heavy a move feels. Pinned feet never slide (`anim.foot-slide`).

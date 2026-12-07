@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { rpc } from "@/data/core";
@@ -39,8 +39,6 @@ export interface RunState {
   proc: ProcInfo | undefined;
   /** Mosim's own server answers on its port. */
   up: boolean;
-  /** The server's last meaningful output line. */
-  line: string | undefined;
 }
 
 /** A start Mosim asked for and the core hasn't reported yet (so "off" doesn't flash meanwhile). */
@@ -48,18 +46,6 @@ const useStarting = create<{ starting: boolean; set: (starting: boolean) => void
   starting: false,
   set: (starting) => set({ starting }),
 }));
-
-// biome-ignore lint/suspicious/noControlCharactersInRegex: strips terminal colour codes
-const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
-
-/** The last non-empty line a process printed, without colour codes. */
-export function lastLine(lines: readonly string[]): string | undefined {
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const l = lines[i]?.replace(ANSI, "").trim();
-    if (l) return l;
-  }
-  return undefined;
-}
 
 /**
  * The run's phase for a link session: the server's state first, then the session's. `asked` is
@@ -87,7 +73,7 @@ export function useRunState(session: Session | undefined, asked: boolean): RunSt
             : up
               ? "loading"
               : "server";
-  return { phase, proc, up, line: proc ? lastLine(proc.lines) : undefined };
+  return { phase, proc, up };
 }
 
 /**
@@ -187,28 +173,9 @@ export function useShowScenario(): (id: string | null) => void {
   };
 }
 
-/** Seconds since `from` (a Unix time in s or ms), ticking while `on`. */
-function useElapsed(from: number | null | undefined, on: boolean): number | null {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!on) return;
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, [on]);
-  if (!from) return null;
-  const ms = from < 1e12 ? from * 1000 : from;
-  return Math.max(0, Math.round((now - ms) / 1000));
-}
-
-const STEPS: { phase: RunPhase; label: string }[] = [
-  { phase: "server", label: "Start the game's server" },
-  { phase: "loading", label: "Load the game" },
-  { phase: "running", label: "Connect to Mosim" },
-];
-
 /**
- * The live progress card over a view while a run gets ready: the steps, the server's latest
- * output, how long it has taken, and Try again / the log when it failed.
+ * What shows inside the game's screen while a run gets ready: a small "Starting…" note, or, when
+ * the server stopped, what happened with Try again and the log.
  */
 export function RunProgress({
   state,
@@ -224,91 +191,55 @@ export function RunProgress({
   onLog?: () => void;
   className?: string;
 }) {
-  const { phase, proc, line } = state;
+  const { phase, proc } = state;
   const { free } = useStartServer();
-  const elapsed = useElapsed(proc?.started, phase === "server" || phase === "loading");
   if (phase === "idle" || phase === "running") return null;
-  const at = STEPS.findIndex((s) => s.phase === phase);
-  const failed = phase === "failed" || phase === "off";
+  if (phase === "server" || phase === "loading")
+    return (
+      <span
+        role="status"
+        className={cn(
+          "flex items-center gap-2 rounded-full border border-line-2 bg-surface/95 px-3 py-1.5 text-sm text-muted shadow-float backdrop-blur-md",
+          className,
+        )}
+      >
+        <Spinner className="text-accent" />
+        Starting the {what}…
+      </span>
+    );
   // Something Mosim didn't start holds the port Mosim's server would use.
   const taken = phase === "off" && !!proc?.portOpen;
   return (
     <div
       role="status"
-      aria-live="polite"
       className={cn(
-        "w-[min(380px,90%)] rounded-[var(--radius-sheet)] border border-line-2 bg-surface/95 p-4 shadow-float backdrop-blur-md",
+        "grid w-[min(300px,90%)] justify-items-center gap-3 rounded-[var(--radius-sheet)] border border-line-2 bg-surface/95 p-4 text-center shadow-float backdrop-blur-md",
         className,
       )}
     >
-      <p className="flex items-center gap-2 text-base font-semibold text-fg">
-        {failed ? <CircleAlert className="size-4 text-bad" /> : <Spinner className="text-accent" />}
+      <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+        <CircleAlert className="size-4 shrink-0 text-bad" />
         {taken
-          ? `Something Mosim didn't start is using port ${proc?.port ?? ""}`
+          ? `Something else is using port ${proc?.port ?? ""}`
           : phase === "off"
             ? "The game's server is off"
-            : failed
-              ? `The game's server stopped${proc?.exitCode != null ? ` (code ${proc.exitCode})` : ""}`
-              : `Getting the ${what} ready…`}
-        {elapsed !== null && !failed ? (
-          <span className="ml-auto font-mono text-2xs font-normal text-faint">{elapsed}s</span>
-        ) : null}
+            : "The game's server stopped"}
       </p>
-      {failed ? null : (
-        <ol className="mt-3 grid gap-1.5">
-          {STEPS.map((s, i) => (
-            <li
-              key={s.phase}
-              className={cn(
-                "flex items-center gap-2 text-sm",
-                i < at ? "text-muted" : i === at ? "text-fg" : "text-faint",
-              )}
-            >
-              <span
-                className={cn(
-                  "grid size-4 shrink-0 place-items-center rounded-full border text-[9px] font-bold",
-                  i < at
-                    ? "border-transparent bg-ok text-bg"
-                    : i === at
-                      ? "border-accent text-accent"
-                      : "border-line-2",
-                )}
-              >
-                {i < at ? "✓" : i + 1}
-              </span>
-              {s.label}
-              {i === at ? (
-                <span className="ml-auto size-1.5 animate-breathe rounded-full bg-accent" />
-              ) : null}
-            </li>
-          ))}
-        </ol>
-      )}
-      {line ? (
-        <p
-          className="selectable mt-3 truncate rounded-[var(--radius-control)] bg-bg-2 px-2 py-1 font-mono text-2xs text-muted"
-          title={line}
-        >
-          {line}
-        </p>
-      ) : null}
-      {failed ? (
-        <div className="mt-3 flex items-center gap-2">
-          <Button size="sm" variant="primary" icon={RotateCw} onClick={onRetry}>
-            {taken ? "Start Mosim's" : phase === "off" ? "Start it" : "Try again"}
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button size="sm" variant="primary" icon={RotateCw} onClick={onRetry}>
+          {taken ? "Start Mosim's" : phase === "off" ? "Start it" : "Try again"}
+        </Button>
+        {taken ? (
+          <Button size="sm" variant="ghost" onClick={() => free()}>
+            Stop the other one
           </Button>
-          {taken ? (
-            <Button size="sm" variant="ghost" onClick={() => free()}>
-              Stop the other one
-            </Button>
-          ) : null}
-          {onLog ? (
-            <Button size="sm" variant="ghost" icon={ScrollText} onClick={onLog}>
-              Show the log
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
+        ) : null}
+        {onLog ? (
+          <Button size="sm" variant="ghost" icon={ScrollText} onClick={onLog}>
+            Show the log
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

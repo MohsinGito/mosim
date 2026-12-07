@@ -158,7 +158,13 @@ export function SharedGame({ session: name }: { session: GameSession }) {
       selected={slot?.selected ?? null}
       nonce={nonce}
       muted={muted}
-    ></GameFrame>
+    >
+      {shown && !blank && run.phase !== "running" ? (
+        <div className="absolute inset-0 grid place-items-center p-3">
+          <RunProgress state={run} what="game" onRetry={start} onLog={() => setLog(true)} />
+        </div>
+      ) : null}
+    </GameFrame>
   );
   // A bare slot draws its own device around the game (the board's live game): no bezel here.
   const bezel = !slot?.bare && device.kind !== "desktop" ? 14 : 0;
@@ -204,11 +210,6 @@ export function SharedGame({ session: name }: { session: GameSession }) {
               <span className="text-fg">{perf.mem} MB</span>
             </>
           ) : null}
-        </div>
-      ) : null}
-      {shown && !blank && run.phase !== "running" ? (
-        <div className="absolute inset-0 grid place-items-center bg-bg/40">
-          <RunProgress state={run} what="game" onRetry={start} onLog={() => setLog(true)} />
         </div>
       ) : null}
       <ServerLog open={log} onOpenChange={setLog} />

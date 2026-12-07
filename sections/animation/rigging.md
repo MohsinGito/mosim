@@ -5,9 +5,9 @@ The plan format for `mosim rig`, and the art agent requests that worked.
 ## The commands
 
 `mosim rig regions` numbers the master's regions; `cut` cuts the plan's pieces along its lines; `spikes` finds
-the points of a cut piece (mane, crest) as strokes for the plan; `ask` makes one picture per drawn piece for
-the art agent; `fit` puts drawings back where their piece sits; `compose` stacks every piece into the character; `build`
-writes joints, meshes and wave moves from the plan; `film` renders every frame of a move; `audit` makes close-ups
+the points of a cut piece (mane, crest) as strokes for the plan; `fit` puts drawings back where their piece sits
+(by shape, so any framing works); `compose` stacks every piece into the character; `build`
+writes joints, meshes and foot handles from the plan (moves are move files, written after); `film` renders every frame of a move; `audit` makes close-ups
 that follow each part; `compare` picks the closer of two tries; `inventory` shows what moves in a reference move.
 
 ## The plan
@@ -38,20 +38,13 @@ that follow each part; `compare` picks the closer of two tries; `inventory` show
     { "name": "hlb", "parent": "hla", "at": [680, 985], "tip": [688, 1112] },
     { "name": "hlp", "parent": "hlb", "at": [688, 1112], "tip": [722, 1175], "inherit": "noRotationOrReflection" },
     { "name": "hlt", "parent": null, "at": [688, 1112], "ik": ["hla", "hlb"] }
-  ],
-  "moves": {
-    "idle": { "length": 4, "waves": [
-      { "joints": "hip", "prop": "y", "amp": 4 },
-      { "joints": "ta", "amp": 2.6, "delay": 0.17, "grow": 1.14, "phase": 0.0 },
-      { "joints": "ta", "from": 3, "amp": 1.1, "delay": 0.12, "grow": 1.15, "phase": 0.7, "cycles": 2 }
-    ] }
-  }
+  ]
 }
 ```
 
 **Pieces.** Guides for the cut: `regions` (numbers from `mosim rig regions`), `strokes` (polylines along the piece,
 the best guide for long things), `seeds` (points inside). A piece with `"from": "drawn"` takes its picture from
-`rig/drawn/` (the art agent, through `ask` and `fit`); its guides, `outline` or `box` only tell the tools where it shows.
+`rig/drawn/` (the art agent, then `fit`); its guides, `outline` or `box` only tell the tools where it shows.
 `covers` lets one drawn piece stand for several cut ones (a leg with its paw). `base: true` marks a whole-frame edit
 (the body with its moving parts removed): placed by a shift, never recoloured, not asked for piece by piece. Cut options per piece: `hide` (how
 far its hidden part reaches, px), `free` (no shape limit on it), `hull` + `root_sweep` (small hard pieces: the hidden
@@ -69,38 +62,31 @@ overlap that involves a drawing. `front` pairs win over both.
 **Joints** (`build`): a plain joint (`at`, `tip`), `chain` (n joints on the centre line of `along` pieces, `from` to
 `to`), `autochain` (from where the piece touches `on` to its far point or `tip`), `strokechain` (along the piece's
 first stroke), `auto` (one joint for a small piece). A leg is two joints, a foot with `inherit:
-noRotationOrReflection`, and a target with `ik`: every move keeps that foot planted; the knee bends with the drop
-(`leg_bend: [deg per px, max]`, default `[1.5, 8]`) and the bones give a pixel for the rest.
+noRotationOrReflection`, and a target with `ik`: `build` makes the target a pinned handle on the foot that bends the two leg joints,
+so moves keep that foot planted (a pose can unpin it).
 `origin` (the feet) defaults to the bottom middle of the art; `mesh_step` (px between mesh points, 26) and
 `falloff` (px, smaller is stiffer between joints) shape the meshes.
 
 **Piece joints.** `joints` lists joint or chain names (a chain name means all its joints). A split half
 (`<piece>_back`) uses its piece's joints.
 
-**Moves.** `length` seconds, `waves`, optional `keys` (`{ "joint": { "rotate": [[t, v]…] } }`) and `colors`
-(`{ "slot": [[t, "rrggbbaa"]…] }`). A wave: `joints` (a chain or list), `prop` (`rotate` degrees, `x`/`y` px with y
-up, `scale` as a ratio with `sy` its share on y), `amp`, `delay` (s per joint down the chain), `grow` (per joint
-toward the tip), `phase` (s), `cycles` (per loop), `from` (first joint index). Waves on the same channel add.
-`plant: false` on a move lets the feet go. The built moves are ordinary moves afterwards.
-
 ## Requests that worked
 
 These are for cutting a new painting into a rig. A new look on a rig that already exists doesn't need them: see
 the skill's "New look on an existing rig".
 
-Ask pictures and `master.png` are attached to a request with `mosim art new … --ref`.
+Attach `master.png` to a request with `mosim art new … --ref` and say in words which parts you need.
 
-**A part, whole** (with `rig/asks/*.png`):
+**All the parts on one sheet** (the master attached; this made the cleanest joints):
 
-> Each ask image is a square crop of the character in master.png: ONE part in full colour, everything else faded
-> grey, flat bright green background. For each, draw ONLY the full-colour part, alone and WHOLE, as a separate rig
-> piece: same design, colours, markings, lineart and shading as master.png; same position, size, angle and curve in
-> the frame; complete what is hidden behind other parts, continuing its own shape and outline to its root (a simple
-> rounded end is fine); nothing else in the picture, a transparent background (real alpha, no green or other
-> backdrop); same square framing. Save each as `<name>.png`.
+> master.png is the character (look, proportions, colours, lineart, identity). Study how the demo rigs' parts make
+> seamless joints [paths to a demo's `parts/`]: where a part goes under its neighbour its outline stops and its
+> plain colour carries on, crisp, deep under it; no rim, cap or fade. Draw ONE picture: these parts laid out apart
+> on a transparent background, clear space between them, all at the same scale and proportions as master.png, each
+> at its angle there: [wing_far: open root under the body; body: open neck under the head; head: full outline;
+> jaw: open hinge end under the head; leg_near: hip to claws in one piece, open top under the body; …].
 
-For a leg add: "continue the top of the leg up into the body as the thigh or shoulder, ending in a rounded top well
-inside where the body would be, so it can turn at the hip without a gap."
+A first try may come back with blurry or fringed open ends; a redraw that names that fixes it.
 
 **The body without its moving parts** (master attached, one edit of the master, not an edit of an edit):
 

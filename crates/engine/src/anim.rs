@@ -838,6 +838,22 @@ fn export_file(dir: &Path, name: &str, ext: &str) -> Option<PathBuf> {
     found.into_iter().next()
 }
 
+/// A reference rig's skeleton JSON on disk, by name: a decoded export under `.mosim/reference/`,
+/// else a demo's (`~/.mosim/demos/[<game>/]<id>/rig.json.gz`, study only).
+pub fn reference_json(project: &Project, name: &str) -> Result<PathBuf> {
+    if let Some(r) = references(project).into_iter().find(|r| r.name == name) {
+        return Ok(project.root().join(&r.json));
+    }
+    crate::demos::dir(name)
+        .map(|d| d.join("rig.json.gz"))
+        .filter(|p| p.is_file())
+        .ok_or_else(|| {
+            Error::NotFound(format!(
+                "reference rig {name} (a decoded export or a demo id)"
+            ))
+        })
+}
+
 /// Decoded Spine exports under `.mosim/reference/<source>/anim/spine/export/<rig>/`.
 #[must_use]
 pub fn references(project: &Project) -> Vec<ReferenceRig> {

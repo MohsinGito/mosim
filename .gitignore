@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+.experiments/
+.mockups/
+
 # Build output
 target/
 /sweep.timestamp
