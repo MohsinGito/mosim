@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/audio-buses.json",
+  "title": "Mosim audio buses",
+  "description": "mosim/audio/buses.json: mix buses (music, sfx, ui, voice, master) with default volumes and ducking.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" }
+  },
+  "additionalProperties": { "$ref": "#/$defs/bus" },
+  "$defs": {
+    "bus": {
+      "type": "object",
+      "required": ["volume"],
+      "properties": {
+        "volume": { "type": "number", "minimum": 0, "maximum": 1 },
+        "duck": {
+          "type": "object",
+          "description": "Lower this bus while another bus plays.",
+          "required": ["by", "amount"],
+          "properties": {
+            "by": {
+              "anyOf": [
+                { "type": "string" },
+                { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+              ]
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Fraction removed."
+            },
+            "fade": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

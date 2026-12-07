@@ -1,0 +1,33 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "feel",
+  "name": "Feel",
+  "description": "Feedback per moment: shake, flash, squash, particles and numbers on a timeline.",
+  "makes": "the feedback a moment plays: shake, flash, squash, hit-stop, particles, floating numbers",
+  "shows": "Play › Scenarios",
+  "icon": "sparkles",
+  "group": "make",
+  "owns": [
+    "**/*.feel.json",
+    ".mosim/content/feel/**/*.feel.json",
+    ".mosim/content/feel/textures/**"
+  ],
+  "direction": ["feel", "look"],
+  "jobs": {
+    "tweak": {
+      "name": "Tweak",
+      "description": "Make a moment punchier, softer, shorter, clearer.",
+      "brief": ["target", "goldens"]
+    },
+    "create": {
+      "name": "Create",
+      "description": "Write feel for a new moment that matches the game's juice level.",
+      "brief": ["target", "goldens", "usages"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked change to one sequence's numbers.",
+      "brief": ["target"]
+    }
+  }
+}

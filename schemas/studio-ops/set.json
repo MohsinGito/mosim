@@ -1,0 +1,129 @@
+{
+  "name": "Set properties by path",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "set",
+      "clip": "a",
+      "path": "transform.x",
+      "value": 120
+    },
+    {
+      "op": "set",
+      "clip": "a",
+      "path": "look.brightness",
+      "value": 0.2
+    },
+    {
+      "op": "set",
+      "clip": "a",
+      "path": "volume",
+      "value": 0.5
+    },
+    {
+      "op": "set",
+      "clip": "a",
+      "path": "transform.flipX",
+      "value": true
+    }
+  ],
+  "after": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000,
+            "transform": {
+              "x": 120,
+              "y": 0,
+              "scale": 1,
+              "rotate": 0,
+              "opacity": 1,
+              "flipX": true,
+              "flipY": false,
+              "crop": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              }
+            },
+            "look": {
+              "brightness": 0.2,
+              "contrast": 0,
+              "saturation": 0,
+              "warmth": 0
+            },
+            "volume": 0.5
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  }
+}

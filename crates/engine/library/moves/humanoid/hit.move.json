@@ -1,0 +1,82 @@
+{
+  "name": "hit",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "reaction",
+  "length": 15,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 2,
+      "role": "contact",
+      "spacing": "snap",
+      "chest": {
+        "turn": 18
+      },
+      "head": {
+        "turn": 14
+      },
+      "hip": {
+        "x": -4,
+        "y": -2
+      },
+      "hand.r": {
+        "to": [6, -6],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [-14, 2],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 5,
+      "role": "extreme",
+      "spacing": "linear",
+      "chest": {
+        "turn": 22
+      },
+      "head": {
+        "turn": 18
+      }
+    },
+    {
+      "at": 15,
+      "role": "settle",
+      "spacing": "smooth",
+      "chest": {
+        "turn": 0
+      },
+      "head": {
+        "turn": 0
+      },
+      "hip": {
+        "x": -1,
+        "y": 0
+      },
+      "hand.r": {
+        "to": [14, -12],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [6, -13],
+        "in": "chest"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 1,
+      "flash": "#ffffff",
+      "for": 4
+    },
+    {
+      "at": 1,
+      "camera": 3,
+      "for": 4
+    }
+  ]
+}

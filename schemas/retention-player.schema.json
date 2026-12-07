@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/retention-player.json",
+  "title": "Mosim player type",
+  "description": "retention/players/<id>.json (doc 22): one kind of player as a few numbers. Every number is optional; the defaults below apply. Player types are numbers, never prompts: the fast model and bots play by them.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Same as the file name."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "name": { "type": "string" },
+    "says": { "type": "string", "description": "Who this is, in one or two plain sentences." },
+    "skill": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.5,
+      "description": "Starting skill, 0 to 1, on the same scale as level difficulty."
+    },
+    "learns": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.05,
+      "description": "How much skill grows per attempt: the share of the gap to full skill closed by each try."
+    },
+    "patience": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 3,
+      "description": "Fails in a row before leaving the session."
+    },
+    "sessionMinutes": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 10,
+      "description": "Time budget per session (one session a day)."
+    },
+    "boredom": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.3,
+      "description": "How fast they leave when nothing new happens (no new level, step or unlock)."
+    },
+    "returnDrive": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.5,
+      "description": "Chance of coming back the next day; rises with the progress made that day."
+    },
+    "mistakes": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.1,
+      "description": "How often a bot playing as this type ignores the best action (bot runs)."
+    },
+    "reactionMs": {
+      "type": "number",
+      "minimum": 0,
+      "default": 300,
+      "description": "How slowly a bot playing as this type acts (bot runs)."
+    }
+  }
+}

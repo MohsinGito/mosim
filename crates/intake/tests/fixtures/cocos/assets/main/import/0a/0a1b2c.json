@@ -1,0 +1,6 @@
+[
+  { "__type__": "cc.Prefab", "_name": "ShopPopup", "data": { "__id__": 1 } },
+  { "__type__": "cc.Node", "_name": "ShopPopup" },
+  { "__type__": "cc.Canvas" },
+  { "__type__": "cc.SpriteFrame", "_name": "btn" }
+]

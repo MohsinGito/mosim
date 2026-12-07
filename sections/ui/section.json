@@ -1,0 +1,40 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "ui",
+  "name": "UI",
+  "description": "Every screen, popup and HUD piece in every state on every device, plus the kit.",
+  "makes": "screens, popups, HUD pieces and their states; the kit (colours, text styles, fonts, sizes, slices) and pieces screens share",
+  "shows": "Play tab → Screens, Kits",
+  "icon": "layout-panel-top",
+  "group": "make",
+  "owns": [
+    "**/*.screen.json",
+    "**/theme.json",
+    "**/kit/*.json",
+    "**/kit/slices/**/*.slice.json",
+    ".mosim/content/ui/**/*.layout.json",
+    ".mosim/content/ui/**/*.states.json",
+    ".mosim/content/ui/flows.json",
+    ".mosim/content/kit/*.json",
+    ".mosim/content/kit/slices/**/*.slice.json",
+    ".mosim/content/kit/components/*.actor.json"
+  ],
+  "direction": ["ui", "look", "responsive", "writing"],
+  "jobs": {
+    "tweak": {
+      "name": "Tweak",
+      "description": "Adjust one screen, state or kit piece until it reads right and passes lint.",
+      "brief": ["target", "goldens", "lint"]
+    },
+    "create": {
+      "name": "Create",
+      "description": "Build a new screen from the kit's styles and shared pieces, with states and code wiring.",
+      "brief": ["target", "goldens", "usages", "lint"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked change to a screen or the theme.",
+      "brief": ["target", "lint"]
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "name": "Change a text clip's words",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": []
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": [
+          {
+            "id": "t",
+            "source": {
+              "kind": "text",
+              "text": "Boss fight",
+              "font": "Inter",
+              "size": 96,
+              "color": "#ffffff",
+              "align": "center",
+              "bold": true
+            },
+            "start": 0,
+            "in": 0,
+            "out": 2000000
+          }
+        ]
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "set",
+      "clip": "t",
+      "path": "source.text",
+      "value": "Round 2"
+    }
+  ],
+  "after": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": []
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": [
+          {
+            "id": "t",
+            "source": {
+              "kind": "text",
+              "text": "Round 2",
+              "font": "Inter",
+              "size": 96,
+              "color": "#ffffff",
+              "align": "center",
+              "bold": true
+            },
+            "start": 0,
+            "in": 0,
+            "out": 2000000
+          }
+        ]
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  }
+}

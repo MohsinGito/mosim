@@ -1,0 +1,92 @@
+{
+  "name": "A compound trimmed past its inside is refused",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "g",
+            "source": {
+              "kind": "compound",
+              "duration": 4000000,
+              "tracks": [
+                {
+                  "id": "v1",
+                  "kind": "video",
+                  "clips": [
+                    {
+                      "id": "a",
+                      "source": {
+                        "kind": "media",
+                        "path": ".mosim/studio/captures/run.mp4",
+                        "duration": 10000000
+                      },
+                      "start": 0,
+                      "in": 0,
+                      "out": 4000000
+                    }
+                  ]
+                }
+              ]
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          },
+          {
+            "id": "b",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 4000000,
+            "in": 5000000,
+            "out": 8000000
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": [
+          {
+            "id": "m",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/imports/theme.m4a",
+              "duration": 20000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 7000000
+          }
+        ]
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "trim",
+      "clip": "g",
+      "edge": "tail",
+      "to": 4500000
+    }
+  ],
+  "error": true
+}

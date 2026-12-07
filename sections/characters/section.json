@@ -1,0 +1,29 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "characters",
+  "name": "Characters",
+  "description": "2D sprite-sheet and 3D (glTF) characters, their clips and clip events; registering characters for the game (rigged ones are the animation section's).",
+  "makes": "sprite-sheet (2D) or glTF (3D) characters, their clips and clip events",
+  "shows": "Animation tab",
+  "icon": "person-standing",
+  "group": "make",
+  "owns": [".mosim/characters/*/character.json"],
+  "direction": ["look", "feel"],
+  "jobs": {
+    "tweak": {
+      "name": "Tweak",
+      "description": "Change clip settings or events (frame to moment).",
+      "brief": ["target", "goldens", "usages"]
+    },
+    "create": {
+      "name": "Create",
+      "description": "Set up a new character or clip and register it for actors.",
+      "brief": ["target", "goldens", "usages"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked change to character.json.",
+      "brief": ["target"]
+    }
+  }
+}

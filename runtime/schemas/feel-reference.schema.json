@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/feel-reference.json",
+  "title": "Mosim feel reference",
+  "description": "feel/reference.json: a reference game's moments with measured timings (from decoded clips and video frames), and its quality bar. The Feel tab shows ours next to it.",
+  "type": "object",
+  "required": ["moments"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "$schema": { "type": "string" },
+    "source": { "type": "string", "description": "The intake source it was measured from." },
+    "moments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The reference's name for the moment (`popup.open`)."
+          },
+          "ours": { "type": "string", "description": "Our moment it maps to (a feel file id)." },
+          "duration": { "type": "number", "minimum": 0, "description": "Measured length in ms." },
+          "curve": { "type": "string", "description": "Scale keys, e.g. `0.7→1.023→1.0`." },
+          "layers": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string" },
+          "cite": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "bar": {
+      "type": "object",
+      "description": "The quality bar in words: density, dimming, colour use.",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

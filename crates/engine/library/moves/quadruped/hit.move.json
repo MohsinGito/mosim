@@ -1,0 +1,50 @@
+{
+  "name": "hit",
+  "template": "quadruped",
+  "fps": 30,
+  "kind": "reaction",
+  "length": 15,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 2,
+      "role": "contact",
+      "spacing": "snap",
+      "chest": {
+        "turn": 10
+      },
+      "head": {
+        "turn": 18
+      },
+      "hip": {
+        "x": -4,
+        "y": -3
+      }
+    },
+    {
+      "at": 15,
+      "role": "settle",
+      "spacing": "smooth",
+      "chest": {
+        "turn": 0
+      },
+      "head": {
+        "turn": 0
+      },
+      "hip": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 1,
+      "flash": "#ffffff",
+      "for": 4
+    }
+  ]
+}

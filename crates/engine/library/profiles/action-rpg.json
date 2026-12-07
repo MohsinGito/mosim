@@ -1,0 +1,23 @@
+{
+  "id": "action-rpg",
+  "name": "Action RPG",
+  "about": "Side view mobile action RPG (the Sword x Staff bar): snappy skills, hits sold by beats, hair and cloth that move by themselves.",
+  "template": "humanoid",
+  "facings": "side",
+  "actions": [
+    { "name": "idle", "kind": "loop", "length": [60, 90] },
+    { "name": "run", "kind": "loop", "length": [16, 24] },
+    { "name": "hit", "kind": "reaction", "length": [12, 20] },
+    { "name": "block", "kind": "reaction", "length": [12, 18], "optional": true },
+    { "name": "stun", "kind": "loop", "length": [30, 45], "optional": true },
+    { "name": "die", "kind": "reaction", "length": [24, 36] },
+    { "name": "skill_*", "kind": "action", "length": [24, 60], "count": 4 }
+  ],
+  "targets": {
+    "windup": [4, 14],
+    "strike": [1, 5],
+    "contactHold": [2, 8],
+    "contactBeat": true,
+    "loopLength": [16, 90]
+  }
+}

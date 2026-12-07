@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/build-target.json",
+  "title": "Mosim build target",
+  "description": ".mosim/build/targets/<id>.target.json: one thing Mosim can build (doc 16): a platform, the engine builder, identity, settings, profiles and a size budget. Secrets are `secret:<name>` refs into the OS keychain, never values.",
+  "type": "object",
+  "required": ["id", "platform", "builder", "identity"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+      "description": "Equal to the file name: web-itch, android-play."
+    },
+    "platform": {
+      "enum": ["web", "android", "ios", "macos", "windows", "linux"],
+      "description": "Where the game runs."
+    },
+    "builder": {
+      "type": "string",
+      "description": "The engine builder plugin that makes the build: web (Phaser, Three.js, any web game)."
+    },
+    "wrapper": {
+      "type": "string",
+      "description": "The native shell around a web build: capacitor (mobile), electron or tauri (desktop).",
+      "enum": ["capacitor", "electron", "tauri"]
+    },
+    "store": {
+      "type": ["string", "null"],
+      "description": "Where it ships: itch, google-play, app-store, steam, or null for direct download, side-loading or testers."
+    },
+    "identity": {
+      "$ref": "#/$defs/identity"
+    },
+    "settings": {
+      "type": "object",
+      "description": "Platform settings (see $defs: webSettings, androidSettings, iosSettings, desktopSettings)."
+    },
+    "signing": {
+      "type": "object",
+      "description": "How builds are signed. Passwords and keys are never here: they are secret:<name> refs into the OS keychain, or live in the keychain where Xcode and notarytool keep them. Agents never edit this.",
+      "properties": {
+        "team": {
+          "$ref": "#/$defs/signing/properties/team"
+        },
+        "identity": {
+          "$ref": "#/$defs/signing/properties/identity"
+        },
+        "notaryProfile": {
+          "$ref": "#/$defs/signing/properties/notaryProfile"
+        },
+        "certificate": {
+          "$ref": "#/$defs/signing/properties/certificate"
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^secret:[a-z0-9._-]+$"
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "description": "Per-profile overrides of settings.",
+      "properties": {
+        "dev": {
+          "type": "object"
+        },
+        "release": {
+          "type": "object"
+        },
+        "profile": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "budget": {
+      "$ref": "#/$defs/budget"
+    },
+    "agentFilled": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Fields an agent filled that the user hasn't touched yet (dotted paths)."
+    }
+  },
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "title": "Identity",
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Display name",
+          "description": "What players see under the icon or in the page title."
+        },
+        "appId": {
+          "type": "string",
+          "title": "App id",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$",
+          "description": "Reverse domain, e.g. com.cosy.wrenhollow. Mobile and desktop only."
+        },
+        "version": {
+          "type": "string",
+          "title": "Version",
+          "pattern": "^\\d+\\.\\d+\\.\\d+([-+][0-9A-Za-z.-]+)?$",
+          "description": "What players see, e.g. 1.4.0."
+        },
+        "build": {
+          "type": "integer",
+          "minimum": 0,
+          "title": "Build number",
+          "description": "Written by Mosim: +1 on every release build. Never edit it by hand."
+        },
+        "icon": {
+          "type": "string",
+          "title": "Icon",
+          "description": "One square source image (1024 px), relative to .mosim/build/."
+        },
+        "orientation": {
+          "enum": ["any", "portrait", "landscape"],
+          "title": "Orientation"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "title": "Size budget",
+      "description": "Builds over budget fail their checks, with the biggest files listed.",
+      "properties": {
+        "downloadMB": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "title": "Download (MB)",
+          "description": "What players download (compressed)."
+        },
+        "installMB": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "title": "Install (MB)",
+          "description": "Size on disk once installed (uncompressed)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "webSettings": {
+      "type": "object",
+      "title": "Web settings",
+      "properties": {
+        "buildCmd": {
+          "type": "string",
+          "title": "Build command",
+          "description": "Leave empty to use the build script in package.json."
+        },
+        "outDir": {
+          "type": "string",
+          "title": "Output folder",
+          "description": "Where the build lands. Detected from vite.config, else dist."
+        },
+        "format": {
+          "enum": ["folder", "zip"],
+          "title": "Package as",
+          "description": "A zip for itch.io and web portals; a folder for your own host."
+        },
+        "sourceMaps": {
+          "enum": ["strip", "ship"],
+          "title": "Source maps",
+          "description": "strip keeps them with the build's symbols (for readable errors) and out of what players download."
+        },
+        "playtest": {
+          "type": "boolean",
+          "title": "Playtest build",
+          "description": "Records real players for Retention (steps, levels, sessions, quit strips). Events go to collect, or to whatever the game sends them to; Mosim reads them back through .mosim/adapters/retention.ts."
+        },
+        "collect": {
+          "type": "string",
+          "title": "Collect URL",
+          "pattern": "^https?://",
+          "description": "Playtest builds post { player, events } and { player, strip } here as JSON (the game's own backend or a collector its publish pipeline deploys). Mosim hosts nothing."
+        }
+      }
+    },
+    "signing": {
+      "type": "object",
+      "title": "Signing",
+      "properties": {
+        "team": {
+          "type": "string",
+          "title": "Apple team",
+          "pattern": "^[A-Z0-9]{10}$",
+          "description": "iOS: the team id Xcode signs with (Xcode › Settings › Accounts), e.g. N3MLJQ2JYA. Simulator builds don't need it."
+        },
+        "identity": {
+          "type": "string",
+          "title": "Signing identity",
+          "description": "macOS: the certificate's name, e.g. Developer ID Application: Cosy Games (N3MLJQ2JYA). Empty picks the first Developer ID, else Apple Development; - signs ad hoc."
+        },
+        "notaryProfile": {
+          "type": "string",
+          "title": "Notary profile",
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "description": "macOS: the notarytool keychain profile release builds are notarized with. Store it once: xcrun notarytool store-credentials mosim-notary."
+        },
+        "certificate": {
+          "type": "string",
+          "title": "Certificate subject",
+          "description": "Windows: the subject name of the code-signing certificate in the Windows certificate store. Empty ships unsigned."
+        }
+      }
+    },
+    "androidSettings": {
+      "type": "object",
+      "title": "Android settings",
+      "properties": {
+        "format": {
+          "enum": ["apk", "aab"],
+          "title": "Build as",
+          "description": "aab for Google Play; apk for devices and side-loading. Run on a phone always builds an apk."
+        },
+        "minSdk": {
+          "type": "integer",
+          "minimum": 23,
+          "title": "Minimum Android API",
+          "description": "The oldest Android the game installs on (24 is Android 7). Capacitor 8 needs 23 or newer."
+        },
+        "targetSdk": {
+          "type": "integer",
+          "minimum": 23,
+          "title": "Target API",
+          "description": "The Android version the game is tested against. Google Play needs 35 or newer."
+        },
+        "permissions": {
+          "type": "array",
+          "title": "Permissions",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z_.a-z]+$"
+          },
+          "description": "What the game asks Android for, e.g. VIBRATE. Setup compares them with what the code uses; INTERNET is always there."
+        },
+        "abis": {
+          "type": "array",
+          "title": "ABIs",
+          "items": {
+            "enum": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"]
+          },
+          "description": "Native code architectures, only for games with native code. Google Play needs arm64-v8a."
+        },
+        "privacyPolicy": {
+          "type": "string",
+          "title": "Privacy policy URL",
+          "pattern": "^https://",
+          "description": "Google Play needs one when the game uses the camera, microphone or location, or sells in-app products."
+        },
+        "dataSafety": {
+          "type": "object",
+          "title": "Data safety",
+          "description": "Google Play's Data safety answers: what the game collects and shares.",
+          "properties": {
+            "collects": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Data types collected, e.g. purchase-history, app-interactions, crash-logs."
+            },
+            "shares": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Data types shared with third parties."
+            },
+            "encryptedInTransit": {
+              "type": "boolean"
+            },
+            "deletionUrl": {
+              "type": "string",
+              "description": "Where players ask for their data to be deleted."
+            }
+          }
+        },
+        "liveLink": {
+          "type": "boolean",
+          "title": "Live link",
+          "description": "Dev builds load the dev server with the live link. Off builds the game in."
+        }
+      }
+    },
+    "iosSettings": {
+      "type": "object",
+      "title": "iOS settings",
+      "properties": {
+        "format": {
+          "enum": ["simulator", "device", "ipa"],
+          "title": "Build as",
+          "description": "simulator: an app for the Simulator (no signing). device: a development-signed app Run installs on an iPhone. ipa: an archive for the App Store, TestFlight or testers."
+        },
+        "export": {
+          "enum": ["app-store-connect", "release-testing", "debugging"],
+          "title": "Export for",
+          "description": "How an .ipa is signed: the App Store and TestFlight, testers' registered devices, or development. Defaults from the store."
+        },
+        "minIos": {
+          "type": "string",
+          "title": "Minimum iOS",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "The oldest iOS the game installs on. Capacitor 8 needs 15.0 or newer."
+        },
+        "devices": {
+          "enum": ["both", "iphone", "ipad"],
+          "title": "Devices",
+          "description": "iPhone, iPad, or both."
+        },
+        "usesEncryption": {
+          "type": "boolean",
+          "title": "Uses encryption",
+          "description": "The App Store's export compliance question. HTTPS alone doesn't count: leave off unless the game encrypts data itself."
+        },
+        "liveLink": {
+          "type": "boolean",
+          "title": "Live link",
+          "description": "Dev builds on a simulator load the dev server with the live link. Off builds the game in."
+        },
+        "usage": {
+          "type": "object",
+          "title": "Usage strings",
+          "description": "What the player reads when the game asks for a device feature: one sentence each. Setup compares them with what the code uses.",
+          "properties": {
+            "camera": {
+              "type": "string",
+              "title": "Camera"
+            },
+            "microphone": {
+              "type": "string",
+              "title": "Microphone"
+            },
+            "location": {
+              "type": "string",
+              "title": "Location"
+            },
+            "tracking": {
+              "type": "string",
+              "title": "Tracking (ATT)"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "desktopSettings": {
+      "type": "object",
+      "title": "Desktop settings",
+      "properties": {
+        "format": {
+          "enum": ["dmg", "zip", "installer", "portable", "msi", "appimage", "deb", "tar", "dir"],
+          "title": "Package as",
+          "description": "macOS: dmg or zip. Windows: installer, portable, zip or msi (Tauri). Linux: appimage, deb or tar. dir: the unpacked app (Run and Steam depots use it)."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 200,
+          "title": "Window width",
+          "description": "In points. Defaults to 1280 (540 for portrait games)."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 200,
+          "title": "Window height",
+          "description": "In points. Defaults to 720 (960 for portrait games)."
+        },
+        "fullscreen": {
+          "type": "boolean",
+          "title": "Start full screen"
+        },
+        "background": {
+          "type": "string",
+          "title": "Background colour",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Shown before the game draws, e.g. #000000."
+        },
+        "liveLink": {
+          "type": "boolean",
+          "title": "Live link",
+          "description": "Dev builds load the dev server with the live link. Off builds the game in."
+        }
+      }
+    }
+  }
+}

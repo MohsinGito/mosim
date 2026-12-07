@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/view.json",
+  "title": "Mosim view spec",
+  "description": ".mosim/sections/<section>/views/<id>.json: one page of a section, rendered with Mosim's widgets. Data comes from `fn` (a function in the section's adapter), else `file` (+ `pointer`).",
+  "type": "object",
+  "required": ["id", "title"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "refresh": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seconds before the data is fetched again."
+    },
+    "layout": {
+      "type": "array",
+      "description": "Rows of `type:widget` cells, left to right.",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^(stat|chart|table|list|form|timeline|text|action):[A-Za-z0-9_.-]+$"
+        }
+      }
+    },
+    "widgets": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z0-9_.-]+$" },
+      "additionalProperties": { "$ref": "#/$defs/widget" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "format": { "enum": ["int", "number", "money", "percent", "duration", "date", "text"] },
+    "fn": {
+      "type": "string",
+      "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$",
+      "description": "An exported adapter function, dotted for nested exports (economy.gemsIn)."
+    },
+    "widget": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": ["stat", "chart", "table", "list", "form", "timeline", "text", "action"]
+        },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "fn": { "$ref": "#/$defs/fn" },
+        "args": { "type": "object", "description": "The argument object passed to fn." },
+        "file": {
+          "type": "string",
+          "description": "A project file to read (and for form, to edit)."
+        },
+        "pointer": { "type": "string", "pattern": "^(/.*)?$" },
+        "refresh": { "type": "integer", "minimum": 0 },
+        "format": { "$ref": "#/$defs/format" },
+        "kind": { "enum": ["line", "bar", "area"], "description": "chart: the chart kind." },
+        "x": { "type": "string" },
+        "y": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "columns": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "required": ["key"],
+                "properties": {
+                  "key": { "type": "string" },
+                  "label": { "type": "string" },
+                  "format": { "$ref": "#/$defs/format" }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "rowActions": { "type": "array", "items": { "$ref": "#/$defs/fn" } },
+        "fields": {
+          "type": "object",
+          "description": "list/timeline: item field names when they differ, e.g. { \"title\": \"name\" }.",
+          "additionalProperties": { "type": "string" }
+        },
+        "schema": {
+          "description": "form: a JSON Schema, inline or a project path. Default for mosim/ops/<id>.json: <id>.schema.json beside it.",
+          "type": ["object", "string"]
+        },
+        "text": { "type": "string" },
+        "confirm": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

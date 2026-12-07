@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/actor.json",
+  "title": "Mosim actor",
+  "description": "One node format for screens (*.layout.json, or a game's own *.screen.json), actors (*.actor.json) and kit/components/*.actor.json. Values starting with `@` bind to state data.",
+  "type": "object",
+  "required": ["id", "kind", "root"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "$ref": "#/$defs/id",
+      "description": "Equals the file name without the .layout.json/.actor.json suffix."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "kind": { "enum": ["layout", "actor", "component"] },
+    "category": { "type": "string", "description": "Gallery group, e.g. Store, HUD, Battle." },
+    "description": { "type": "string" },
+    "props": {
+      "type": "object",
+      "description": "Props this actor accepts, with defaults. Nodes read them as `@<name>`.",
+      "additionalProperties": { "$ref": "#/$defs/propDecl" }
+    },
+    "root": { "$ref": "#/$defs/node" },
+    "states": {
+      "type": "object",
+      "description": "A game's own *.screen.json only: named sample data to look at the screen with, one entry per state (`default`, `long`, `empty`). Keys match the screen's @bindings.",
+      "additionalProperties": { "type": "object" }
+    },
+    "see": {
+      "type": "string",
+      "description": "A game's own content file only: the id of the Scenario that shows this in the running game."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"
+    },
+    "binding": {
+      "type": "string",
+      "pattern": "^@",
+      "description": "A state or prop binding such as @title."
+    },
+    "vec2": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "edges": {
+      "description": "One value for all edges, [vertical, horizontal], or [top, right, bottom, left].",
+      "anyOf": [
+        { "type": "number" },
+        { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 }
+      ]
+    },
+    "anchorPreset": {
+      "enum": [
+        "top-left",
+        "top",
+        "top-right",
+        "left",
+        "center",
+        "right",
+        "bottom-left",
+        "bottom",
+        "bottom-right",
+        "stretch-x-top",
+        "stretch-x-center",
+        "stretch-x-bottom",
+        "stretch-y-left",
+        "stretch-y-center",
+        "stretch-y-right",
+        "stretch"
+      ]
+    },
+    "propDecl": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["string", "number", "boolean", "image", "list", "object", "color"] },
+        "default": true,
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "rect": {
+      "type": "object",
+      "description": "UI placement relative to the parent (doc 04).",
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            { "$ref": "#/$defs/anchorPreset" },
+            {
+              "type": "array",
+              "description": "[minX, minY, maxX, maxY] in 0..1 of the parent.",
+              "items": { "type": "number", "minimum": 0, "maximum": 1 },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        },
+        "pivot": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0, "maximum": 1 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "size": { "$ref": "#/$defs/vec2" },
+        "inset": {
+          "type": "array",
+          "description": "Top, right, bottom, left for stretched axes.",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "safe": { "type": "boolean" },
+        "fit": { "enum": ["contain", "cover", "stretch", "none"] },
+        "aspect": { "type": "number", "exclusiveMinimum": 0 },
+        "minSize": { "$ref": "#/$defs/vec2" },
+        "maxSize": { "$ref": "#/$defs/vec2" }
+      },
+      "additionalProperties": false
+    },
+    "transform": {
+      "type": "object",
+      "description": "World placement. 2D: pos [x, y], rot degrees. 3D: pos [x, y, z], rot [x, y, z] degrees.",
+      "properties": {
+        "pos": { "anyOf": [{ "$ref": "#/$defs/vec2" }, { "$ref": "#/$defs/vec3" }] },
+        "rot": { "anyOf": [{ "type": "number" }, { "$ref": "#/$defs/vec3" }] },
+        "scale": {
+          "anyOf": [{ "type": "number" }, { "$ref": "#/$defs/vec2" }, { "$ref": "#/$defs/vec3" }]
+        }
+      },
+      "additionalProperties": false
+    },
+    "color": {
+      "description": "A token colour name, a hex string, a binding, or a 0xRRGGBB number.",
+      "anyOf": [{ "type": "string" }, { "type": "integer", "minimum": 0 }]
+    },
+    "node": {
+      "type": "object",
+      "description": "A node is either a built-in `type` or a nested `actor` reference.",
+      "anyOf": [{ "required": ["type"] }, { "required": ["actor"] }],
+      "not": { "required": ["type", "actor"] },
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Shown in the hierarchy; also used by shop.get('Name')."
+        },
+        "type": {
+          "enum": [
+            "group",
+            "sprite",
+            "slice",
+            "text",
+            "stack",
+            "shape",
+            "mesh",
+            "light",
+            "camera",
+            "particles",
+            "slot"
+          ]
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Actor id, e.g. `chest` or `kit/button-primary`."
+        },
+        "props": {
+          "type": "object",
+          "description": "Prop overrides for a nested actor.",
+          "additionalProperties": true
+        },
+        "override": {
+          "type": "array",
+          "description": "An actor instance's own values (doc 25 C2): node keys this instance sets itself (`pos`, `rot`, `scale` for transform; `tint`, `alpha`…). The rest come from the actor.",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "rect": { "$ref": "#/$defs/rect" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "bind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name code uses to grab the node and listen to its events (shop.on('buy'))."
+        },
+        "layer": { "type": "string" },
+        "visible": {
+          "anyOf": [
+            { "type": "boolean" },
+            { "$ref": "#/$defs/binding" },
+            {
+              "type": "string",
+              "pattern": "^!@",
+              "description": "Hidden while the binding is truthy: !@locked."
+            }
+          ]
+        },
+        "alpha": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "$ref": "#/$defs/binding" }]
+        },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+
+        "style": { "type": "string", "description": "Text: a tokens.text style name." },
+        "text": { "type": "string", "description": "Text content or a binding." },
+        "fontSize": {
+          "type": "number",
+          "description": "Raw pixel size. Schema-valid but a lint error: use `style`."
+        },
+        "fit": {
+          "enum": ["shrink", "none"],
+          "description": "Text: shrink to the box down to the style's min."
+        },
+        "overflow": { "enum": ["wrap", "ellipsis", "clip"] },
+
+        "image": {
+          "type": "string",
+          "description": "Sprite: image path relative to the images folder, or a binding."
+        },
+        "frame": { "anyOf": [{ "type": "string" }, { "type": "integer", "minimum": 0 }] },
+        "tint": { "$ref": "#/$defs/color" },
+        "flip": {
+          "type": "array",
+          "items": { "type": "boolean" },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[flipX, flipY]."
+        },
+        "character": {
+          "type": "string",
+          "description": "A registered character id (sprite or mesh)."
+        },
+        "clip": { "type": "string", "description": "Character clip to play." },
+        "slice": { "type": "string", "description": "Slice: a slices.json id." },
+
+        "dir": { "enum": ["row", "column", "grid"] },
+        "gap": { "type": "number", "minimum": 0, "description": "Index into tokens.space." },
+        "pad": { "$ref": "#/$defs/edges" },
+        "align": { "enum": ["start", "center", "end", "stretch", "left", "right"] },
+        "justify": { "enum": ["start", "center", "end", "between"] },
+        "wrap": { "type": "boolean" },
+        "cols": { "type": "integer", "minimum": 1 },
+        "repeat": {
+          "type": "object",
+          "required": ["each", "actor"],
+          "properties": {
+            "each": { "$ref": "#/$defs/binding" },
+            "actor": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+
+        "shape": { "enum": ["rect", "circle", "rounded"] },
+        "fill": { "$ref": "#/$defs/color" },
+        "stroke": { "$ref": "#/$defs/color" },
+        "strokeWidth": { "type": "number", "minimum": 0 },
+        "radius": {
+          "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "string" }],
+          "description": "A number or a tokens.radius name."
+        },
+
+        "model": { "type": "string", "description": "Mesh: glTF path." },
+        "primitive": { "enum": ["box", "sphere", "plane", "cylinder", "capsule"] },
+        "material": { "type": "object", "additionalProperties": true },
+        "light": { "enum": ["ambient", "directional", "point"] },
+        "color": { "$ref": "#/$defs/color" },
+        "intensity": { "type": "number", "minimum": 0 },
+        "size": { "$ref": "#/$defs/vec2" },
+        "bg": { "type": "string" },
+        "fov": { "type": "number", "exclusiveMinimum": 0 },
+        "ortho": { "type": "boolean" },
+        "zoom": { "type": "number", "exclusiveMinimum": 0 },
+        "preset": { "type": "string", "description": "Particles: a feel preset name." }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "template": "humanoid",
+  "canvas": [400, 400],
+  "origin": [200, 380],
+  "joints": [
+    {
+      "name": "root",
+      "at": [200, 380]
+    },
+    {
+      "name": "hip",
+      "parent": "root",
+      "at": [200, 286]
+    },
+    {
+      "name": "chest",
+      "parent": "hip",
+      "at": [200, 260]
+    },
+    {
+      "name": "neck",
+      "parent": "chest",
+      "at": [200, 228]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "at": [202, 220],
+      "tip": [202, 180]
+    },
+    {
+      "name": "shoulder.l",
+      "parent": "chest",
+      "at": [186, 234]
+    },
+    {
+      "name": "elbow.l",
+      "parent": "shoulder.l",
+      "at": [180, 262]
+    },
+    {
+      "name": "hand.l",
+      "parent": "elbow.l",
+      "at": [176, 288],
+      "tip": [175, 298]
+    },
+    {
+      "name": "shoulder.r",
+      "parent": "chest",
+      "at": [214, 234]
+    },
+    {
+      "name": "elbow.r",
+      "parent": "shoulder.r",
+      "at": [220, 262]
+    },
+    {
+      "name": "hand.r",
+      "parent": "elbow.r",
+      "at": [224, 288],
+      "tip": [225, 298]
+    },
+    {
+      "name": "weapon.r",
+      "parent": "hand.r",
+      "at": [225, 292],
+      "tip": [226, 216]
+    },
+    {
+      "name": "thigh.l",
+      "parent": "hip",
+      "at": [190, 290]
+    },
+    {
+      "name": "knee.l",
+      "parent": "thigh.l",
+      "at": [189, 328]
+    },
+    {
+      "name": "foot.l",
+      "parent": "knee.l",
+      "at": [188, 370],
+      "tip": [200, 378]
+    },
+    {
+      "name": "thigh.r",
+      "parent": "hip",
+      "at": [210, 290]
+    },
+    {
+      "name": "knee.r",
+      "parent": "thigh.r",
+      "at": [211, 328]
+    },
+    {
+      "name": "foot.r",
+      "parent": "knee.r",
+      "at": [212, 370],
+      "tip": [224, 378]
+    }
+  ],
+  "stance": {
+    "hip": {
+      "y": -2.4
+    },
+    "thigh.l": {
+      "rotate": 7
+    },
+    "knee.l": {
+      "rotate": -12
+    },
+    "thigh.r": {
+      "rotate": 9
+    },
+    "knee.r": {
+      "rotate": -14
+    },
+    "shoulder.l": {
+      "rotate": -10
+    },
+    "elbow.l": {
+      "rotate": 14
+    },
+    "shoulder.r": {
+      "rotate": 12
+    },
+    "elbow.r": {
+      "rotate": 18
+    },
+    "chest": {
+      "rotate": -2
+    },
+    "head": {
+      "rotate": 2
+    }
+  },
+  "pieces": []
+}

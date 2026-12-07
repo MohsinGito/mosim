@@ -1,0 +1,28 @@
+{
+  "name": "idle",
+  "template": "blob",
+  "fps": 30,
+  "kind": "loop",
+  "length": 60,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready",
+      "spacing": "smooth",
+      "hip": {
+        "scale": [1.04, 0.96]
+      }
+    },
+    {
+      "at": 30,
+      "role": "up",
+      "spacing": "smooth",
+      "hip": {
+        "scale": [0.97, 1.04]
+      },
+      "head": {
+        "y": 1.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Task · Made</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="shared.css">
+<style>
+.main{flex:1;display:flex;min-height:0;position:relative}
+.panel{width:460px;flex:none;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.ph{padding:16px 18px 12px;display:flex;flex-direction:column;gap:8px}
+.ph .row1{display:flex;align-items:center;gap:8px}
+.ph h2{font-size:17px;font-weight:600;line-height:1.3}
+.ph p{color:var(--muted)}
+.tabs{display:flex;gap:18px;padding:0 18px;border-bottom:1px solid var(--line)}
+.tabs button{height:36px;color:var(--faint);font-weight:500;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--fg);border-color:var(--accent)}
+.body{flex:1;overflow:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:12px}
+.rest{flex:1;display:flex;align-items:center;justify-content:center;color:var(--faint);background:
+  radial-gradient(circle,var(--line) 1px,transparent 1px) 0 0/18px 18px}
+
+/* a thing the task made */
+.it{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:border-color .12s,background .12s}
+.it:hover{border-color:var(--line-2)}
+.it.sel{background:var(--selected);border-color:rgba(126,226,168,.45)}
+.it.live{border-color:rgba(126,226,168,.45)}
+.it .h{display:flex;align-items:center;gap:8px}
+.it .h b{font-weight:600}
+.it .h .k{color:var(--faint);font-size:11.5px}
+.it .h .grow{flex:1}
+.it .h .x{color:var(--faint);font-size:12px;opacity:0;transition:opacity .12s}
+.it:hover .h .x{opacity:1}
+.it .h .x:hover{color:var(--fg)}
+.it.todo{border-style:dashed;background:transparent;cursor:default}
+.it.todo .h b{color:var(--muted)}
+.shot{position:relative;aspect-ratio:9/16;border-radius:8px;background:#0e0b12 center/cover no-repeat;overflow:hidden}
+.states{display:flex;gap:5px;align-items:center}
+.states .arrow{color:var(--faint);margin-top:-16px}
+.st{flex:1;display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--faint);font-size:11px;padding:4px;border-radius:8px}
+.st .shot{width:100%}
+.st.plan{color:var(--muted)}
+.st.sel{background:var(--selected);color:var(--fg)}
+.view{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pane{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#0e0b12}
+.pane .img{position:absolute;inset:0;background-repeat:no-repeat;transition:transform 60ms}
+.pane .tag{position:absolute;left:6px;top:6px;font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.6);color:var(--muted);z-index:3}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+.fx .flash{position:absolute;inset:0;background:#fff;opacity:0}
+.fx .ring{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #ffd27a;opacity:0}
+.fx .glow{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,80,.9),rgba(255,90,40,0) 70%);opacity:0}
+.fx .num{position:absolute;left:58%;top:30%;font-weight:800;font-size:22px;color:#ffe08a;text-shadow:0 2px 0 #7a2a00;opacity:0}
+.strip{display:flex;gap:3px;align-items:flex-end}
+.fr{flex:1;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:pointer}
+.fr i{display:block;width:100%;aspect-ratio:1/1;border-radius:4px;background-repeat:no-repeat;outline:1.5px solid transparent;outline-offset:1px}
+.fr small{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
+.fr.now i{outline-color:var(--fg)}
+.fr.sel i{outline-color:var(--accent)}
+.fr.sel small{color:var(--accent)}
+.ctl{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:11.5px}
+.play{width:28px;height:28px;border-radius:50%;background:var(--surface-3);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--fg);flex:none}
+.play:hover{background:var(--line-2)}
+.scn{position:relative;aspect-ratio:2/1;border-radius:8px;background:#0e0b12 center 30%/cover no-repeat}
+.scn .btn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6)}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chars div{aspect-ratio:1/1;border-radius:8px;background:#f3eff8 center/contain no-repeat}
+.wave{display:flex;align-items:center;gap:10px}
+.wave svg{flex:1;height:30px}
+
+/* the live game: the board's own player, with fewer buttons */
+.game{position:absolute;left:484px;bottom:24px;display:flex;align-items:flex-start;gap:12px;z-index:10}
+.game .dev{width:300px;aspect-ratio:9/16.5;border-radius:34px;padding:9px;background:#2b2533;box-shadow:0 0 0 1px #3a3245,0 20px 50px rgba(0,0,0,.5);position:relative}
+.game .scr{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#0e0b12 center/cover no-repeat}
+.game .scr .flash{position:absolute;inset:0;background:#fff;opacity:0}
+.game .scr .glow{position:absolute;left:58%;top:52%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,80,.9),rgba(255,90,40,0) 70%);opacity:0}
+.game .scr.hit{animation:punch 1.6s infinite}
+.game .scr.hit .flash{animation:flash 1.6s infinite}
+.game .scr.hit .glow{animation:glow 1.6s infinite}
+.game .scr.paused,.game .scr.paused .flash,.game .scr.paused .glow{animation-play-state:paused}
+.game .snap{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+@keyframes punch{0%,38%,52%,100%{transform:none}42%{transform:translate(-4px,3px) scale(1.02)}}
+@keyframes flash{0%,39%,47%,100%{opacity:0}41%{opacity:.55}}
+@keyframes glow{0%,36%,70%,100%{opacity:0}42%{opacity:1}}
+.game .name{position:absolute;left:0;right:0;top:-30px;text-align:center;color:var(--muted);font-size:12px}
+.bar2{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:999px;background:#211c29;box-shadow:0 0 0 1px #3a3245}
+.bar2 button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.bar2 button:hover{background:var(--surface-3);color:var(--fg)}
+.bar2 button.cam{background:var(--accent);color:var(--accent-fg)}
+.bar2 hr{width:24px;border:0;border-top:1px solid var(--line-2);margin:4px 0}
+.bar2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* checklist tab */
+.cl{display:flex;flex-direction:column;gap:2px}
+.cl .l{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px}
+.cl .l:hover{background:var(--surface-2)}
+.cl .l b{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--line-2);flex:none}
+.cl .l.on b{background:var(--accent);border-color:var(--accent)}
+.cl .l .t{flex:1;color:var(--muted)}
+.cl .l.on .t{color:var(--fg)}
+.cl .l .ev{width:34px;height:34px;border-radius:5px;background:#0e0b12 center/cover no-repeat;flex:none;cursor:pointer}
+
+/* the field */
+.field{flex:none;margin:0 12px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;padding:8px 8px 8px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 4px 0 9px;border-radius:999px;background:var(--surface-3);font-size:11.5px}
+.chip button{width:16px;height:16px;border-radius:50%;color:var(--faint);font-size:10px}
+.chip button:hover{color:var(--fg)}
+.field .in{display:flex;gap:8px;align-items:center}
+.field input{flex:1;border:0;outline:none;background:transparent;height:28px}
+.field input::placeholder{color:var(--faint)}
+.sent{font-size:12px;color:var(--muted);padding:2px 0}
+.sent a{color:var(--ai)}
+
+/* big view */
+.big{position:fixed;inset:0;background:rgba(10,8,14,.86);display:flex;align-items:center;justify-content:center;z-index:20}
+.big .card{width:min(980px,92vw);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.big .row{display:flex;gap:14px;justify-content:center}
+.big .row .shot{width:220px}
+.big .view{max-width:640px;margin:0 auto;width:100%}
+</style></head><body><div class="app">
+<div class="pick">Mockup · a task's <b style="color:var(--fg);font-weight:500">&nbsp;Made&nbsp;</b> tab · click pictures to point at them · ▶ Play opens the live game beside the panel · 📷 points at that exact moment</div>
+<div class="main">
+  <aside class="panel">
+    <div class="ph">
+      <div class="row1"><span class="pill"><i class="dot review"></i>Ready to review</span><span class="grow"></span><button class="btn sm go">Approve</button><button class="btn ghost sm">✕</button></div>
+      <h2>Fights and rewards: battle, win, the boss, the cart</h2>
+      <p>Every Ashport beat is a fight. This puts the fight engine on the approved screens with the reference's feel.</p>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="body" id="body"></div>
+    <div class="field">
+      <div class="chips" id="chips"></div>
+      <div class="sent hide" id="sent"></div>
+      <div class="in"><input id="say" placeholder="Point at anything above and tell the agent what to change…"><button class="btn ai sm" onclick="send()">Send</button></div>
+    </div>
+  </aside>
+  <div class="rest">The release's tasks and plan board</div>
+  <div class="game hide" id="game"></div>
+</div>
+</div>
+<div class="big hide" id="big" onclick="if(event.target===this)closeBig()"></div>
+<script>
+const P = n => `../design-tab/img/pic-${n}.jpg`;
+const FIGHT = P('mx935n0d'), REF = P('mx8zq9um');
+
+// What the task made, in the order the player meets it.
+const MADE = [
+  {id:'fight', kind:'Screen', title:'Fight', plan:FIGHT, states:[['default',FIGHT],['boss',FIGHT],['long text',FIGHT]]},
+  {id:'hit', kind:'Moment', title:'Hit', recipe:'Hit · solid', moment:true, scn:'fight.round'},
+  {id:'crit', kind:'Moment', title:'Critical hit', recipe:'Critical hit · solid', moment:true, crit:true, scn:'fight.round'},
+  {id:'art', kind:'Moment', title:'Special attack', todo:"It's a showpiece, so it gets its own task after this one."},
+  {id:'fight.round', kind:'Scenario', title:'A fight, round 2', pic:FIGHT, hit:true},
+  {id:'fight.boss', kind:'Scenario', title:'Boss fight, round 3', pic:FIGHT, pos:'50% 15%', hit:true},
+  {id:'fight.win', kind:'Scenario', title:'Win, then rank up', pic:P('mx9317c0')},
+  {id:'cart', kind:'Screen', title:'Bellhop cart', plan:P('mx935nfl'), states:[['default',P('mx935nfl')],['full',P('mx935nfl')],['long text',P('mx935nfl')]]},
+  {id:'enemies', kind:'Characters', title:'Dock enemies', chars:[P('mx90cllq'),P('mx90cln8'),P('mx90clmq')]},
+  {id:'sound', kind:'Sound', title:'Hit and crit sounds'},
+];
+const CHECK = [
+  ['Fight: round bar, HP bars, damage numbers, speed button','fight'],
+  ['Hit and crit feel from their recipes, with sound','hit'],
+  ['Bellhop cart: drops pile up, Claim all','cart'],
+  ['Tap a monster → fight plays round by round','fight.round'],
+  ['Win → rank up','fight.win'],
+  ['The Ash Colossus boss fight','fight.boss'],
+];
+
+const TIMES = [0,.04,.08,.12,.16,.24,.36,.5];
+const FX = [ {}, {glow:.5}, {flash:.85,glow:1,punch:1}, {ring:1,glow:.8,num:1,punch:.5}, {ring:.6,num:1}, {num:.7}, {num:.3}, {} ];
+const frameBg = (src,ref) => `background-image:url(${src});background-size:${ref?'210%':'175%'};background-position:${ref?'12% 22%':'62% 58%'}`;
+const fxHtml = (f,crit) => `<div class="fx"><div class="flash" style="opacity:${(f.flash||0)*(crit?1:.6)}"></div><div class="glow" style="opacity:${f.glow||0};${crit?'width:110px;height:110px;margin:-55px':''}"></div><div class="ring" style="opacity:${f.ring||0};transform:scale(${f.ring?(crit?5:3.5):1})"></div><div class="num" style="opacity:${f.num||0};${crit?'font-size:30px;color:#ff9a7a':''}">${crit?'467!':'283'}</div></div>`;
+
+let tab='made', sel=[], now={}, playing={}, live=null, paused=false;
+const labels = {};
+const has = k => sel.includes(k);
+function toggle(k,label){ if(has(k)) sel=sel.filter(x=>x!==k); else { sel=[...sel,k]; labels[k]=label; } draw(); }
+
+const playBtn = id => `<button class="btn sm" onclick="event.stopPropagation();openGame('${id}')">▶ Play in the game</button>`;
+function screen(m){
+  return `<div class="states"><div class="st plan"><div class="shot" style="background-image:url(${m.plan})"></div>Plan</div><div class="arrow">→</div>${m.states.map(([s,src])=>{const k=`${m.id}@${s}`;return `<div class="st ${has(k)?'sel':''}" onclick="event.stopPropagation();toggle('${k}','${m.title} · ${s}')"><div class="shot" style="background-image:url(${src});background-position:${s==='boss'?'50% 20%':s==='long text'?'50% 90%':'center'}"></div>${s}</div>`}).join('')}</div>`;
+}
+function moment(m){
+  const i = now[m.id]||0, f = FX[i];
+  return `<div class="view"><div class="pane"><span class="tag">Reference</span><div class="img" style="${frameBg(REF,true)}"></div>${fxHtml(f,m.crit)}</div>
+    <div class="pane"><span class="tag">Your game</span><div class="img" style="${frameBg(FIGHT)};transform:translate(${(f.punch||0)*-4}px,${(f.punch||0)*3}px) scale(${1+(f.punch||0)*.03})"></div>${fxHtml(f,m.crit)}</div></div>
+    <div class="strip">${TIMES.map((t,j)=>{const k=`${m.id}#${t}`;return `<div class="fr ${j===i?'now':''} ${has(k)?'sel':''}" onclick="event.stopPropagation();now['${m.id}']=${j};toggle('${k}','${m.title} at ${t.toFixed(2)} s')"><i style="${frameBg(FIGHT)};filter:brightness(${1+(FX[j].flash||0)*.9+(FX[j].glow||0)*.25}) saturate(${1+(FX[j].ring||0)*.6})"></i><small>${t.toFixed(2)}</small></div>`}).join('')}</div>
+    <div class="ctl"><button class="play" onclick="event.stopPropagation();play('${m.id}')">${playing[m.id]?'❚❚':'▶'}</button><span style="flex:1">4× slower · recipe “${m.recipe}”</span>${playBtn(m.scn)}</div>`;
+}
+function wave(c){let s='';for(let x=0;x<60;x++){const h=Math.max(2,Math.abs(Math.sin(x*.7+(c?1:0))*Math.exp(-x/(c?22:14)))*26);s+=`<rect x="${x*5}" y="${15-h/2}" width="3" height="${h}" rx="1.5" fill="var(--muted)"/>`}return `<svg viewBox="0 0 300 30" preserveAspectRatio="none">${s}</svg>`}
+function item(m){
+  const head = `<div class="h"><b>${m.title}</b><span class="k">${m.kind}</span><span class="grow"></span>${m.todo?'':`<span class="x" onclick="event.stopPropagation();openBig('${m.id}')">⤢</span>`}</div>`;
+  if(m.todo) return `<div class="it todo">${head}<span style="color:var(--faint);font-size:12px">Not made yet · ${m.todo}</span></div>`;
+  let b='';
+  if(m.kind==='Screen') b=screen(m);
+  else if(m.moment) b=moment(m);
+  else if(m.kind==='Scenario') b=`<div class="scn" style="background-image:url(${m.pic});background-position:${m.pos||'center 30%'}">${playBtn(m.id)}</div>`;
+  else if(m.chars) b=`<div class="chars">${m.chars.map(c=>`<div style="background-image:url(${c})"></div>`).join('')}</div>`;
+  else b=`<div class="wave"><button class="play" onclick="event.stopPropagation()">▶</button>${wave()}<span style="color:var(--faint);font-size:11.5px">0.4 s</span></div><div class="wave"><button class="play" onclick="event.stopPropagation()">▶</button>${wave(1)}<span style="color:var(--faint);font-size:11.5px">0.6 s</span></div>`;
+  return `<div class="it ${has(m.id)?'sel':''} ${live===m.id?'live':''}" onclick="toggle('${m.id}','${m.title}')">${head}${b}</div>`;
+}
+
+// The board's game player, with only the buttons a review needs.
+const I = {
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  sound:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  pause:'<path d="M9 6v12M15 6v12"/>',
+  play:'<path d="M8 5l11 7-11 7z"/>',
+  again:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/>',
+  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+function drawGame(){
+  if(!live){ game.classList.add('hide'); return; }
+  const s = MADE.find(x=>x.id===live);
+  game.innerHTML = `<div class="dev"><div class="name">${s.title}</div><div class="scr ${s.hit?'hit':''} ${paused?'paused':''}" style="background-image:url(${s.pic});background-position:${s.pos||'center'}"><div class="flash"></div><div class="glow"></div><div class="snap" id="snap"></div></div></div>
+    <div class="bar2">
+      <button title="Close" onclick="live=null;draw()">${ic('x')}</button>
+      <button title="Open in Play">${ic('full')}</button>
+      <button title="Sound">${ic('sound')}</button>
+      <hr>
+      <button title="${paused?'Play':'Pause'}" onclick="paused=!paused;drawGame()">${ic(paused?'play':'pause')}</button>
+      <button title="Start the scenario again" onclick="paused=false;drawGame()">${ic('again')}</button>
+      <button class="cam" title="Point at this moment" onclick="shot()">${ic('cam')}</button>
+    </div>`;
+  game.classList.remove('hide');
+}
+function openGame(id){ live=id; paused=false; draw(); }
+
+function draw(){
+  const madeN = MADE.filter(m=>!m.todo).length;
+  tabs.innerHTML = [['plan','Plan'],['checklist','Checklist'],['made',`Made <span class="n">${madeN}</span>`]].map(([v,l])=>`<button class="${tab===v?'on':''}" onclick="tab='${v}';draw()">${l}</button>`).join('');
+  if(tab==='made') body.innerHTML = MADE.map(item).join('');
+  else if(tab==='checklist') body.innerHTML = `<div class="cl">${CHECK.map(([t,ref],i)=>{const m=MADE.find(x=>x.id===ref);const src=m.plan||m.pic||FIGHT;return `<div class="l on"><b></b><span class="t">${i+1}. ${t}</span><span class="ev" title="See it in Made" style="background-image:url(${src})" onclick="tab='made';draw()"></span></div>`}).join('')}</div>`;
+  else body.innerHTML = `<div class="note">The task's corner of the plan board, as today.</div>`;
+  chips.innerHTML = sel.map(k=>`<span class="chip">${labels[k]}<button onclick="toggle('${k}')">✕</button></span>`).join('');
+  chips.classList.toggle('hide',!sel.length);
+  say.placeholder = sel.length ? `What should change in ${sel.length===1?'this':'these'}?` : 'Point at anything above and tell the agent what to change…';
+  drawGame();
+}
+function play(id){
+  if(playing[id]){clearInterval(playing[id]);playing[id]=null;draw();return}
+  now[id]=0; playing[id]=setInterval(()=>{now[id]=((now[id]||0)+1)%TIMES.length;draw();if(!big.classList.contains('hide'))openBig(id)},260); draw();
+}
+function shot(){
+  const s = MADE.find(x=>x.id===live), t = (performance.now()/1000%9).toFixed(1);
+  const snap = document.getElementById('snap'); snap.style.opacity=.7; setTimeout(()=>{snap.style.opacity=0},120);
+  setTimeout(()=>toggle(`${s.id}@${t}`,`📷 ${s.title} at 0:0${t}`),180);
+}
+function send(){
+  if(!say.value.trim()&&!sel.length)return;
+  sent.innerHTML = `Sent to the agent with ${sel.length||'no'} thing${sel.length===1?'':'s'} you pointed at. It's fixing them now, and the pictures here will update. <a>Watch →</a>`;
+  sent.classList.remove('hide'); say.value=''; sel=[]; draw();
+}
+function openBig(id){
+  const m = MADE.find(x=>x.id===id);
+  const inner = m.kind==='Screen' ? `<div class="row">${[['Plan',m.plan],...m.states.map(([s,src])=>['Built · '+s,src])].map(([l,s])=>`<div style="display:flex;flex-direction:column;gap:6px;align-items:center;color:var(--faint);font-size:12px"><div class="shot" style="width:200px;background-image:url(${s})"></div>${l}</div>`).join('')}</div>`
+    : m.moment ? moment(m) : item(m);
+  big.innerHTML = `<div class="card"><div class="it" style="border:0;background:none;padding:0;cursor:default"><div class="h"><b style="font-size:15px">${m.title}</b><span class="k">${m.kind}</span><span class="grow"></span><button class="btn ghost sm" onclick="closeBig()">✕</button></div></div>${inner}</div>`;
+  big.classList.remove('hide');
+}
+function closeBig(){big.classList.add('hide')}
+say.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+draw();
+</script></body></html>

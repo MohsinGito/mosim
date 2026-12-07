@@ -1,0 +1,29 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "audio",
+  "name": "Audio",
+  "description": "Sounds and music: what the game loads and plays, generated clips, and the mix.",
+  "makes": "sound effects, music and mix buses",
+  "shows": "Audio tab",
+  "icon": "audio-lines",
+  "group": "make",
+  "owns": [".mosim/content/audio/events.json", ".mosim/content/audio/buses.json"],
+  "direction": ["audio", "feel"],
+  "jobs": {
+    "tweak": {
+      "name": "Tweak",
+      "description": "Adjust sounds: clips, volume, pitch, how often they repeat, the mix.",
+      "brief": ["target", "goldens", "usages"]
+    },
+    "create": {
+      "name": "Create",
+      "description": "Add sounds for new moments and generate clips that fit the audio card.",
+      "brief": ["target", "goldens", "usages"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked change to the sound events or mix (a game on @mosim/runtime).",
+      "brief": ["target"]
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/roadmap.json",
+  "title": "Mosim roadmap",
+  "description": ".mosim/roadmap.json: the game's phases with their gate lines, and the order of its releases (each release is .mosim/releases/<id>/release.md).",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "gate": {
+            "type": "array",
+            "description": "Exit lines the user signs off at the end of the phase. Each comes from the docs or the user; Mosim never invents numbers.",
+            "items": { "$ref": "#/$defs/line" }
+          },
+          "decision": {
+            "type": "object",
+            "description": "The user's call at the gate (Mosim-owned).",
+            "required": ["choice"],
+            "properties": {
+              "choice": { "enum": ["go", "extend", "stop"] },
+              "date": { "type": "string" },
+              "note": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "releases": {
+      "type": "array",
+      "description": "Release ids in order (`v0-1`, `v0-2`…).",
+      "items": { "type": "string", "pattern": "^v[0-9]+(-[0-9]+){1,2}$" }
+    },
+    "accepted": {
+      "type": "number",
+      "description": "When the user accepted the plan, in ms since the epoch (Mosim-owned)."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "line": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "doneWhen": {
+          "type": "string",
+          "description": "A check Mosim can run (a ref renders, a test passes); else the user ticks it."
+        },
+        "done": { "type": "boolean" },
+        "evidence": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "id": "quadruped",
+  "name": "Quadruped",
+  "about": "Four legs, a body, a head and a tail; side view facing right. `.fr`/`.br` are the near legs, `.fl`/`.bl` the far ones.",
+  "unit": 100,
+  "joints": [
+    { "name": "root", "at": [0, 0] },
+    { "name": "hip", "parent": "root", "at": [-0.22, 0.58] },
+    { "name": "chest", "parent": "hip", "at": [0.18, 0.6] },
+    { "name": "neck", "parent": "chest", "at": [0.3, 0.68] },
+    { "name": "head", "parent": "neck", "at": [0.4, 0.82], "tip": [0.56, 0.8] },
+    { "name": "jaw", "parent": "head", "at": [0.46, 0.76], "tip": [0.56, 0.74] },
+    { "name": "thigh.bl", "parent": "hip", "at": [-0.24, 0.52] },
+    { "name": "knee.bl", "parent": "thigh.bl", "at": [-0.26, 0.3] },
+    { "name": "foot.bl", "parent": "knee.bl", "at": [-0.25, 0.06], "tip": [-0.2, 0.01] },
+    { "name": "thigh.br", "parent": "hip", "at": [-0.2, 0.52] },
+    { "name": "knee.br", "parent": "thigh.br", "at": [-0.22, 0.3] },
+    { "name": "foot.br", "parent": "knee.br", "at": [-0.21, 0.06], "tip": [-0.16, 0.01] },
+    { "name": "shoulder.fl", "parent": "chest", "at": [0.18, 0.52] },
+    { "name": "elbow.fl", "parent": "shoulder.fl", "at": [0.17, 0.3] },
+    { "name": "foot.fl", "parent": "elbow.fl", "at": [0.18, 0.06], "tip": [0.23, 0.01] },
+    { "name": "shoulder.fr", "parent": "chest", "at": [0.22, 0.52] },
+    { "name": "elbow.fr", "parent": "shoulder.fr", "at": [0.21, 0.3] },
+    { "name": "foot.fr", "parent": "elbow.fr", "at": [0.22, 0.06], "tip": [0.27, 0.01] },
+    { "name": "tail.1", "parent": "hip", "at": [-0.3, 0.62] },
+    { "name": "tail.2", "parent": "tail.1", "at": [-0.4, 0.66] },
+    { "name": "tail.3", "parent": "tail.2", "at": [-0.48, 0.7], "tip": [-0.56, 0.74] }
+  ],
+  "handles": [
+    { "name": "hip", "joint": "hip", "body": true },
+    { "name": "chest", "joint": "chest", "body": true },
+    { "name": "head", "joint": "head", "body": true },
+    {
+      "name": "foot.fl",
+      "joint": "foot.fl",
+      "chain": ["shoulder.fl", "elbow.fl"],
+      "in": "root",
+      "pin": true
+    },
+    {
+      "name": "foot.fr",
+      "joint": "foot.fr",
+      "chain": ["shoulder.fr", "elbow.fr"],
+      "in": "root",
+      "pin": true
+    },
+    {
+      "name": "foot.bl",
+      "joint": "foot.bl",
+      "chain": ["thigh.bl", "knee.bl"],
+      "in": "root",
+      "pin": true
+    },
+    {
+      "name": "foot.br",
+      "joint": "foot.br",
+      "chain": ["thigh.br", "knee.br"],
+      "in": "root",
+      "pin": true
+    },
+    { "name": "tail", "joint": "tail.3", "tip": true }
+  ],
+  "chains": [
+    ["hip", "chest", "neck", "head", "jaw"],
+    ["thigh.bl", "knee.bl", "foot.bl"],
+    ["thigh.br", "knee.br", "foot.br"],
+    ["shoulder.fl", "elbow.fl", "foot.fl"],
+    ["shoulder.fr", "elbow.fr", "foot.fr"],
+    ["tail.1", "tail.2", "tail.3"]
+  ],
+  "stance": {
+    "hip": { "y": -0.01 },
+    "knee.bl": { "rotate": 10 },
+    "knee.br": { "rotate": 10 },
+    "elbow.fl": { "rotate": -6 },
+    "elbow.fr": { "rotate": -6 },
+    "tail.1": { "rotate": 8 }
+  },
+  "parts": [
+    { "match": ["body", "torso", "back"], "joint": "hip", "to": "chest" },
+    { "match": ["chest", "mane"], "joint": "chest" },
+    { "match": ["neck"], "joint": "neck" },
+    { "match": ["head", "ear", "eyes", "eye", "horn", "nose", "face"], "joint": "head" },
+    { "match": ["jaw", "mouth"], "joint": "jaw" },
+    { "match": ["leg_bl", "hindleg_b", "backleg_b"], "joint": "thigh.bl", "to": "knee.bl" },
+    { "match": ["leg_br", "hindleg_f", "backleg_f"], "joint": "thigh.br", "to": "knee.br" },
+    { "match": ["leg_fl", "foreleg_b", "frontleg_b"], "joint": "shoulder.fl", "to": "elbow.fl" },
+    { "match": ["leg_fr", "foreleg_f", "frontleg_f"], "joint": "shoulder.fr", "to": "elbow.fr" },
+    { "match": ["tail"], "joint": "tail.1", "to": "tail.2" }
+  ],
+  "dangles": [
+    { "match": ["mane"], "parent": "neck", "preset": "hair" },
+    { "match": ["ear"], "parent": "head", "preset": "stiff" }
+  ],
+  "tests": [
+    { "name": "crouch", "pose": { "hip": { "y": -12 }, "chest": { "turn": -6 } } },
+    {
+      "name": "rear",
+      "pose": {
+        "chest": { "turn": 30 },
+        "foot.fr": { "to": [36, 34], "in": "root", "pin": false },
+        "foot.fl": { "to": [32, 30], "in": "root", "pin": false }
+      }
+    },
+    { "name": "look back", "pose": { "head": { "look": "back" } } },
+    {
+      "name": "stride",
+      "pose": {
+        "foot.fr": { "to": [36, 6], "in": "root", "pin": false },
+        "foot.br": { "to": [-8, 0], "in": "root" }
+      }
+    },
+    { "name": "tail up", "pose": { "tail.1": { "rotate": -40 }, "tail.2": { "rotate": -20 } } }
+  ]
+}

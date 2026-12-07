@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mosim stage</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #1b1d24;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      #stage canvas {
+        display: block;
+      }
+      #error {
+        position: fixed;
+        inset: auto 12px 12px 12px;
+        font: 13px system-ui, sans-serif;
+        color: #f3b3b3;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="error"></div>
+    <script type="module" src="/src/stage/main.ts"></script>
+  </body>
+</html>

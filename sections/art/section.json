@@ -1,0 +1,53 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "art",
+  "name": "Art",
+  "description": "Art requests and their results: icons, panels, backgrounds, sprites, character paintings and parts. The coding agent writes each request with its references and checks what comes back; the art agent draws, and changes the image open in the Art tab when the user asks there.",
+  "makes": "every image: icons, panels, backgrounds, sprites, a character's painting and parts",
+  "shows": "Art tab",
+  "icon": "image",
+  "group": "make",
+  "owns": [".mosim/art/**/request.md", ".mosim/art/**/reference/**", ".mosim/art/**/results/**"],
+  "direction": ["look", "ui"],
+  "jobs": {
+    "draw": {
+      "name": "Draw",
+      "description": "Get a new image made: write the request (slot, size, references), send it to the art agent, look at what comes back, redraw what is off, then use it.",
+      "brief": ["target", "goldens"]
+    },
+    "redraw": {
+      "name": "Redraw",
+      "description": "Change an existing image: a new version that says only what changes, sent to the art agent; the old version stays.",
+      "brief": ["target", "goldens"]
+    },
+    "generate": {
+      "name": "Art agent draws",
+      "description": "The art agent draws one request's images into its results folder. Started by `mosim art start`, not picked by hand.",
+      "agent": "art",
+      "brief": [],
+      "content": false,
+      "lean": true
+    },
+    "change": {
+      "name": "Art agent changes",
+      "description": "The art agent changes the image open in the Art tab as the user asks, into the request's next version. Started from the Art tab's dock, not picked by hand.",
+      "agent": "art",
+      "brief": [],
+      "content": false,
+      "direction": ["look"]
+    },
+    "picture": {
+      "name": "Art agent edits a picture",
+      "description": "The art agent runs an AI tool of the picture editor (remove background, fill, extend, upscale, restyle, variations, make) and saves what it makes where Mosim puts it into the picture. Started from the picture editor or `mosim pic ai`, not picked by hand.",
+      "agent": "art",
+      "brief": [],
+      "content": false,
+      "lean": true
+    },
+    "pack": {
+      "name": "Trim and pack",
+      "description": "Trim and resize results into the game's images folder by kind, then pack its sprite sheets.",
+      "brief": ["target"]
+    }
+  }
+}

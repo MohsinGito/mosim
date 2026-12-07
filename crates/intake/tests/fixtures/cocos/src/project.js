@@ -1,0 +1,3 @@
+System.register("chunks:///_virtual/Const.ts",[],function(e){"use strict";return{execute:function(){e("ITEM_KEY",77)}}});
+System.register("chunks:///_virtual/ConfigItem.ts",["./Const.ts"],function(e){"use strict";var K;return{setters:[function(t){K=t.ITEM_KEY}],execute:function(){e("ConfigItem",class{constructor(){this.name="Item",this.clazz=Object,this.mainKey="id"}get id(){return this._data[0]}get name(){return LangStr(this._data[1])}get price(){return this._data[2]^K}})}}});
+System.register("chunks:///_virtual/ConfigLoader.ts",["cc"],function(e){"use strict";return{execute:function(){function d(t){for(var r=0;r<t.length;r++){var n=t[r];t[r]=255&~(32^n)}return t}e("d",d)}}});

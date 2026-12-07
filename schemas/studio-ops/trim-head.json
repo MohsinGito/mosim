@@ -1,0 +1,129 @@
+{
+  "name": "Trimming the head moves start and in together; keys stay on the picture",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          },
+          {
+            "id": "b",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 4000000,
+            "in": 5000000,
+            "out": 8000000,
+            "keyframes": {
+              "transform.x": [
+                {
+                  "t": 2000000,
+                  "value": 50,
+                  "ease": "linear"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "trim",
+      "clip": "b",
+      "edge": "head",
+      "to": 5000000
+    }
+  ],
+  "after": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          },
+          {
+            "id": "b",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 5000000,
+            "in": 6000000,
+            "out": 8000000,
+            "keyframes": {
+              "transform.x": [
+                {
+                  "t": 1000000,
+                  "value": 50,
+                  "ease": "linear"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  }
+}

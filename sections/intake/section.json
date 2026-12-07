@@ -1,0 +1,24 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "intake",
+  "name": "Intake",
+  "description": "The Study tab (your games, each game's page with its X-ray, Bring to my game, Compare): the user says what they want and points at what they have (a study, links, videos, an app, or just an idea); one agent studies the other games into .mosim/reference/ (optional). Design decides our game next (design.board). Or, when the user wants an existing game as theirs, one agent copies it in as our game and sets Mosim up for it (copy), in place of Study and Design.",
+  "icon": "upload",
+  "group": "game",
+  "owns": [".mosim/reference/**"],
+  "direction": [],
+  "jobs": {
+    "study": {
+      "name": "Study other games",
+      "description": "One agent, in conversation with the user: brings the games they pointed at (or finds games like their idea) into .mosim/reference/ and studies them: decodes apps and videos, reads studies, searches the web. It decides nothing about our game; Design does, next.",
+      "brief": [],
+      "content": false
+    },
+    "copy": {
+      "name": "Copy a game as ours",
+      "description": "One agent, in conversation with the user: copies the game they brought (its code, and everything Mosim knew about it when it was a Mosim project) into this project as our game under our name, and sets Mosim up for it: how it runs (Scene and Play open it), its checks, asset folders, docs, Direction, roadmap and releases, content. The user reskins or changes it after.",
+      "brief": [],
+      "content": false
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/retention.json",
+  "title": "Mosim retention data",
+  "description": "retention/steps.json, levels.json and sets.json (doc 22). Each file holds one list named for the file. The game marks steps and levels through `mosim.retention`; Mosim computes the funnel and runs the fast model from these files and measured plays.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "note": { "type": "string" },
+    "steps": {
+      "type": "array",
+      "description": "The first-session funnel: the moments a new player passes through, in order. The game decides them (`retention.step(id)`).",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "says": {
+            "type": "string",
+            "description": "The step in player words: \"Beats the first enemy\"."
+          },
+          "level": {
+            "$ref": "#/$defs/id",
+            "description": "The level this step happens in, so the simulation can place it. Steps without one show only in the measured funnel."
+          }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "description": "Levels in play order (`retention.level(id)`). Difficulty and minutes are a guess until plays measure them; any guess makes a simulation a what-if.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "difficulty": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.5,
+            "description": "Declared difficulty, 0 (anyone passes) to 1 (almost no one). A player of the same skill passes half the time."
+          },
+          "minutes": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 2,
+            "description": "Declared minutes per attempt."
+          }
+        }
+      }
+    },
+    "sets": {
+      "type": "array",
+      "description": "Player sets: mixes of player types (`players/<id>.json`). The first set is the default.",
+      "items": {
+        "type": "object",
+        "required": ["id", "mix"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "mix": {
+            "type": "object",
+            "description": "Player type id → share. Shares add up to 1.",
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    }
+  }
+}

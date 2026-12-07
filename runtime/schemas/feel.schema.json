@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/feel.json",
+  "title": "Mosim feel sequence",
+  "description": "*.feel.json: the feedback for one moment, as a timeline of layers. Code plays it with moment(id).",
+  "type": "object",
+  "required": ["id", "layers"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+      "description": "Equals the file name without .feel.json."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "moment": {
+      "type": "string",
+      "description": "The moment id code plays. Usually equal to `id`."
+    },
+    "target": {
+      "type": "string",
+      "description": "Where it plays: `at` (ctx.at), a bound node name, `camera`, or `screen`."
+    },
+    "duration": { "type": "number", "minimum": 0, "description": "Total length in ms." },
+    "description": { "type": "string" },
+    "see": {
+      "type": "string",
+      "description": "A game's own *.feel.json only: the id of the Scenario that plays this in the running game."
+    },
+    "layers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/layer" }
+    }
+  },
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "required": ["t", "type"],
+      "properties": {
+        "t": { "type": "number", "minimum": 0, "description": "Start time in ms." },
+        "type": {
+          "enum": [
+            "shake",
+            "flash",
+            "squash",
+            "punch",
+            "tween",
+            "hitstop",
+            "particles",
+            "sprite",
+            "number",
+            "sound",
+            "ring",
+            "trail",
+            "slowmo",
+            "camera"
+          ]
+        },
+        "label": { "type": "string" },
+        "duration": { "type": "number", "minimum": 0 },
+        "target": { "type": "string" },
+        "ease": { "type": "string" },
+        "image": {
+          "description": "Effect art from the game's images folder (`effects/spark.png`), or a list. `particles` bursts it instead of dots; `sprite` shows it.",
+          "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+        },
+        "frames": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "`sprite`: a flipbook, the images in order. Spread over `duration`, or at `fps`."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

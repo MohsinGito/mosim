@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/scene.json",
+  "title": "Mosim scene",
+  "description": "*.scene.json: a level or world. An actor tree plus camera, layers, lights and environment.",
+  "type": "object",
+  "required": ["id", "kind", "root"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+      "description": "Equals the file name without .scene.json."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "kind": { "const": "scene" },
+    "dim": { "enum": ["2d", "3d"], "default": "2d" },
+    "camera": {
+      "$ref": "https://mosim.dev/schema/actor.json#/$defs/node",
+      "description": "The scene camera, a `camera` node."
+    },
+    "layers": {
+      "type": "array",
+      "description": "Draw layers, back to front. Nodes pick one with `layer`.",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "environment": {
+      "type": "object",
+      "description": "Background, fog, gravity and other world settings.",
+      "additionalProperties": true
+    },
+    "root": { "$ref": "https://mosim.dev/schema/actor.json#/$defs/node" }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "serpent",
+  "name": "Serpent",
+  "about": "A head on a chain of segments (snakes, worms, eels, dragons on the ground); facing right.",
+  "unit": 100,
+  "joints": [
+    { "name": "root", "at": [0, 0] },
+    { "name": "hip", "parent": "root", "at": [-0.6, 0.12] },
+    { "name": "seg.1", "parent": "hip", "at": [-0.4, 0.14] },
+    { "name": "seg.2", "parent": "seg.1", "at": [-0.2, 0.16] },
+    { "name": "seg.3", "parent": "seg.2", "at": [0, 0.2] },
+    { "name": "seg.4", "parent": "seg.3", "at": [0.2, 0.32] },
+    { "name": "chest", "parent": "seg.4", "at": [0.32, 0.55] },
+    { "name": "head", "parent": "chest", "at": [0.4, 0.8], "tip": [0.62, 0.82] },
+    { "name": "jaw", "parent": "head", "at": [0.46, 0.74], "tip": [0.62, 0.72] }
+  ],
+  "handles": [
+    { "name": "hip", "joint": "hip", "body": true },
+    { "name": "chest", "joint": "chest", "body": true },
+    { "name": "head", "joint": "head", "body": true },
+    { "name": "tail", "joint": "hip", "tip": true }
+  ],
+  "chains": [["hip", "seg.1", "seg.2", "seg.3", "seg.4", "chest", "head", "jaw"]],
+  "stance": {},
+  "parts": [
+    { "match": ["tail"], "joint": "hip", "to": "seg.1" },
+    { "match": ["body", "torso"], "joint": "seg.2", "to": "seg.4" },
+    { "match": ["neck"], "joint": "seg.4", "to": "chest" },
+    { "match": ["head", "eyes", "eye", "horn", "face"], "joint": "head" },
+    { "match": ["jaw", "mouth", "tongue"], "joint": "jaw" }
+  ],
+  "dangles": [{ "match": ["tongue", "whisker"], "parent": "jaw", "preset": "ribbon" }],
+  "tests": [
+    {
+      "name": "rear up",
+      "pose": { "seg.3": { "rotate": 12 }, "seg.4": { "rotate": 18 }, "chest": { "rotate": 10 } }
+    },
+    {
+      "name": "coil",
+      "pose": { "seg.1": { "rotate": 25 }, "seg.2": { "rotate": 25 }, "seg.3": { "rotate": 25 } }
+    },
+    {
+      "name": "strike",
+      "pose": { "chest": { "rotate": -30 }, "head": { "rotate": -20 }, "jaw": { "rotate": -25 } }
+    }
+  ]
+}

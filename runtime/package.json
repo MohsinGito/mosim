@@ -1,0 +1,54 @@
+{
+  "name": "@mosim/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Loads mosim/ content into a web game: layouts, actors, scenes, feel, sound and the live link to Mosim",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./phaser": "./src/phaser/index.ts",
+    "./three": "./src/three/index.ts",
+    "./dom": "./src/dom/index.ts",
+    "./editor": "./src/editor/phaser.ts",
+    "./stage": "./src/stage.ts",
+    "./vite": "./src/vite/index.ts",
+    "./client": "./src/client.d.ts",
+    "./schemas/*": "./schemas/*",
+    "./rig": "./src/core/rig/index.ts",
+    "./retention": "./src/retention/index.ts",
+    "./scenario": "./src/link/kit.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p tsconfig.typed.json",
+    "test": "vitest run",
+    "sync:schemas": "node scripts/sync-schemas.ts",
+    "gen:props": "MOSIM_WRITE_SCHEMAS=1 vitest run src/core/props && biome format --write ../schemas/phaser-props.schema.json && node scripts/sync-schemas.ts",
+    "build:lint": "node scripts/build-lint.ts"
+  },
+  "peerDependencies": {
+    "phaser": "^4.2.1",
+    "three": "^0.187.0",
+    "vite": "^8.3.6"
+  },
+  "peerDependenciesMeta": {
+    "phaser": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/three": "^0.187.0",
+    "phaser": "^4.2.1",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  }
+}

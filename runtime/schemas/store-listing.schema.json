@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/store-listing.json",
+  "title": "Mosim store listing",
+  "description": ".mosim/build/store/<target>/<locale>.json: a target's store text in one language (doc 16). Each store's character limits are checked by Mosim.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The game's name on the store."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "App Store: under the name."
+    },
+    "short": {
+      "type": "string",
+      "description": "Google Play's short description, Steam's short description, itch's tagline."
+    },
+    "full": {
+      "type": "string",
+      "description": "The full description."
+    },
+    "keywords": {
+      "type": "string",
+      "description": "App Store: comma-separated search keywords."
+    },
+    "promo": {
+      "type": "string",
+      "description": "App Store: promotional text, changeable without a review."
+    },
+    "whatsNew": {
+      "type": "string",
+      "description": "Release notes for this version."
+    },
+    "screenshots": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Image paths (from Studio) in store order."
+    }
+  },
+  "additionalProperties": true
+}

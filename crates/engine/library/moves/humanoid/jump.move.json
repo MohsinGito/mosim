@@ -1,0 +1,137 @@
+{
+  "name": "jump",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "action",
+  "length": 30,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 6,
+      "role": "anticipation",
+      "spacing": "smooth",
+      "hip": {
+        "y": -12
+      },
+      "chest": {
+        "turn": -10
+      },
+      "hand.r": {
+        "to": [-10, -10],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [-14, -8],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 10,
+      "role": "up",
+      "spacing": "snap",
+      "hip": {
+        "y": 20
+      },
+      "foot.l": {
+        "to": [-6, 10],
+        "in": "root",
+        "pin": false
+      },
+      "foot.r": {
+        "to": [8, 8],
+        "in": "root",
+        "pin": false
+      },
+      "hand.r": {
+        "to": [14, 24],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [-6, 26],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": 4
+      }
+    },
+    {
+      "at": 17,
+      "role": "extreme",
+      "spacing": "smooth",
+      "hip": {
+        "y": 26
+      },
+      "foot.l": {
+        "to": [-8, 22],
+        "in": "root",
+        "pin": false
+      },
+      "foot.r": {
+        "to": [8, 20],
+        "in": "root",
+        "pin": false
+      }
+    },
+    {
+      "at": 24,
+      "role": "contact",
+      "spacing": "smooth",
+      "hip": {
+        "y": -10
+      },
+      "foot.l": {
+        "to": [-6, 5],
+        "in": "root",
+        "pin": true
+      },
+      "foot.r": {
+        "to": [6, 5],
+        "in": "root",
+        "pin": true
+      },
+      "chest": {
+        "turn": -8
+      },
+      "hand.r": {
+        "to": [14, -8],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [4, -8],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 30,
+      "role": "settle",
+      "spacing": "smooth",
+      "hip": {
+        "y": 0
+      },
+      "chest": {
+        "turn": 0
+      },
+      "hand.r": {
+        "to": [14, -12],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [6, -13],
+        "in": "chest"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 10,
+      "signal": "jump"
+    },
+    {
+      "at": 24,
+      "signal": "land"
+    }
+  ]
+}

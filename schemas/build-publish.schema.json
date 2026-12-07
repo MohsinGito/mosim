@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/build-publish.json",
+  "title": "Mosim publish pipeline",
+  "description": ".mosim/build/publish/<target>.publish.json: what Publish does for one target (doc 16). Agent-written, previewed (every step dry-runs) and confirmed by the user. Strings may hold {templates}: ask ids, version, build, target, platform, store, commit, date, release.name, release.notes, and values earlier steps set (artifact, notes, tag).",
+  "type": "object",
+  "required": ["target", "steps"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+      "description": "The target id (the file's name)."
+    },
+    "ask": {
+      "type": "array",
+      "description": "What the user fills when pressing Publish.",
+      "items": {
+        "type": "object",
+        "required": ["id", "type"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "type": {
+            "enum": ["select", "percent", "text", "number", "bool"]
+          },
+          "label": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "default": {
+            "description": "A value or a template like {release.notes}."
+          },
+          "when": {
+            "type": "string",
+            "description": "Shown only when this holds: track == 'production'."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["use"],
+        "properties": {
+          "use": {
+            "enum": [
+              "checks",
+              "build",
+              "gate",
+              "version.bump",
+              "git.tag",
+              "git.require-clean",
+              "play.upload",
+              "appstore.upload",
+              "testflight.groups",
+              "appstore.submit-review",
+              "macos.notarize",
+              "steam.upload",
+              "itch.push",
+              "web.upload",
+              "cloudflare.pages",
+              "netlify",
+              "vercel",
+              "ftp",
+              "cdn.purge",
+              "portal.zip",
+              "catalog.sync",
+              "symbols.upload",
+              "remote-config.set",
+              "game.fn",
+              "release.ship",
+              "notes.from-release",
+              "studio.attach",
+              "notify",
+              "wait",
+              "confirm"
+            ],
+            "description": "A built-in step. Anything game-specific is game.fn."
+          },
+          "label": {
+            "type": "string"
+          },
+          "when": {
+            "type": "string",
+            "description": "Skipped unless this holds."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Ask the user again right before this step."
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "show": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The confirm screen: ask ids, version, size, checks, what's new."
+    }
+  },
+  "additionalProperties": false
+}

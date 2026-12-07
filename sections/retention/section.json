@@ -1,0 +1,44 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "retention",
+  "name": "Retention",
+  "description": "Where players are lost and who: steps and levels the game marks, player types as numbers, a 0-token simulation.",
+  "makes": "first-session steps, level marks, bot drivers and scenarios, player types, the real-players adapter, fixes for a measured leak",
+  "shows": "Retention tab",
+  "icon": "users",
+  "group": "run",
+  "owns": [".mosim/content/retention/**", ".mosim/adapters/retention.ts"],
+  "direction": ["pitch", "done"],
+  "jobs": {
+    "tweak": {
+      "name": "Tweak",
+      "description": "Change something on the Retention tab the user asks for: marks, player types, scenarios or the adapter.",
+      "brief": ["target", "usages"]
+    },
+    "mark": {
+      "name": "Mark steps",
+      "description": "Add step and level marks (and drivers) to the existing game; behaviour unchanged.",
+      "brief": ["target", "usages", "docs"]
+    },
+    "fix": {
+      "name": "Fix this leak",
+      "description": "Fix the one leak the user picked, from its evidence: values first, code only if no knob can.",
+      "brief": ["target", "usages"]
+    },
+    "players": {
+      "name": "Propose player types",
+      "description": "Player types for this game as plain files the user keeps or drops.",
+      "brief": ["target", "docs"]
+    },
+    "events": {
+      "name": "Read real players",
+      "description": "Write .mosim/adapters/retention.ts so Mosim can read playtest players' events from the game's backend.",
+      "brief": ["target", "usages", "docs"]
+    },
+    "page": {
+      "name": "Custom page",
+      "description": "The user asked for a page of their own on this tab: design it (views/<id>.html) and the adapter functions it calls, in Mosim's look unless they ask for another.",
+      "brief": ["target", "usages", "docs"]
+    }
+  }
+}

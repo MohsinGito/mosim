@@ -1,0 +1,142 @@
+{
+  "name": "Tracks, markers and the name",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "addTrack",
+      "track": {
+        "id": "v2",
+        "kind": "video",
+        "muted": false,
+        "hidden": false,
+        "clips": []
+      },
+      "index": 1
+    },
+    {
+      "op": "setTrack",
+      "track": "v2",
+      "muted": true
+    },
+    {
+      "op": "setTrack",
+      "track": "a1",
+      "hidden": true
+    },
+    {
+      "op": "removeTrack",
+      "track": "t1"
+    },
+    {
+      "op": "addMarker",
+      "marker": {
+        "id": "m2",
+        "t": 3000000,
+        "label": "Boss"
+      }
+    },
+    {
+      "op": "addMarker",
+      "marker": {
+        "id": "m1",
+        "t": 1000000,
+        "label": "Start"
+      }
+    },
+    {
+      "op": "removeMarker",
+      "id": "m2"
+    },
+    {
+      "op": "rename",
+      "name": "  Launch trailer "
+    }
+  ],
+  "after": {
+    "version": 1,
+    "name": "Launch trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          }
+        ]
+      },
+      {
+        "id": "v2",
+        "kind": "video",
+        "muted": true,
+        "hidden": false,
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "hidden": true,
+        "clips": []
+      }
+    ],
+    "markers": [
+      {
+        "id": "m1",
+        "t": 1000000,
+        "label": "Start"
+      }
+    ]
+  }
+}

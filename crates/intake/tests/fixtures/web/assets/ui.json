@@ -1,0 +1,7 @@
+{
+  "frames": {
+    "btn.png": { "frame": { "x": 0, "y": 0, "w": 64, "h": 64 } },
+    "panel.png": { "frame": { "x": 64, "y": 0, "w": 64, "h": 64 } }
+  },
+  "meta": { "image": "ui.png" }
+}

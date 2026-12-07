@@ -1,0 +1,152 @@
+---
+name: mosim-animation
+description: Load when rigging or animating a 2D character: the art agent makes the parts from the painting, you build the skeleton and animate it.
+---
+
+# Animation
+
+A character is a painting cut into parts, a skeleton that holds them, and moves that pose the skeleton. It lives
+in `.mosim/characters/<char>/`: `master.png` (the painting), `parts/`, `body.json`, `scene.json`, `moves/`.
+`craft.md` beside this skill is about good motion; `rigging.md` is the rig kit's plan format. This game's own
+motion style and its move recipes are the `direction-animation` skill.
+
+## Parts from the art agent
+
+The art agent makes the parts from the painting: `mosim art new characters/<char>/parts --ref master.png …`,
+then `mosim art start <id> --wait`. Name requests `characters/<char>/<what>` so they stay out of the Art tab.
+
+- Each part is a PNG the size of the whole painting, in its own place, transparent around it, so the parts stack
+  back into the painting exactly.
+- Parts keep the painting's own pixels wherever they show; only hidden areas (under an arm, behind hair) are
+  painted new, in the same style. A redrawn body stops looking like the painting.
+- Extra pictures the moves need (closed eyes, a fist) come the same way.
+
+`mosim art use <id> --to .mosim/characters/<char>/parts` places them. `mosim anim assemble <char>` compares the
+stack with the painting (red is missing, blue is spill). `mosim art redraw <id> "…"` sends fixes.
+
+## The skeleton
+
+`body.json` holds the skeleton:
+
+```json
+{
+  "template": "humanoid", "canvas": [196, 300], "origin": [130, 299],
+  "joints": [{ "name": "root", "at": [130, 299] },
+             { "name": "hip", "at": [130, 198], "parent": "root", "limit": [-20, 20] }],
+  "pieces": [{ "name": "head", "image": "parts/head.png", "joint": "head",
+               "looks": { "shut": "parts/head--shut.png" } }]
+}
+```
+
+- Joints: `name`, `parent`, `at` (the pivot, canvas pixels, y down), optional `limit`.
+- Pieces: listed back to front, each on one joint; `looks` are swap pictures. A piece can bend over several joints
+  (`mosim anim mesh <char> <piece> --bones a,b,c`).
+- Things that should swing by themselves (hair, cloth, chains) can be `dangles`:
+  `{ "name": "hair", "parent": "head", "points": [[x, y]…], "joints": 3, "preset": "hair" }`.
+- A held thing can stick to a hand: `mosim anim follow <char> add …`, and moves turn it on and off.
+- `mosim anim lint <char>` tries test poses and reports folds and reach problems.
+
+The rig kit (`mosim rig …`) can help: `regions` and `cut` give rough part outlines to brief from, `build` makes
+joints, bending meshes and a wave idle from a plan (`rigging.md`).
+
+## Moves
+
+`moves/<name>.move.json`:
+
+```json
+{
+  "name": "slash", "kind": "action", "fps": 30, "length": 40,
+  "poses": [
+    { "at": 0 },
+    { "at": 6, "spacing": "smooth", "arm_r": { "rotate": -60 }, "chest": { "rotate": -14 } },
+    { "at": 9, "spacing": "snap", "arm_r": { "rotate": 70 }, "chest": { "rotate": 20 } },
+    { "at": 24, "spacing": "smooth" }
+  ],
+  "beats": [{ "at": 9, "signal": "hit" }]
+}
+```
+
+- `kind`: `loop` (end meets start), `action`, `reaction`. An action starts and ends on the rest pose.
+- A pose lists only what changes: any joint `rotate`, `x`, `y`, `scale`, `look`. Template bodies also take hand
+  and foot goals (`"hand.r": { "to": [x, y], "in": "chest", "pin": true }`). Feet stay planted by default.
+- `spacing` is how the gap into a pose plays: `snap`, `smooth`, `hold`, `linear`.
+- `curves` add small extra motion on top (a late wrist, a shake): joint → `rotate`/`x`/`y` → `[[frame, change]…]`.
+  `order: [{ "at": 6, "front": ["arm_r"] }, { "at": 20 }]` brings a part in front for a while. `colors` tint.
+- `beats` fire things at a frame: `signal` (`hit`), `sound`, `fx`, `moment` (a Feel moment).
+
+Tools: `mosim anim pose` (try a pose), `mosim show move:<char>/<move>` (poses, ghosts, arcs; `--frames A-B`, `--sheet`, `--silhouette`, `--xray`), `mosim anim lint` (sliding feet,
+pops, seams), `mosim rig film <char> <move>` (every frame at 1:1 with gif), `mosim rig inventory <demo> <move>`
+(how much a reference in `~/.mosim/demos/` moves).
+
+## Demo characters
+
+`~/.mosim/demos/` holds thousands of finished rigs from other games to study: how a body like yours is
+built, how its moves are timed. `mosim anim demos` says where the card list is: a JSON-lines file, one
+character per line with `id`, `game`, `looks` (written by an AI from its picture), `body`, `kind` (`playable`
+has game moves, `illustration` is a posed artwork, `pet`), `parts` (from the skeleton), `moves` (plain word →
+the real move names; many games call attacks `skill`, and many only `run`, never `walk`) and `picture`.
+Search it with your own text search; `mosim anim demos <id>…` shows your picks on one picture sheet, and
+`--add` copies them into the project to open and study (they never go in the game).
+
+## Rig controls
+
+Each control in `craft.md`'s Rig controls has its command (`add` / `remove`, each with `--help`):
+
+- `mosim anim handle <char> add …`: a handle moves can pose (a gun to aim, a tail tip); `--live` lets the game aim it.
+- `mosim anim follow <char> add|suggest …`: joints that copy another (pupils, wheels, a held prop).
+- `mosim anim shape <char> add …`: shape keys on a meshed piece (a cheek puff, a blink squash).
+- `mosim anim path …`: lines joints are laid along (a tread, a snake). `mosim anim point …`: named spots the game
+  reads (muzzle, fx). `mosim anim hitbox …`: hit shapes traced from pieces. `mosim anim mask …`: a piece shown
+  only inside a shape.
+- `mosim anim dangles <char>` finds long thin pieces that should dangle; `mosim anim mix <char> <from> <to> <s>`
+  sets how long one move blends into the next.
+- `mosim anim body` and `mosim anim moves` print what the character has; `mosim anim library` lists ready moves
+  that fit its template; `mosim anim skills` writes one move per row of a skill table.
+- `mosim anim measure <char> <move> --vs ref:…` and `mosim anim target` put our numbers beside a reference's;
+  `mosim anim profile` shows or picks the genre's timing targets the lint reads.
+
+## Parts from a scene plan
+
+`mosim anim scene <char>` lists the pieces back to front with the user's comments. `mosim anim plan` checks the
+piece plan and draws its guide, `mosim anim crops` makes a crop of the master per piece for the art agent, `mosim anim
+place` puts the drawn pieces back and applies them to the rig, `mosim anim assemble` compares the stack with the
+master, and `mosim anim lift <char> <piece>` turns a piece on its joint and paints red what's missing behind it.
+`mosim anim style` measures the master's palette and outline; `mosim anim drift <image>` says how far a new
+picture is from it. `mosim anim key` removes a flat background.
+
+## From video
+
+`mosim anim take <char> <move> <video>` imports a recording, `mosim anim keypoints` tracks it, and
+`mosim anim track` blocks key poses from the track.
+
+## More
+
+- **More paintings:** when a move needs a view the painting doesn't have (side view, crouch), the art agent can
+  paint one in the same style; `mosim anim master <char> add <name> <file> --note "…"`.
+- **New look on an existing rig:** ask the art agent directly. Attach the new painting and the rig's parts
+  (`parts/<piece>.png`, each already in its place on the full canvas) and say what you want: each part redrawn
+  as the new character, same size and place, same file names. Put what comes back in `parts/`; Mosim keeps the
+  Scene tab in step. No guide pictures or scripts needed. Where the new look's shape differs a lot (a cape that is
+  now cables), tell the user that spot keeps the rig's outline, or give that part its own redraw or new joints.
+- **Looks and outfits:** `mosim anim looks <char> hands|faces` and `mosim anim parts <char> --outfit <name>` make a
+  guide for the art agent; `mosim anim cut` and `mosim anim outfit` bring the result back.
+- **Scene tab:** the user moves and comments on parts there; `mosim anim scene <char>` lists open comments, then `mosim anim comment <char> <id> --done "what changed"`.
+- **New character:** `mosim anim new <id>` starts one from a template; the painting comes first (the `mosim-art` skill's Characters part: request
+  `characters/<char>/master`, `mosim art use … --to .mosim/characters/<char> --key`).
+
+## Using in the game
+
+The character's sources stay in `.mosim/characters/<id>/`; "Use in game" (or `mosim anim bake <char>`) writes the one
+file the game plays, `<id>.rig.json`, in `src/characters/` the first time. The game may move it to any folder: Mosim finds
+it by name and keeps it current when moves change. Edit moves in Mosim, not that file; Mosim leaves a copy changed in the
+game alone and says so. The player comes with the content loader (`mosim content add`, or `mosim content update` for
+an older copy): `import { characters } from "<loader>/characters"`, `await characters.load(["<id>"])`, then
+`characters.add(scene, "<id>", x, y)` gives a container with `play(name, { loop, mix })`, `queue(name)`, `wear(outfits)`;
+`signal` beats arrive on the scene as `mosim:signal`. It needs Phaser 4. A game on `@mosim/runtime` gets the file in
+`.mosim/content/characters/` instead, and actors play it with `{ "type": "sprite", "character": "<id>", "clip": "idle" }`.
+`mosim check` reports two characters with the same name and a character the game can't play.
+
+## For a task
+
+Checklist items tagged `[animation]`: `mosim task requests animation`, `mosim task show <task> [<n>]` for context,
+`mosim task tick <task> <n> --evidence "character:<id> art:<id> …"` when done; the user approves.

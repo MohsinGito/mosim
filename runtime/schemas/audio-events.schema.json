@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/audio-events.json",
+  "title": "Mosim audio events",
+  "description": "mosim/audio/events.json: sound events keyed by moment or event id. moment(id), sound(id) and music(id) play them.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" }
+  },
+  "propertyNames": {
+    "anyOf": [{ "const": "$schema" }, { "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" }]
+  },
+  "additionalProperties": { "$ref": "#/$defs/event" },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": ["clips", "bus"],
+      "properties": {
+        "clips": {
+          "type": "array",
+          "description": "Audio files relative to the audio folder. One is picked at random.",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "bus": { "type": "string", "description": "A buses.json key: music, sfx, ui, voice..." },
+        "volume": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 },
+        "pitch": {
+          "type": "array",
+          "description": "[min, max] random pitch multiplier.",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "cooldown": { "type": "number", "minimum": 0, "description": "Minimum ms between plays." },
+        "loop": { "type": "boolean" },
+        "fade": { "type": "number", "minimum": 0, "description": "Fade in/out in ms." }
+      },
+      "additionalProperties": false
+    }
+  }
+}

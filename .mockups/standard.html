@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mosim — one standard tab</title>
+<style>
+  :root { --chrome:#15111a; --bg:#1d1825; --bg-2:#191520; --surface-2:#2c2537; --surface-3:#372e44; --line:#2f2839; --line-2:#443a52;
+          --fg:#f3eff8; --muted:#b5abc3; --faint:#807594; --accent:#7ee2a8; --accent-fg:#0b2416; --ai:#7d8bff; --selected:rgb(126 226 168 / .10); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--chrome); color:var(--fg); font:13px/1.45 Inter, system-ui, sans-serif; padding:24px; }
+  button { font:inherit; color:inherit; background:none; border:0; }
+  .tab { height:560px; max-width:1000px; background:var(--bg); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .top { height:44px; display:flex; align-items:center; gap:12px; padding:0 12px 0 16px; border-bottom:1px solid var(--line); }
+  .top h1 { font-size:14px; font-weight:600; }
+  .views { display:inline-flex; gap:2px; padding:2px; background:var(--bg-2); border:1px solid var(--line); border-radius:6px; }
+  .views button { height:24px; padding:0 10px; border-radius:4px; color:var(--muted); font-size:12px; }
+  .views button.on { background:var(--surface-3); color:var(--fg); }
+  .grow { flex:1; }
+  .btn { height:28px; padding:0 12px; border-radius:6px; font-size:12px; font-weight:600; }
+  .go { background:var(--accent); color:var(--accent-fg); }
+  .ai { background:var(--ai); color:#0b0d2a; }
+  .body { flex:1; display:grid; grid-template-columns:240px 1fr; min-height:0; }
+  .list { border-right:1px solid var(--line); display:flex; flex-direction:column; padding:10px 6px; gap:2px; }
+  .find { height:28px; margin:0 4px 8px; padding:0 10px; border-radius:6px; background:var(--bg-2); border:1px solid var(--line-2); color:var(--faint); font-size:12px; display:flex; align-items:center; }
+  .row { height:32px; display:flex; align-items:center; padding:0 10px; border-radius:6px; color:var(--muted); }
+  .row.on { background:var(--selected); color:var(--fg); }
+  .new { margin-top:auto; color:var(--faint); }
+  .empty { display:grid; place-content:center; justify-items:center; gap:10px; text-align:center; }
+  .empty h2 { font-size:17px; font-weight:600; }
+  .empty p { color:var(--muted); max-width:360px; }
+  .rules { max-width:1000px; margin-top:20px; color:var(--muted); line-height:1.9; }
+  .rules b { color:var(--fg); }
+</style>
+</head>
+<body>
+  <div class="tab">
+    <div class="top">
+      <h1>Tab name</h1>
+      <div class="views"><button class="on">View one</button><button>View two</button><button>View three</button></div>
+      <span class="grow"></span>
+      <button class="btn ai">✦ Ask the agent</button>
+      <button class="btn go">+ New</button>
+    </div>
+    <div class="body">
+      <div class="list">
+        <div class="find">Search</div>
+        <div class="row on">Item one</div><div class="row">Item two</div><div class="row">Item three</div>
+        <div class="row new">+ New item</div>
+      </div>
+      <div class="empty">
+        <h2>Nothing here yet</h2>
+        <p>One short line saying what goes here.</p>
+        <button class="btn go">+ Add the first one</button>
+      </div>
+    </div>
+  </div>
+  <div class="rules">
+    <b>Top:</b> tab name, view switch, then the agent button and the main button on the right.<br>
+    <b>Left list (only if the tab needs one):</b> search, items, "+ New" at the bottom.<br>
+    <b>Middle:</b> the tab's own content. When empty: a title, one line, one button.
+  </div>
+</body>
+</html>

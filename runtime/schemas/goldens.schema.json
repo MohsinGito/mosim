@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/goldens.json",
+  "title": "Mosim goldens",
+  "description": ".mosim/direction/goldens.json: starred items that show what is right. Refs are kind:id with an optional @state.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["ref"],
+    "properties": {
+      "ref": {
+        "type": "string",
+        "pattern": "^[a-z]+:[^\\s@]+(@[a-z0-9.-]+)?$",
+        "description": "e.g. ui:shop@default, actor:chest, moment:crit, sound:ui.tap, art:gem."
+      },
+      "note": { "type": "string" },
+      "card": { "type": "string", "description": "The Direction card this golden illustrates." },
+      "added": { "type": "string", "format": "date" }
+    },
+    "additionalProperties": false
+  }
+}

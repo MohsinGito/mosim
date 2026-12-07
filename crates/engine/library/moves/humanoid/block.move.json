@@ -1,0 +1,67 @@
+{
+  "name": "block",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "reaction",
+  "length": 15,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 3,
+      "role": "contact",
+      "spacing": "snap",
+      "hand.r": {
+        "to": [14, 10],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [10, 8],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": 6
+      },
+      "hip": {
+        "y": -3,
+        "x": -2
+      }
+    },
+    {
+      "at": 10,
+      "role": "hold",
+      "spacing": "linear",
+      "chest": {
+        "turn": 5
+      }
+    },
+    {
+      "at": 15,
+      "role": "settle",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [14, -12],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [6, -13],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": 0
+      },
+      "hip": {
+        "y": 0,
+        "x": 0
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 3,
+      "signal": "block"
+    }
+  ]
+}

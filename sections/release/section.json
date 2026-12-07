@@ -1,0 +1,66 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "release",
+  "name": "Releases",
+  "description": "Releases: plan a release into tasks, build each task in one session, check and review it.",
+  "makes": "release plans, tasks and their checklists",
+  "shows": "Releases tab",
+  "icon": "kanban",
+  "group": "releases",
+  "owns": [
+    ".mosim/releases/*/release.md",
+    ".mosim/releases/*/tasks/*.md",
+    ".mosim/releases/*/plan/**"
+  ],
+  "direction": [
+    "done",
+    "code",
+    "pitch"
+  ],
+  "jobs": {
+    "plan": {
+      "name": "Plan the release",
+      "description": "Turn a release's features into exit lines and tasks, each one system-sized session of work (a vertical slice) with a 4-10 item checklist, starting with a Pre-production task that locks the release's looks and ending with a Tidy task.",
+      "brief": [
+        "target",
+        "docs",
+        "checklist"
+      ]
+    },
+    "board": {
+      "name": "Set up the board",
+      "description": "Set a release's plan board up: from its doc, its moments as pictures and mockups in order, rules as notes, questions beside what isn't decided; with no doc, help the user work out the release on the board. No tasks.",
+      "brief": [
+        "target",
+        "docs"
+      ]
+    },
+    "build": {
+      "name": "Build",
+      "description": "Build one task from its checklist, ticking items with evidence.",
+      "brief": [
+        "target",
+        "checklist",
+        "usages",
+        "goldens",
+        "lint"
+      ]
+    },
+    "fix": {
+      "name": "Fix",
+      "description": "Fix failing gate, lint or replay results on a task.",
+      "brief": [
+        "target",
+        "lint",
+        "usages"
+      ]
+    },
+    "tour": {
+      "name": "Repair tour",
+      "description": "Repair a review tour whose steps no longer reach their screens.",
+      "brief": [
+        "target"
+      ]
+    }
+  }
+}

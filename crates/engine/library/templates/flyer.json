@@ -1,0 +1,58 @@
+{
+  "id": "flyer",
+  "name": "Flyer",
+  "about": "A body with two wings (birds, bats, moths, dragons in the air), optional legs and tail; facing right.",
+  "unit": 100,
+  "joints": [
+    { "name": "root", "at": [0, 0] },
+    { "name": "hip", "parent": "root", "at": [0, 0.45] },
+    { "name": "chest", "parent": "hip", "at": [0.06, 0.58] },
+    { "name": "head", "parent": "chest", "at": [0.12, 0.74], "tip": [0.2, 0.92] },
+    { "name": "wing.l", "parent": "chest", "at": [0, 0.62] },
+    { "name": "wing.l.2", "parent": "wing.l", "at": [-0.22, 0.78], "tip": [-0.46, 0.84] },
+    { "name": "wing.r", "parent": "chest", "at": [0.08, 0.62] },
+    { "name": "wing.r.2", "parent": "wing.r", "at": [0.3, 0.78], "tip": [0.54, 0.84] },
+    { "name": "leg.l", "parent": "hip", "at": [-0.03, 0.4] },
+    { "name": "foot.l", "parent": "leg.l", "at": [-0.04, 0.12], "tip": [0, 0.02] },
+    { "name": "leg.r", "parent": "hip", "at": [0.03, 0.4] },
+    { "name": "foot.r", "parent": "leg.r", "at": [0.04, 0.12], "tip": [0.08, 0.02] },
+    { "name": "tail.1", "parent": "hip", "at": [-0.06, 0.4] },
+    { "name": "tail.2", "parent": "tail.1", "at": [-0.16, 0.32], "tip": [-0.26, 0.26] }
+  ],
+  "handles": [
+    { "name": "hip", "joint": "hip", "body": true },
+    { "name": "chest", "joint": "chest", "body": true },
+    { "name": "head", "joint": "head", "body": true },
+    { "name": "wing.l", "joint": "wing.l.2", "tip": true },
+    { "name": "wing.r", "joint": "wing.r.2", "tip": true },
+    { "name": "foot.l", "joint": "foot.l", "chain": ["leg.l"], "in": "hip" },
+    { "name": "foot.r", "joint": "foot.r", "chain": ["leg.r"], "in": "hip" }
+  ],
+  "chains": [
+    ["hip", "chest", "head"],
+    ["wing.l", "wing.l.2"],
+    ["wing.r", "wing.r.2"],
+    ["leg.l", "foot.l"],
+    ["leg.r", "foot.r"],
+    ["tail.1", "tail.2"]
+  ],
+  "stance": { "wing.l": { "rotate": 6 }, "wing.r": { "rotate": -6 } },
+  "parts": [
+    { "match": ["body", "torso", "thorax", "abdomen"], "joint": "hip", "to": "chest" },
+    { "match": ["head", "eyes", "eye", "antenna", "beak", "mouth"], "joint": "head" },
+    { "match": ["wing_b", "wing_l", "wingback"], "joint": "wing.l", "to": "wing.l.2" },
+    { "match": ["wing", "wing_f", "wing_r"], "joint": "wing.r", "to": "wing.r.2" },
+    { "match": ["leg", "foot", "claw"], "joint": "leg.{side}" },
+    { "match": ["tail"], "joint": "tail.1", "to": "tail.2" }
+  ],
+  "dangles": [{ "match": ["antenna"], "parent": "head", "preset": "stiff" }],
+  "tests": [
+    { "name": "wings up", "pose": { "wing.l": { "rotate": -40 }, "wing.r": { "rotate": 40 } } },
+    {
+      "name": "wings down",
+      "pose": { "wing.l": { "rotate": 50 }, "wing.r": { "rotate": -50 }, "hip": { "y": 6 } }
+    },
+    { "name": "dive", "pose": { "chest": { "turn": -35 }, "head": { "turn": -10 } } },
+    { "name": "look back", "pose": { "head": { "look": "back" } } }
+  ]
+}

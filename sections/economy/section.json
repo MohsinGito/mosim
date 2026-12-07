@@ -1,0 +1,39 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "economy",
+  "name": "Economy",
+  "description": "Currencies, sources, sinks, curves, unlocks and knobs the game reads by id.",
+  "makes": "what players earn and spend: currencies, rewards, prices, XP and level curves, unlocks",
+  "shows": "Game tab → Economy, Progression",
+  "icon": "gem",
+  "group": "game",
+  "owns": [".mosim/content/economy/**", ".mosim/reference/*/mapping.json"],
+  "direction": ["pitch", "done"],
+  "jobs": {
+    "balance": {
+      "name": "Balance this",
+      "description": "Reach a goal in words (\"make the early game faster\") by changing economy data only.",
+      "brief": ["target", "usages", "docs"]
+    },
+    "extract": {
+      "name": "Find hard-coded numbers",
+      "description": "Move balance numbers from code into the game's own economy data, behaviour unchanged.",
+      "brief": ["target", "usages", "lint"]
+    },
+    "tweak": {
+      "name": "Tweak",
+      "description": "Change a few rewards, costs, curve points or unlock levels.",
+      "brief": ["target", "usages"]
+    },
+    "page": {
+      "name": "Custom page",
+      "description": "The user asked for a page of their own on the Economy tab: design it (views/<id>.html) and the adapter functions it calls, in Mosim's look unless they ask for another.",
+      "brief": ["target", "usages", "docs"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked change to one economy file.",
+      "brief": ["target"]
+    }
+  }
+}

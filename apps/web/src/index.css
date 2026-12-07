@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./kit/tokens.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-chrome: var(--chrome);
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-fg: var(--accent-fg);
+  /* A selected row, tab or item: the whole thing in a very light accent tint (never a side bar). */
+  --color-selected: color-mix(in srgb, var(--accent) 10%, transparent);
+  --color-selected-2: color-mix(in srgb, var(--accent) 15%, transparent);
+  --color-iris: var(--iris);
+  --color-iris-2: var(--iris-2);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
+  --color-axis-x: var(--axis-x);
+  --color-axis-y: var(--axis-y);
+  --color-axis-z: var(--axis-z);
+  --color-bone: var(--bone);
+  --color-bone-picked: var(--bone-picked);
+  --color-scrim: var(--scrim);
+  --color-stage: var(--stage);
+  --color-stage-frame: var(--stage-frame);
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+
+  --text-2xs: calc(10px * var(--font-scale));
+  --text-2xs--line-height: calc(14px * var(--font-scale));
+  --text-xs: calc(11px * var(--font-scale));
+  --text-xs--line-height: calc(16px * var(--font-scale));
+  --text-sm: calc(12px * var(--font-scale));
+  --text-sm--line-height: calc(16px * var(--font-scale));
+  --text-base: calc(13px * var(--font-scale));
+  --text-base--line-height: calc(18px * var(--font-scale));
+  --text-md: calc(14px * var(--font-scale));
+  --text-md--line-height: calc(20px * var(--font-scale));
+  --text-lg: calc(16px * var(--font-scale));
+  --text-lg--line-height: calc(22px * var(--font-scale));
+  --text-doc: calc(15px * var(--font-scale));
+  --text-doc--line-height: calc(24px * var(--font-scale));
+
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-sheet: var(--radius-sheet);
+  --shadow-float: var(--shadow);
+  --shadow-raised: var(--highlight);
+
+  --animate-breathe: breathe 2s ease-in-out infinite;
+  --animate-fade-in: fade-in var(--dur-panel) var(--ease-out);
+  --animate-rise: rise var(--dur-panel) var(--ease-out);
+  --animate-flow: flow 0.9s linear infinite;
+  --animate-slide-up: slide-up var(--dur-panel) var(--ease-out);
+
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Dashes running along a live edge (stroke-dasharray sums to 12). */
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+  /* A bottom panel coming up from under the area. */
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--chrome);
+    color: var(--fg);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+  /* Display text: the UI face, heavy and tight (headings, empty states, the welcome hero). */
+  .font-display {
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  input,
+  textarea,
+  [contenteditable="true"],
+  .selectable {
+    user-select: text;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  /* Words found by a search, marked in place (CSS Custom Highlight API). */
+  ::highlight(find) {
+    background-color: color-mix(in srgb, var(--warn) 40%, transparent);
+    color: var(--fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-2);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--faint);
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  /* The header doubles as the desktop window's title bar: drag it to move the window. */
+  .app-drag {
+    -webkit-app-region: drag;
+  }
+  .app-drag :is(button, a, input, [role="button"], [role="combobox"]) {
+    -webkit-app-region: no-drag;
+  }
+  .dot-grid {
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .grain {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .035 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .checker {
+    background-color: var(--surface-2);
+    background-image:
+      linear-gradient(45deg, var(--surface-3) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--surface-3) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--surface-3) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--surface-3) 75%);
+    background-size: 12px 12px;
+    background-position:
+      0 0,
+      0 6px,
+      6px -6px,
+      -6px 0;
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}

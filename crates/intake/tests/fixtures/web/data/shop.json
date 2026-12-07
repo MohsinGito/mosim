@@ -1,0 +1,7 @@
+{
+  "skus": [
+    { "id": "gems_small", "gems": 80, "price": 0.99 },
+    { "id": "gems_big", "gems": 500, "price": 4.99 },
+    { "id": "starter", "gems": 300, "price": 1.99 }
+  ]
+}

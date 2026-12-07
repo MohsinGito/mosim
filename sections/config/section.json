@@ -1,0 +1,44 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "config",
+  "name": "Configs",
+  "description": "The values the game is tuned by, in its own <id>.tuning.json files, with knob words, presets and Scenarios.",
+  "makes": "numbers for how it plays: speed, jump, health, damage, timers, spawn and wave pacing, camera",
+  "shows": "Configs tab",
+  "icon": "sliders",
+  "group": "play",
+  "owns": ["**/*.tuning.json", ".mosim/content/config/**"],
+  "direction": ["feel", "done"],
+  "jobs": {
+    "tune": {
+      "name": "Tune",
+      "description": "Reach a feel goal (\"less slippery\") by changing tuning values only, never code.",
+      "brief": ["target"]
+    },
+    "knob": {
+      "name": "Make it a knob",
+      "description": "Nothing covers the request: add a value with words and a scenario, and read it in code.",
+      "brief": ["target", "usages"]
+    },
+    "extract": {
+      "name": "Find tunable numbers",
+      "description": "Move gameplay literals from code into the game's tuning files, behaviour unchanged.",
+      "brief": ["target", "usages", "lint"]
+    },
+    "show": {
+      "name": "Show it",
+      "description": "No Scenario reads this knob yet: make one (or a chapter) that sets up right before the moment it shapes and plays it, so the user sees what changing it does.",
+      "brief": ["target", "usages"]
+    },
+    "describe": {
+      "name": "Write the words",
+      "description": "Fill says, low/high, key and tags for knobs that lack them.",
+      "brief": ["target"]
+    },
+    "edit": {
+      "name": "Config edit",
+      "description": "A schema-checked change to one config file.",
+      "brief": ["target"]
+    }
+  }
+}

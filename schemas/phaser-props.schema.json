@@ -1,0 +1,2681 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/phaser-props.json",
+  "title": "Phaser properties",
+  "description": "Generated from runtime/src/core/props/table.ts (doc 25 C1); don't edit by hand. The editable properties of each Phaser type Mosim supports, keyed by `type`.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "enum": [
+        "Image",
+        "Sprite",
+        "Text",
+        "BitmapText",
+        "Container",
+        "NineSlice",
+        "TileSprite",
+        "Rectangle",
+        "Ellipse",
+        "Arc",
+        "Graphics"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Image"
+    },
+    {
+      "$ref": "#/$defs/Sprite"
+    },
+    {
+      "$ref": "#/$defs/Text"
+    },
+    {
+      "$ref": "#/$defs/BitmapText"
+    },
+    {
+      "$ref": "#/$defs/Container"
+    },
+    {
+      "$ref": "#/$defs/NineSlice"
+    },
+    {
+      "$ref": "#/$defs/TileSprite"
+    },
+    {
+      "$ref": "#/$defs/Rectangle"
+    },
+    {
+      "$ref": "#/$defs/Ellipse"
+    },
+    {
+      "$ref": "#/$defs/Arc"
+    },
+    {
+      "$ref": "#/$defs/Graphics"
+    }
+  ],
+  "$defs": {
+    "Image": {
+      "type": "object",
+      "description": "Phaser Image (this.add.image).",
+      "properties": {
+        "type": {
+          "const": "Image"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "flipX": {
+          "description": "Mirror left to right.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipX",
+            "setters": [
+              {
+                "name": "setFlipX",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 0
+              }
+            ],
+            "assign": "flipX"
+          }
+        },
+        "flipY": {
+          "description": "Mirror top to bottom.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipY",
+            "setters": [
+              {
+                "name": "setFlipY",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 1
+              }
+            ],
+            "assign": "flipY"
+          }
+        },
+        "tint": {
+          "description": "Colour multiplied into the texture (0xffffff is none).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215,
+          "default": 16777215,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setTint",
+                "arg": 0
+              }
+            ],
+            "assign": "tint"
+          }
+        },
+        "texture": {
+          "description": "Texture key, as loaded by the scene.",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 2,
+            "config": "key",
+            "setters": [
+              {
+                "name": "setTexture",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "frame": {
+          "description": "Frame name inside the texture (atlases and sheets).",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 3,
+            "config": "frame",
+            "setters": [
+              {
+                "name": "setFrame",
+                "arg": 0
+              },
+              {
+                "name": "setTexture",
+                "arg": 1
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Sprite": {
+      "type": "object",
+      "description": "Phaser Sprite (this.add.sprite).",
+      "properties": {
+        "type": {
+          "const": "Sprite"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "flipX": {
+          "description": "Mirror left to right.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipX",
+            "setters": [
+              {
+                "name": "setFlipX",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 0
+              }
+            ],
+            "assign": "flipX"
+          }
+        },
+        "flipY": {
+          "description": "Mirror top to bottom.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipY",
+            "setters": [
+              {
+                "name": "setFlipY",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 1
+              }
+            ],
+            "assign": "flipY"
+          }
+        },
+        "tint": {
+          "description": "Colour multiplied into the texture (0xffffff is none).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215,
+          "default": 16777215,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setTint",
+                "arg": 0
+              }
+            ],
+            "assign": "tint"
+          }
+        },
+        "texture": {
+          "description": "Texture key, as loaded by the scene.",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 2,
+            "config": "key",
+            "setters": [
+              {
+                "name": "setTexture",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "frame": {
+          "description": "Frame name inside the texture (atlases and sheets).",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 3,
+            "config": "frame",
+            "setters": [
+              {
+                "name": "setFrame",
+                "arg": 0
+              },
+              {
+                "name": "setTexture",
+                "arg": 1
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Text": {
+      "type": "object",
+      "description": "Phaser Text (this.add.text).",
+      "properties": {
+        "type": {
+          "const": "Text"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "flipX": {
+          "description": "Mirror left to right.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipX",
+            "setters": [
+              {
+                "name": "setFlipX",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 0
+              }
+            ],
+            "assign": "flipX"
+          }
+        },
+        "flipY": {
+          "description": "Mirror top to bottom.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipY",
+            "setters": [
+              {
+                "name": "setFlipY",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 1
+              }
+            ],
+            "assign": "flipY"
+          }
+        },
+        "text": {
+          "description": "The text shown.",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 2,
+            "config": "text",
+            "setters": [
+              {
+                "name": "setText",
+                "arg": 0
+              }
+            ],
+            "assign": "text"
+          }
+        },
+        "fontSize": {
+          "description": "Font size, e.g. 32px.",
+          "type": "string",
+          "default": "16px",
+          "x-code": {
+            "ctorArg": 3,
+            "ctorKey": "fontSize",
+            "setters": [
+              {
+                "name": "setFontSize",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "fontFamily": {
+          "description": "Font family.",
+          "type": "string",
+          "default": "Courier",
+          "x-code": {
+            "ctorArg": 3,
+            "ctorKey": "fontFamily",
+            "setters": [
+              {
+                "name": "setFontFamily",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "color": {
+          "description": "Text colour as CSS, e.g. #ffffff.",
+          "type": "string",
+          "default": "#fff",
+          "x-code": {
+            "ctorArg": 3,
+            "ctorKey": "color",
+            "setters": [
+              {
+                "name": "setColor",
+                "arg": 0
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BitmapText": {
+      "type": "object",
+      "description": "Phaser BitmapText (this.add.bitmapText).",
+      "properties": {
+        "type": {
+          "const": "BitmapText"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "flipX": {
+          "description": "Mirror left to right.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipX",
+            "setters": [
+              {
+                "name": "setFlipX",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 0
+              }
+            ],
+            "assign": "flipX"
+          }
+        },
+        "flipY": {
+          "description": "Mirror top to bottom.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipY",
+            "setters": [
+              {
+                "name": "setFlipY",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 1
+              }
+            ],
+            "assign": "flipY"
+          }
+        },
+        "tint": {
+          "description": "Colour multiplied into the texture (0xffffff is none).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215,
+          "default": 16777215,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setTint",
+                "arg": 0
+              }
+            ],
+            "assign": "tint"
+          }
+        },
+        "font": {
+          "description": "Bitmap font key.",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 2,
+            "setters": [
+              {
+                "name": "setFont",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "text": {
+          "description": "The text shown.",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 3,
+            "setters": [
+              {
+                "name": "setText",
+                "arg": 0
+              }
+            ],
+            "assign": "text"
+          }
+        },
+        "fontSize": {
+          "description": "Font size in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 4,
+            "setters": [
+              {
+                "name": "setFontSize",
+                "arg": 0
+              }
+            ],
+            "assign": "fontSize"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Container": {
+      "type": "object",
+      "description": "Phaser Container (this.add.container).",
+      "properties": {
+        "type": {
+          "const": "Container"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "NineSlice": {
+      "type": "object",
+      "description": "Phaser NineSlice (this.add.nineslice).",
+      "properties": {
+        "type": {
+          "const": "NineSlice"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "texture": {
+          "description": "Texture key, as loaded by the scene.",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 2,
+            "config": "key",
+            "setters": [
+              {
+                "name": "setTexture",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "frame": {
+          "description": "Frame name inside the texture (atlases and sheets).",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 3,
+            "config": "frame",
+            "setters": [
+              {
+                "name": "setFrame",
+                "arg": 0
+              },
+              {
+                "name": "setTexture",
+                "arg": 1
+              }
+            ]
+          }
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 4,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 5,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 1
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TileSprite": {
+      "type": "object",
+      "description": "Phaser TileSprite (this.add.tileSprite).",
+      "properties": {
+        "type": {
+          "const": "TileSprite"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "flipX": {
+          "description": "Mirror left to right.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipX",
+            "setters": [
+              {
+                "name": "setFlipX",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 0
+              }
+            ],
+            "assign": "flipX"
+          }
+        },
+        "flipY": {
+          "description": "Mirror top to bottom.",
+          "type": "boolean",
+          "default": false,
+          "x-code": {
+            "config": "flipY",
+            "setters": [
+              {
+                "name": "setFlipY",
+                "arg": 0
+              },
+              {
+                "name": "setFlip",
+                "arg": 1
+              }
+            ],
+            "assign": "flipY"
+          }
+        },
+        "tint": {
+          "description": "Colour multiplied into the texture (0xffffff is none).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215,
+          "default": 16777215,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setTint",
+                "arg": 0
+              }
+            ],
+            "assign": "tint"
+          }
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 2,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 3,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 1
+              }
+            ]
+          }
+        },
+        "texture": {
+          "description": "Texture key, as loaded by the scene.",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 4,
+            "config": "key",
+            "setters": [
+              {
+                "name": "setTexture",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "frame": {
+          "description": "Frame name inside the texture (atlases and sheets).",
+          "type": "string",
+          "default": "",
+          "x-code": {
+            "ctorArg": 5,
+            "config": "frame",
+            "setters": [
+              {
+                "name": "setFrame",
+                "arg": 0
+              },
+              {
+                "name": "setTexture",
+                "arg": 1
+              }
+            ]
+          }
+        },
+        "tilePositionX": {
+          "description": "Horizontal scroll of the tiled texture.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setTilePosition",
+                "arg": 0
+              }
+            ],
+            "assign": "tilePositionX"
+          }
+        },
+        "tilePositionY": {
+          "description": "Vertical scroll of the tiled texture.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setTilePosition",
+                "arg": 1
+              }
+            ],
+            "assign": "tilePositionY"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Rectangle": {
+      "type": "object",
+      "description": "Phaser Rectangle (this.add.rectangle).",
+      "properties": {
+        "type": {
+          "const": "Rectangle"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 2,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 3,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 1
+              }
+            ]
+          }
+        },
+        "fillColor": {
+          "description": "Fill colour.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215,
+          "default": 16777215,
+          "x-code": {
+            "ctorArg": 4,
+            "setters": [
+              {
+                "name": "setFillStyle",
+                "arg": 0
+              }
+            ],
+            "assign": "fillColor"
+          }
+        },
+        "fillAlpha": {
+          "description": "Fill opacity, 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "ctorArg": 5,
+            "setters": [
+              {
+                "name": "setFillStyle",
+                "arg": 1
+              }
+            ],
+            "assign": "fillAlpha"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Ellipse": {
+      "type": "object",
+      "description": "Phaser Ellipse (this.add.ellipse).",
+      "properties": {
+        "type": {
+          "const": "Ellipse"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 2,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 0
+              }
+            ]
+          }
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 0,
+          "x-code": {
+            "ctorArg": 3,
+            "setters": [
+              {
+                "name": "setSize",
+                "arg": 1
+              }
+            ]
+          }
+        },
+        "fillColor": {
+          "description": "Fill colour.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215,
+          "default": 16777215,
+          "x-code": {
+            "ctorArg": 4,
+            "setters": [
+              {
+                "name": "setFillStyle",
+                "arg": 0
+              }
+            ],
+            "assign": "fillColor"
+          }
+        },
+        "fillAlpha": {
+          "description": "Fill opacity, 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "ctorArg": 5,
+            "setters": [
+              {
+                "name": "setFillStyle",
+                "arg": 1
+              }
+            ],
+            "assign": "fillAlpha"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Arc": {
+      "type": "object",
+      "description": "Phaser Arc (this.add.circle).",
+      "properties": {
+        "type": {
+          "const": "Arc"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 0,
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "ctorArg": 1,
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        },
+        "originX": {
+          "description": "Horizontal pivot, 0 (left) to 1 (right).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 0
+              }
+            ],
+            "assign": "originX"
+          }
+        },
+        "originY": {
+          "description": "Vertical pivot, 0 (top) to 1 (bottom).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setOrigin",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "originY"
+          }
+        },
+        "radius": {
+          "description": "Radius in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "default": 128,
+          "x-code": {
+            "ctorArg": 2,
+            "setters": [
+              {
+                "name": "setRadius",
+                "arg": 0
+              }
+            ],
+            "assign": "radius"
+          }
+        },
+        "fillColor": {
+          "description": "Fill colour.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777215,
+          "default": 16777215,
+          "x-code": {
+            "ctorArg": 3,
+            "setters": [
+              {
+                "name": "setFillStyle",
+                "arg": 0
+              }
+            ],
+            "assign": "fillColor"
+          }
+        },
+        "fillAlpha": {
+          "description": "Fill opacity, 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "ctorArg": 4,
+            "setters": [
+              {
+                "name": "setFillStyle",
+                "arg": 1
+              }
+            ],
+            "assign": "fillAlpha"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Graphics": {
+      "type": "object",
+      "description": "Phaser Graphics (this.add.graphics).",
+      "properties": {
+        "type": {
+          "const": "Graphics"
+        },
+        "x": {
+          "description": "Horizontal position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "x",
+            "setters": [
+              {
+                "name": "setX",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 0
+              }
+            ],
+            "assign": "x"
+          }
+        },
+        "y": {
+          "description": "Vertical position in world pixels.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "y",
+            "setters": [
+              {
+                "name": "setY",
+                "arg": 0
+              },
+              {
+                "name": "setPosition",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "y"
+          }
+        },
+        "angle": {
+          "description": "Rotation in degrees, clockwise.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "angle",
+            "setters": [
+              {
+                "name": "setAngle",
+                "arg": 0
+              }
+            ],
+            "assign": "angle"
+          }
+        },
+        "scaleX": {
+          "description": "Horizontal scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 0
+              }
+            ],
+            "assign": "scaleX"
+          }
+        },
+        "scaleY": {
+          "description": "Vertical scale; 1 is the natural size.",
+          "type": "number",
+          "default": 1,
+          "x-code": {
+            "setters": [
+              {
+                "name": "setScale",
+                "arg": 1,
+                "shared": 0
+              }
+            ],
+            "assign": "scaleY"
+          }
+        },
+        "alpha": {
+          "description": "Opacity, 0 (invisible) to 1 (opaque).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "x-code": {
+            "config": "alpha",
+            "setters": [
+              {
+                "name": "setAlpha",
+                "arg": 0
+              }
+            ],
+            "assign": "alpha"
+          }
+        },
+        "depth": {
+          "description": "Draw order in the scene; higher draws on top.",
+          "type": "number",
+          "default": 0,
+          "x-code": {
+            "config": "depth",
+            "setters": [
+              {
+                "name": "setDepth",
+                "arg": 0
+              }
+            ],
+            "assign": "depth"
+          }
+        },
+        "visible": {
+          "description": "Whether it is drawn.",
+          "type": "boolean",
+          "default": true,
+          "x-code": {
+            "config": "visible",
+            "setters": [
+              {
+                "name": "setVisible",
+                "arg": 0
+              }
+            ],
+            "assign": "visible"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

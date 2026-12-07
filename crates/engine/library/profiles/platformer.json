@@ -1,0 +1,22 @@
+{
+  "id": "platformer",
+  "name": "Platformer",
+  "about": "Side view platformer: fast response, readable jumps, a squash on every landing.",
+  "template": "humanoid",
+  "facings": "side",
+  "actions": [
+    { "name": "idle", "kind": "loop", "length": [40, 90] },
+    { "name": "run", "kind": "loop", "length": [12, 20] },
+    { "name": "jump", "kind": "action", "length": [8, 20] },
+    { "name": "fall", "kind": "loop", "length": [8, 20], "optional": true },
+    { "name": "land", "kind": "action", "length": [4, 10] },
+    { "name": "hit", "kind": "reaction", "length": [8, 16] },
+    { "name": "die", "kind": "reaction", "length": [20, 36] }
+  ],
+  "targets": {
+    "windup": [1, 4],
+    "strike": [1, 4],
+    "landSquash": [2, 5],
+    "loopLength": [12, 90]
+  }
+}

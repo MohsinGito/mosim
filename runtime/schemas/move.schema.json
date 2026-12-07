@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/move.json",
+  "title": "Mosim move",
+  "description": "One animation of a rigged character (doc 19): key poses with roles and spacing, five feel sliders, curves (fine keys and additive layers), colour and draw-order keys, and beats. Lives in .mosim/characters/<id>/moves/<name>.move.json. Goals are written in rig space (pixels, y up) relative to a named joint; Mosim solves them into joint channels.",
+  "type": "object",
+  "required": ["name", "kind", "length", "poses"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([_.-][a-z0-9]+)*$"
+    },
+    "kind": {
+      "description": "loop (idle, run), action (attack, skill, emote) or reaction (hit, block, die).",
+      "enum": ["loop", "action", "reaction"]
+    },
+    "fps": {
+      "type": "number",
+      "minimum": 1,
+      "default": 30
+    },
+    "length": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Frames."
+    },
+    "from": {
+      "type": "string",
+      "description": "What the first pose builds on: \"stance\" (default) or another move's last pose."
+    },
+    "template": {
+      "type": "string",
+      "description": "Library moves: the template they are written for."
+    },
+    "feel": {
+      "type": "object",
+      "description": "0..1 sliders, 0 tokens. 0.5 plays the poses as written; overlap 0 adds none.",
+      "properties": {
+        "speed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "snap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "poses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/pose"
+      }
+    },
+    "curves": {
+      "$ref": "#/$defs/curveSet",
+      "description": "Fine adjustments on top of the poses: they ease to 0 at the poses around them and move with them when the feel retimes."
+    },
+    "layers": {
+      "type": "array",
+      "description": "Additive layers of curves over the whole move (breathing, a shake), weighted or muted.",
+      "items": {
+        "type": "object",
+        "required": ["name", "curves"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "curves": {
+            "$ref": "#/$defs/curveSet"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 1
+          },
+          "mute": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "offsets": {
+      "type": "object",
+      "description": "Per joint delay in frames (overlap): the joint arrives that much after the pose.",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "mask": {
+      "type": "array",
+      "description": "Joints this move drives when layered over another (an upper-body attack over a run).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "additive": {
+      "type": "boolean",
+      "description": "Plays on top of another move, adding its change from stance (breathing, hit flinch)."
+    },
+    "colors": {
+      "type": "object",
+      "description": "Piece (or \"*\" for every piece) → colour keys: [frame, \"#rrggbb\" or \"#rrggbbaa\"], linear to the next, [frame, colour, \"step\"] to hold, or [frame, light, dark] (and \"step\") to also tint the shadows.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                {
+                  "const": "step"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "minItems": 3,
+              "maxItems": 3
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                {
+                  "const": "step"
+                }
+              ],
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        }
+      }
+    },
+    "looks": {
+      "type": "object",
+      "description": "Piece → look keys [frame, look], each held until the next; null hides the piece. They win over the poses' looks.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": ["string", "null"]
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "order": {
+      "type": "array",
+      "description": "Draw-order keys, each held until the next. A key with no front/back/above goes back to the body's order.",
+      "items": {
+        "type": "object",
+        "required": ["at"],
+        "properties": {
+          "at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Frame."
+          },
+          "front": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pieces brought to the front, in this order."
+          },
+          "back": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pieces sent to the back."
+          },
+          "above": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Piece → the piece it draws just above."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "shapes": {
+      "type": "object",
+      "description": "Shape keys by `piece.shape` (a body piece's `shapes`) → [frame, weight] keys: 0 none, 1 the full shape.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/curveKey"
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "description": "Path name (a body path) → position keys [frame, 0..1 along the line].",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/curveKey"
+        }
+      }
+    },
+    "follows": {
+      "type": "object",
+      "description": "Follow name (a body follow) → mix keys [frame, mix]: every amount it copies is set to the value (0 lets go, 1 copies, -1 mirrors a turn).",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/curveKey"
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/beat"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "spacing": {
+      "description": "How the gap into this pose plays: snap (arrives fast), smooth (S-curve), hold (stays, then jumps), linear, or a bezier [x1, y1, x2, y2].",
+      "oneOf": [
+        {
+          "enum": ["snap", "smooth", "hold", "linear"]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      ]
+    },
+    "goal": {
+      "type": "object",
+      "description": "What a handle or joint does in this pose. Anything omitted carries over from the pose before.",
+      "properties": {
+        "to": {
+          "type": "array",
+          "description": "Where the handle goes: pixels from the `in` joint (x forward, y up), turning with it.",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "in": {
+          "type": "string",
+          "description": "Joint the `to` point is relative to (default root)."
+        },
+        "pin": {
+          "type": "boolean",
+          "description": "Hands and feet: stay put in the world (IK on) until unpinned."
+        },
+        "look": {
+          "type": "string",
+          "description": "A piece look to show (fist, open, grip, shut…). On the head, back / up / down / forward turn the gaze."
+        },
+        "rotate": {
+          "type": "number",
+          "description": "Joint angle change from stance, degrees counter-clockwise."
+        },
+        "turn": {
+          "type": "number",
+          "description": "Hip, chest, head: lean in degrees (counter-clockwise)."
+        },
+        "x": {
+          "type": "number",
+          "description": "Hip: pixels from stance, forward."
+        },
+        "y": {
+          "type": "number",
+          "description": "Hip: pixels from stance, up."
+        },
+        "scale": {
+          "type": "array",
+          "description": "Squash and stretch [x, y], 1 = as drawn.",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "shear": {
+          "description": "Slant in degrees from stance: one number (x) or [x, y].",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "pose": {
+      "type": "object",
+      "required": ["at"],
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Frame."
+        },
+        "role": {
+          "enum": [
+            "ready",
+            "anticipation",
+            "contact",
+            "extreme",
+            "overshoot",
+            "breakdown",
+            "settle",
+            "pass",
+            "down",
+            "up",
+            "hold"
+          ]
+        },
+        "spacing": {
+          "$ref": "#/$defs/spacing"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/goal"
+      }
+    },
+    "beat": {
+      "type": "object",
+      "required": ["at"],
+      "description": "Something timed against the move. Give one of moment, sound, fx, signal, flash or camera.",
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Frame."
+        },
+        "moment": {
+          "type": "string",
+          "description": "A Feel moment to play."
+        },
+        "sound": {
+          "type": "string",
+          "description": "A sound event."
+        },
+        "fx": {
+          "type": "string",
+          "description": "An effect to show on a joint."
+        },
+        "on": {
+          "type": "string",
+          "description": "Joint the fx sits on (weapon.r.tip, hand.l…)."
+        },
+        "for": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Frames the fx, flash or camera lasts."
+        },
+        "signal": {
+          "type": "string",
+          "description": "A gameplay signal the game listens for (hit, step, release)."
+        },
+        "flash": {
+          "type": "string",
+          "description": "Hit flash colour (#rrggbb)."
+        },
+        "camera": {
+          "type": "number",
+          "description": "Camera punch strength in pixels."
+        }
+      },
+      "additionalProperties": false
+    },
+    "curveKey": {
+      "description": "[frame, change] (linear to the next key), [frame, change, \"step\" | \"smooth\" | \"linear\"], or [frame, change, in, out] with slopes in change per frame (broken when in ≠ out).",
+      "oneOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "enum": ["step", "smooth", "linear"]
+            }
+          ],
+          "minItems": 3,
+          "maxItems": 3
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      ]
+    },
+    "curveSet": {
+      "type": "object",
+      "description": "Joint → channel → keys. rotate in degrees; x, y in pixels; scaleX, scaleY as a change (0.1 = 10% bigger); shearX, shearY in degrees.",
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "enum": ["rotate", "x", "y", "scaleX", "scaleY", "shearX", "shearY"]
+        },
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/curveKey"
+          }
+        }
+      }
+    }
+  }
+}

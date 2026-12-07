@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/section.json",
+  "title": "Mosim section manifest",
+  "description": "section.json: one area of Mosim (built-in or game-defined): the files it owns, the Direction cards and the agent jobs it offers. A game file with a built-in's id adds to the built-in (views, adapter, refresh, more jobs); any other needs name, group, owns and jobs.",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "makes": {
+      "type": "string",
+      "description": "What an agent makes here, in plain words. Feeds the \"Where things go\" map every agent gets; leave it out to keep the section off the map."
+    },
+    "shows": {
+      "type": "string",
+      "description": "Where the user sees what was made (\"Animation tab\"). Default: \"<name> tab\"."
+    },
+    "icon": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "A lucide-react icon name in kebab-case."
+    },
+    "group": {
+      "enum": ["play", "game", "releases", "board", "make", "run", "ship"]
+    },
+    "owns": {
+      "type": "array",
+      "description": "Globs relative to the game root.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "direction": {
+      "type": "array",
+      "description": "Direction cards the section's jobs get in their brief.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "jobs": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/job"
+      }
+    },
+    "views": {
+      "type": "array",
+      "description": "View spec ids under views/, in tab order (default: every file there, by name).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "adapter": {
+      "type": "string",
+      "description": "The adapter the views call (default: .mosim/adapters/<id>.ts)."
+    },
+    "refresh": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Default view refresh in seconds (default 60)."
+    }
+  },
+  "$defs": {
+    "job": {
+      "type": "object",
+      "required": ["name", "brief"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "agent": {
+          "description": "The role that runs the job; Settings says which agent CLI fills it.",
+          "enum": ["coding", "art"],
+          "default": "coding"
+        },
+        "brief": {
+          "description": "The parts the job's brief gets; it gets nothing it doesn't list (without target, the targets stay off the brief).",
+          "type": "array",
+          "items": {
+            "enum": ["target", "goldens", "usages", "lint", "docs", "checklist"]
+          },
+          "uniqueItems": true
+        },
+        "content": {
+          "description": "Whether the job makes game content and gets the content rules. Off for jobs that only read and write reference, docs or images.",
+          "type": "boolean",
+          "default": true
+        },
+        "direction": {
+          "type": "array",
+          "description": "Direction cards this job gets, when they differ from the section's ([] for none).",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

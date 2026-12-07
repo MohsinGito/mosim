@@ -1,0 +1,88 @@
+{
+  "name": "cast",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "action",
+  "length": 40,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 8,
+      "role": "anticipation",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [-6, 4],
+        "in": "chest",
+        "look": "open"
+      },
+      "hand.l": {
+        "to": [-10, 6],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": 8
+      },
+      "hip": {
+        "y": -3
+      }
+    },
+    {
+      "at": 16,
+      "role": "extreme",
+      "spacing": "snap",
+      "hand.r": {
+        "to": [26, 10],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [20, 6],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": -10
+      },
+      "head": {
+        "turn": 6
+      }
+    },
+    {
+      "at": 18,
+      "role": "overshoot",
+      "spacing": "linear",
+      "chest": {
+        "turn": -13
+      }
+    },
+    {
+      "at": 32,
+      "role": "settle",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [14, -12],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [6, -13],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": -2
+      },
+      "hip": {
+        "y": 0
+      },
+      "head": {
+        "turn": 0
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 16,
+      "signal": "cast"
+    }
+  ]
+}

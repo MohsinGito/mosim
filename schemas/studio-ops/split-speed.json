@@ -1,0 +1,141 @@
+{
+  "name": "Split a 2x clip off the frame grid: halves meet, fades and keys go with their half",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "s",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 8000000,
+            "speed": 2,
+            "fadeIn": 500000,
+            "fadeOut": 1000000,
+            "keyframes": {
+              "transform.x": [
+                {
+                  "t": 0,
+                  "value": 0,
+                  "ease": "inOut"
+                },
+                {
+                  "t": 2000000,
+                  "value": 100,
+                  "ease": "linear"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "split",
+      "clip": "s",
+      "at": 1000001,
+      "newId": "s2"
+    }
+  ],
+  "after": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "s",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 2000002,
+            "speed": 2,
+            "fadeIn": 500000,
+            "fadeOut": 0,
+            "keyframes": {
+              "transform.x": [
+                {
+                  "t": 0,
+                  "value": 0,
+                  "ease": "inOut"
+                }
+              ]
+            }
+          },
+          {
+            "id": "s2",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 1000001,
+            "in": 2000002,
+            "out": 8000000,
+            "speed": 2,
+            "fadeIn": 0,
+            "fadeOut": 1000000,
+            "keyframes": {
+              "transform.x": [
+                {
+                  "t": 999999,
+                  "value": 100,
+                  "ease": "linear"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  }
+}

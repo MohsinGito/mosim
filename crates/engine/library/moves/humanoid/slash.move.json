@@ -1,0 +1,103 @@
+{
+  "name": "slash",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "action",
+  "length": 40,
+  "feel": {
+    "snap": 0.6,
+    "overlap": 0.3
+  },
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 6,
+      "role": "anticipation",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [-10, 14],
+        "in": "chest",
+        "look": "fist"
+      },
+      "chest": {
+        "turn": 10
+      },
+      "hip": {
+        "y": -3
+      },
+      "head": {
+        "turn": 4
+      }
+    },
+    {
+      "at": 9,
+      "role": "contact",
+      "spacing": "snap",
+      "hand.r": {
+        "to": [24, -2],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": -18
+      },
+      "hip": {
+        "x": 4,
+        "y": -4
+      },
+      "foot.r": {
+        "to": [12, 5],
+        "in": "root"
+      },
+      "head": {
+        "turn": -4
+      }
+    },
+    {
+      "at": 10,
+      "role": "overshoot",
+      "spacing": "linear",
+      "chest": {
+        "turn": -22
+      }
+    },
+    {
+      "at": 24,
+      "role": "settle",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [14, -12],
+        "in": "chest"
+      },
+      "chest": {
+        "turn": -4
+      },
+      "hip": {
+        "x": 2,
+        "y": -2
+      },
+      "head": {
+        "turn": 0
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 8,
+      "fx": "slash-trail",
+      "on": "weapon.r.tip",
+      "for": 6
+    },
+    {
+      "at": 9,
+      "signal": "hit"
+    },
+    {
+      "at": 9,
+      "camera": 4,
+      "for": 5
+    }
+  ]
+}

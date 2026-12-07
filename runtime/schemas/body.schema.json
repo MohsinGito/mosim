@@ -1,0 +1,768 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/body.json",
+  "title": "Mosim body",
+  "description": "A rigged 2D character's body (doc 19): joints fitted on its parts, the stance moves start from, pieces (one picture each, rigid or bendy across two joints), dangles and outfits. Lives in .mosim/characters/<id>/body.json beside parts/*.png. Positions are canvas pixels of the parts images (x right, y down); moves use rig space (y up, from `origin`).",
+  "type": "object",
+  "required": ["template", "joints", "pieces"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "template": {
+      "description": "The template the body was made from (joint names, handles, test poses).",
+      "enum": ["humanoid", "quadruped", "flyer", "serpent", "blob", "prop"]
+    },
+    "canvas": {
+      "type": "array",
+      "description": "Width and height of the parts canvas in pixels (every part PNG is this size, drawn in place).",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "origin": {
+      "$ref": "#/$defs/point",
+      "description": "Canvas point that is rig (0, 0): the ground under the body's centre."
+    },
+    "joints": {
+      "type": "array",
+      "description": "Parents before children. The first joint is the root.",
+      "items": {
+        "$ref": "#/$defs/joint"
+      }
+    },
+    "stance": {
+      "type": "object",
+      "description": "How the body stands before any move (knees soft, arms off the body): changes from the drawn pose, by joint.",
+      "additionalProperties": {
+        "$ref": "#/$defs/jointChange"
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "description": "Back to front: this is the draw order.",
+      "items": {
+        "$ref": "#/$defs/piece"
+      }
+    },
+    "dangles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dangle"
+      }
+    },
+    "outfits": {
+      "type": "array",
+      "description": "Sets of looks and dangles that dress the body. The base (every piece's own image) is always worn.",
+      "items": {
+        "$ref": "#/$defs/outfit"
+      }
+    },
+    "handles": {
+      "type": "array",
+      "description": "Handles added to the template's (a gun to aim, a tail tip).",
+      "items": {
+        "$ref": "#/$defs/handle"
+      }
+    },
+    "follows": {
+      "type": "array",
+      "description": "Joints that copy another joint (pupils follow an eye target, wheels turn together).",
+      "items": {
+        "$ref": "#/$defs/follow"
+      }
+    },
+    "points": {
+      "type": "array",
+      "description": "Named spots on joints the game reads (muzzle, fx).",
+      "items": {
+        "$ref": "#/$defs/bodyPoint"
+      }
+    },
+    "hitboxes": {
+      "type": "array",
+      "description": "Hit shapes the game tests per frame.",
+      "items": {
+        "$ref": "#/$defs/hitbox"
+      }
+    },
+    "masks": {
+      "type": "array",
+      "description": "Clip pieces to a shape (a window, a portal).",
+      "items": {
+        "$ref": "#/$defs/mask"
+      }
+    },
+    "paths": {
+      "type": "array",
+      "description": "Lines joints are laid along (a tread, a snake, a vine). Moves key `paths: {name: [[frame, 0..1], …]}` to slide them.",
+      "items": {
+        "$ref": "#/$defs/path"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$"
+    },
+    "joint": {
+      "type": "object",
+      "required": ["name", "at"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "parent": {
+          "type": "string",
+          "description": "Omitted only for the root."
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Canvas position of the joint."
+        },
+        "tip": {
+          "$ref": "#/$defs/point",
+          "description": "Canvas position the joint points to, when it has no child to point at (hands, feet, head, weapon)."
+        },
+        "limit": {
+          "type": "array",
+          "description": "Allowed turn from stance in degrees [min, max] (knees and elbows bend one way).",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "inherit": {
+          "enum": [
+            "normal",
+            "onlyTranslation",
+            "noRotationOrReflection",
+            "noScale",
+            "noScaleOrReflection"
+          ],
+          "description": "What the joint takes from its parent (default normal): onlyTranslation ignores the parent's turn and scale, noScale keeps its own size, …"
+        }
+      },
+      "additionalProperties": false
+    },
+    "jointChange": {
+      "type": "object",
+      "properties": {
+        "rotate": {
+          "type": "number",
+          "description": "Degrees, counter-clockwise."
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number",
+          "description": "Pixels, up."
+        }
+      },
+      "additionalProperties": false
+    },
+    "mesh": {
+      "type": "object",
+      "description": "Written by Mosim when it fits a bendy piece: an outline mesh with weights spread inside the shape.",
+      "required": ["vertices", "triangles", "hull", "weights"],
+      "properties": {
+        "vertices": {
+          "type": "array",
+          "description": "Canvas x, y per vertex (outline first, then inside points).",
+          "items": {
+            "type": "number"
+          }
+        },
+        "triangles": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "hull": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weights": {
+          "type": "array",
+          "description": "Per vertex: [joint, weight] pairs (≤ 4).",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "painted": {
+          "type": "boolean",
+          "description": "Weights were painted by hand: a re-fit keeps them."
+        }
+      },
+      "additionalProperties": false
+    },
+    "piece": {
+      "type": "object",
+      "required": ["name", "image", "joint"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "image": {
+          "type": "string",
+          "description": "Part image, relative to the character folder (parts/torso.png)."
+        },
+        "joint": {
+          "type": "string",
+          "description": "The joint it rides on (bendy: the first of two)."
+        },
+        "to": {
+          "type": "string",
+          "description": "Bendy pieces: the second joint it bends with."
+        },
+        "bones": {
+          "type": "array",
+          "description": "Bendy pieces over any chain or set of joints (a wing over 3 joints, a cape over the chest and both shoulders). The mesh is weighted to every listed joint, up to 4 per vertex. Wins over `to`.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "density": {
+          "type": "number",
+          "description": "Mesh density for bendy pieces: 1 is the default, 2 puts twice as many vertices across.",
+          "exclusiveMinimum": 0,
+          "maximum": 4
+        },
+        "box": {
+          "type": "array",
+          "description": "Opaque bounds on the canvas: x, y, width, height.",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "mesh": {
+          "$ref": "#/$defs/mesh"
+        },
+        "meshes": {
+          "type": "object",
+          "description": "Meshes by image, for pieces whose looks each have their own (imported rigs): a look whose image is listed uses that mesh instead of `mesh`. Never remeshed.",
+          "additionalProperties": {
+            "$ref": "#/$defs/mesh"
+          }
+        },
+        "color": {
+          "type": "string",
+          "description": "Setup colour the pictures are multiplied by (default white).",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "looks": {
+          "type": "object",
+          "description": "Alternate pictures by name (hand open / fist / grip, eyes shut, mouth shapes): name → image.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "look": {
+          "type": "string",
+          "description": "Look shown by default (omit for the piece's own image)."
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Not drawn unless a move or outfit shows a look."
+        },
+        "blend": {
+          "enum": ["normal", "additive", "multiply", "screen"]
+        },
+        "outfit": {
+          "type": "string",
+          "description": "Only drawn while this outfit is worn (a cape, a plume)."
+        },
+        "tint": {
+          "type": "string",
+          "description": "Tint mask: a greyscale picture (same canvas) of the parts that take an outfit's tint colour; white takes the full colour."
+        },
+        "rules": {
+          "type": "array",
+          "description": "Looks by rule (doc 20): the first rule whose `when` matches picks the look on every frame; a rule with no `when` always matches. Moves key a look only to override.",
+          "items": {
+            "type": "object",
+            "required": ["look"],
+            "properties": {
+              "when": {
+                "type": "string",
+                "description": "Clauses joined with ' and ': `angle <joint> <a>..<b>`, `bend <joint> <a>..<b>`, `near <joint> <joint> <px>`, `pinned <handle>`, `free <handle>`.",
+                "pattern": "^\\s*((angle|bend)\\s+\\S+\\s+-?\\d+(\\.\\d+)?\\.\\.-?\\d+(\\.\\d+)?|near\\s+\\S+\\s+\\S+\\s+\\d+(\\.\\d+)?|(pinned|free)\\s+\\S+)(\\s+and\\s+((angle|bend)\\s+\\S+\\s+-?\\d+(\\.\\d+)?\\.\\.-?\\d+(\\.\\d+)?|near\\s+\\S+\\s+\\S+\\s+\\d+(\\.\\d+)?|(pinned|free)\\s+\\S+))*\\s*$"
+              },
+              "look": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "shapes": {
+          "type": "object",
+          "description": "Shape keys by name (a cheek puff, a blink squash, a cape billow). Moves key them as `shapes: {\"piece.name\": [[frame, weight], …]}`.",
+          "additionalProperties": {
+            "$ref": "#/$defs/shape"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "dangle": {
+      "type": "object",
+      "required": ["name", "parent", "points"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "parent": {
+          "type": "string",
+          "description": "The joint it hangs from."
+        },
+        "points": {
+          "type": "array",
+          "description": "The line drawn along it, canvas pixels, root first.",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 2
+        },
+        "joints": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Joints along the line (default 3)."
+        },
+        "bones": {
+          "type": "array",
+          "description": "Existing joints it moves instead of making its own along the line (imported rigs).",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "preset": {
+          "enum": ["hair", "cloth", "tail", "ribbon", "heavy", "stiff"]
+        },
+        "pieces": {
+          "type": "array",
+          "description": "Pieces that bend along it (default: the pieces the line runs through).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "settings": {
+          "type": "object",
+          "description": "Overrides of the preset's numbers.",
+          "properties": {
+            "inertia": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "type": "number",
+              "minimum": 0
+            },
+            "damping": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "mass": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "gravity": {
+              "type": "number"
+            },
+            "wind": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "outfit": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "looks": {
+          "type": "object",
+          "description": "Piece → image this outfit shows instead (or a look name the piece has); `piece--look` keys redraw one of its looks (hand_f--fist).",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(--[a-z0-9_]+)?$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "dangles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Dangles that come with it: they only move and draw while it is worn."
+        },
+        "masks": {
+          "type": "object",
+          "description": "Piece → tint mask while worn (replaces the piece's own `tint`).",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tints": {
+          "type": "object",
+          "description": "Piece (or \"*\") → tint colour for its mask. An outfit with only tints is a colour variant to wear over another.",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "shape": {
+      "type": "object",
+      "description": "A shape key: how the piece's mesh changes at weight 1. Write a description; `mosim anim shape` works out `offsets`.",
+      "properties": {
+        "bulge": {
+          "type": "array",
+          "description": "Push vertices out from a canvas point: [x, y, radius, amount px].",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "pull": {
+          "type": "object",
+          "description": "Pull vertices toward a joint by a share of the way (0..1), fading over radius px.",
+          "required": ["joint", "amount"],
+          "properties": {
+            "joint": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "radius": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "squash": {
+          "type": "object",
+          "description": "Squash along an angle (degrees, canvas) around a point; amount 0.2 = 20% flatter.",
+          "required": ["angle", "amount"],
+          "properties": {
+            "angle": {
+              "type": "number"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "at": {
+              "$ref": "#/$defs/point"
+            }
+          },
+          "additionalProperties": false
+        },
+        "offsets": {
+          "type": "array",
+          "description": "Worked out by the builder: x, y per mesh vertex, canvas px.",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "handle": {
+      "type": "object",
+      "required": ["name", "joint"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "joint": {
+          "type": "string",
+          "description": "The joint the handle moves (a hand, a gun tip, the head)."
+        },
+        "chain": {
+          "type": "array",
+          "description": "One or two joints above `joint` that bend to reach (shoulder, elbow).",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "aim": {
+          "type": "boolean",
+          "description": "Turn `joint` to point at the goal instead of reaching (a gun, a head looking)."
+        },
+        "pin": {
+          "type": "boolean",
+          "description": "Pinned by default (feet)."
+        },
+        "in": {
+          "type": "string",
+          "description": "Default space for `to` goals."
+        },
+        "live": {
+          "type": "boolean",
+          "description": "The game can point it at a world point while playing (adds a `<name>.aim` joint and a reach)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "follow": {
+      "type": "object",
+      "required": ["name", "joints", "target"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "joints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Joints that copy the target."
+        },
+        "target": {
+          "type": "string"
+        },
+        "local": {
+          "type": "boolean",
+          "description": "Copy local channels instead of world."
+        },
+        "relative": {
+          "type": "boolean",
+          "description": "Add the target's change instead of matching it."
+        },
+        "offset": {
+          "type": "object",
+          "properties": {
+            "rotate": {
+              "type": "number"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "scaleX": {
+              "type": "number"
+            },
+            "scaleY": {
+              "type": "number"
+            },
+            "shearY": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "mix": {
+          "description": "How much it copies: one number (0..1) for everything, or per amount.",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "rotate": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "scaleX": {
+                  "type": "number"
+                },
+                "scaleY": {
+                  "type": "number"
+                },
+                "shearY": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "bodyPoint": {
+      "type": "object",
+      "required": ["name", "joint", "at"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "joint": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "rotate": {
+          "type": "number",
+          "description": "Direction in degrees (canvas, counter-clockwise from right)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "hitbox": {
+      "type": "object",
+      "required": ["name", "joint", "polygon"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "joint": {
+          "type": "string"
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 3,
+          "description": "Canvas points; `mosim anim hitbox` traces it from pieces."
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Pieces it was traced from."
+        }
+      },
+      "additionalProperties": false
+    },
+    "mask": {
+      "type": "object",
+      "required": ["name", "joint", "polygon", "from"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "joint": {
+          "type": "string"
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 3
+        },
+        "from": {
+          "type": "string",
+          "description": "First piece (draw order) shown only inside the polygon."
+        },
+        "end": {
+          "type": "string",
+          "description": "Last piece masked (default `from`)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "path": {
+      "type": "object",
+      "required": ["name", "joint", "points", "joints"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "joint": {
+          "type": "string",
+          "description": "The joint the line rides on."
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 2,
+          "description": "Canvas points the line runs smoothly through; `mosim anim path add --along <piece>` finds them."
+        },
+        "joints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Joints laid along the line, in order."
+        },
+        "closed": {
+          "type": "boolean",
+          "description": "The line comes back to its start (a tread)."
+        },
+        "rotate": {
+          "enum": ["tangent", "chain", "chainScale"],
+          "description": "tangent (default) turns joints along the line; chain points each at the next; chainScale also stretches it there."
+        },
+        "spacing": {
+          "enum": ["length", "fixed", "percent", "proportional"],
+          "description": "How joints are spaced: by their own lengths (default), fixed px, a share of the line, or the line shared by their lengths."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

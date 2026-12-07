@@ -1,0 +1,81 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "animation",
+  "name": "Animation",
+  "description": "Rigged 2D characters: paintings broken into pieces (cut along their lines, then drawn whole and clean by the art agent), joints, weighted meshes, wave idles, moves as key poses with spacing, feel, curves and beats, outfits and looks.",
+  "makes": "rigged 2D characters (heroes, enemies, NPCs that move): body, parts, outfits and moves",
+  "shows": "Animation tab",
+  "icon": "person-standing",
+  "group": "make",
+  "owns": [
+    ".mosim/characters/*/body.json",
+    ".mosim/characters/*/moves/**",
+    ".mosim/characters/*/parts/**",
+    ".mosim/characters/*/master.png",
+    ".mosim/characters/*/masters/**",
+    ".mosim/characters/*/scene.json",
+    ".mosim/characters/*/scene/**",
+    ".mosim/characters/*/style.json",
+    ".mosim/characters/*/takes/**",
+    ".mosim/characters/*/rig/**",
+    ".mosim/characters/profile.json"
+  ],
+  "direction": ["look", "feel"],
+  "jobs": {
+    "character": {
+      "name": "New character",
+      "description": "A whole character from words: a master painting the user approves, then its rig (parts cut, then drawn whole and clean by the art agent, with the rig kit), then the moves the game needs, every step checked at 1:1.",
+      "brief": ["target", "goldens"]
+    },
+    "rig": {
+      "name": "Rig from a painting",
+      "description": "Break a character's painting into pieces (cut along its lines, then drawn whole and clean by the art agent) with the rig kit, then joints, meshes and the idle; film it and check every part at 1:1.",
+      "brief": ["target", "goldens"]
+    },
+    "scene": {
+      "name": "Character scene",
+      "description": "Build a character's scene (its pieces planned over the master, drawn whole by the art agent from crops, placed back by the crop, checked for stack and holes) for the user to review in the Scene tab, fix what the user commented on it, or add another master (a pose or angle to animate from) with its own canvas.",
+      "brief": ["target", "goldens"]
+    },
+    "body": {
+      "name": "Fit a body",
+      "description": "Fit a template to the parts: joints, pieces, bendy pieces, dangles, stance. Check the test poses by looking at them.",
+      "brief": ["target", "usages"]
+    },
+    "move": {
+      "name": "New move",
+      "description": "A new move from words (\"a heavy overhead smash\"): block the poses, render, look, refine.",
+      "brief": ["target", "goldens"]
+    },
+    "set": {
+      "name": "Action set",
+      "description": "A full action set for a character in one session, every move passing the checks.",
+      "brief": ["target", "goldens"]
+    },
+    "polish": {
+      "name": "Polish",
+      "description": "Improve the selected range of a move: snap, arcs, overlap, beats. Change nothing outside it.",
+      "brief": ["target"]
+    },
+    "tweak": {
+      "name": "Tweak",
+      "description": "A number change (\"hit lasts 0.6 s\", \"slower idle\").",
+      "brief": ["target"]
+    },
+    "looks": {
+      "name": "Draw a look sheet",
+      "description": "Get a family of looks (hands, forearms, faces) drawn in one sheet: a request with the look sheet guide and the master, sent to the art agent; cut it back in and redraw only the cells the checks name.",
+      "brief": ["target", "goldens"]
+    },
+    "take": {
+      "name": "Move from video",
+      "description": "A move from a motion take: import the video, track it, block the move, then polish it from the contact sheet until the checks pass (or drop it and use the library).",
+      "brief": ["target", "goldens"]
+    },
+    "parts": {
+      "name": "Draw parts",
+      "description": "Get a character drawn as layered parts on one canvas in the template's stance, or a new outfit (\"a knight outfit\") that fits the body and its moves: a request with the guide and the master, sent to the art agent; then register and check.",
+      "brief": ["target", "goldens"]
+    }
+  }
+}

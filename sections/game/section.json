@@ -1,0 +1,67 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "game",
+  "name": "Game",
+  "description": "The game hub: Roadmap, Direction cards, recipes and goldens, and the game's docs.",
+  "makes": "the game's docs, Direction (taste) cards and their recipes, goldens and the roadmap",
+  "shows": "Game tab",
+  "icon": "compass",
+  "group": "game",
+  "owns": [
+    ".mosim/direction/**/*.md",
+    ".mosim/direction/recipes/**/*.recipe.json",
+    ".mosim/direction/goldens.json",
+    ".mosim/direction/brought.json",
+    ".mosim/roadmap.json",
+    ".mosim/releases/*/release.md",
+    "docs/**/*.md",
+    ".mosim/project.json",
+    ".mosim/skins/*/skin.md",
+    ".mosim/skins/*/look/look.md",
+    ".mosim/skins/game.json"
+  ],
+  "direction": ["pitch", "writing", "done"],
+  "jobs": {
+    "interview": {
+      "name": "Interview me",
+      "description": "Ask the user short questions and draft the brief and GDD from the answers.",
+      "brief": ["target", "docs", "checklist"]
+    },
+    "roadmap": {
+      "name": "Plan the game",
+      "description": "Write the roadmap from the decided docs, decisions and Direction: phases with their gate lines, then releases in order, each with a goal and its features.",
+      "brief": ["target", "docs"]
+    },
+    "write": {
+      "name": "Write docs",
+      "description": "Edit or extend one doc (world, economy, a GDD section) or a Direction card and its full direction.",
+      "brief": ["target", "docs"]
+    },
+    "direction": {
+      "name": "Write Direction",
+      "description": "Sort what the user brought into directions and recipes: write each card's full direction from the docs and references, its card in under 100 words and its skill line, and turn it into recipes (recipes.md), each with its board laid out as its page, asking when something can't be placed or goes against an earlier decision.",
+      "brief": ["target", "docs", "goldens"]
+    },
+    "compact": {
+      "name": "Compact Direction",
+      "description": "Shorten a card past 100 words; detail moves to its full direction.",
+      "brief": ["target"]
+    },
+    "explore": {
+      "name": "Explore options",
+      "description": "Round-based look or feel exploration: 1-3 options (an HTML key frame for look, a live page of the game's moments for feel); the pick writes the Look/Feel card, style anchors and the theme's first colours and fonts.",
+      "brief": ["target", "docs", "goldens"]
+    },
+    "skin": {
+      "name": "New skin",
+      "description": "Shape a new skin with the user in the Reskin tab, step by step: style options on the whole game first, then 2-3 options for one or two key things of each part (world, characters, props, screens, feel, text and story, sounds, pace), with every decision written in skin.md.",
+      "brief": ["target", "goldens", "docs"],
+      "direction": ["pitch", "look", "writing"]
+    },
+    "ready": {
+      "name": "Get the game ready",
+      "description": "Make the whole game show in Mosim by what the player sees, without moving anything out of the game: a Scenario for each screen and popup, then sort what Mosim finds into sections in .mosim/skins/game.json for the Reskin tab.",
+      "brief": ["docs"]
+    }
+  }
+}

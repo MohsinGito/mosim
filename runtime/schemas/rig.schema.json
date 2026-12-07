@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/rig.json",
+  "title": "Mosim shipped rig",
+  "description": "A rigged 2D character as the game plays it (doc 19): joints, pieces and looks, dangles, outfits, every move baked into reduced keys, beats as events and one packed atlas page. Written by Use in game to mosim/characters/<id>.rig.json from .mosim/characters/<id>/; never edit it by hand.",
+  "type": "object",
+  "required": ["format", "id", "fps", "joints", "pieces", "outfits", "dangles", "atlas", "moves"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": 1
+    },
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "fps": {
+      "type": "number",
+      "minimum": 1
+    },
+    "height": {
+      "type": "number",
+      "description": "Ground to the top of the body, art pixels."
+    },
+    "joints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "x", "y", "rotate"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "rotate": {
+            "type": "number"
+          },
+          "length": {
+            "type": "number"
+          },
+          "outfit": {
+            "const": true,
+            "description": "Only there while an outfit that brings it is worn."
+          }
+        }
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "joint"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "joint": {
+            "type": "string"
+          },
+          "look": {
+            "type": ["string", "null"]
+          },
+          "blend": {
+            "enum": ["normal", "additive", "multiply", "screen"]
+          },
+          "color": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Setup colour when not white (tint masks start hidden)."
+          }
+        }
+      }
+    },
+    "outfits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "looks"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "looks": {
+            "type": "object"
+          },
+          "joints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Joints it brings."
+          },
+          "dangles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Dangle joints it brings."
+          },
+          "tints": {
+            "type": "object",
+            "description": "Piece → rgba tint while worn.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        }
+      }
+    },
+    "dangles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["joint"],
+        "properties": {
+          "joint": {
+            "type": "string"
+          },
+          "outfit": {
+            "const": true
+          }
+        }
+      }
+    },
+    "atlas": {
+      "type": "object",
+      "required": ["width", "height", "image", "regions"],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^data:image/[a-z0-9.+-]+;base64,"
+        },
+        "regions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4
+          }
+        }
+      }
+    },
+    "moves": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["kind", "length", "joints"],
+        "properties": {
+          "kind": {
+            "enum": ["loop", "action", "reaction"]
+          },
+          "length": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fps": {
+            "type": "number"
+          },
+          "joints": {
+            "type": "object"
+          },
+          "looks": {
+            "type": "object"
+          },
+          "events": {
+            "type": "array"
+          },
+          "dangleWeight": {
+            "type": "number"
+          },
+          "colors": {
+            "type": "object",
+            "description": "Piece → rgba keys {n: 4, t, v}, linear.",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["n", "t", "v"]
+            }
+          },
+          "order": {
+            "type": "object",
+            "description": "Draw order (piece names) held from each time; null is the body's order.",
+            "required": ["t", "v"],
+            "properties": {
+              "t": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "v": {
+                "type": "array",
+                "items": {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "additive": {
+            "type": "boolean",
+            "description": "Plays on top of other moves, adding its change (breathing, flinch)."
+          }
+        }
+      }
+    }
+  }
+}

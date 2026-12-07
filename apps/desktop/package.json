@@ -1,0 +1,40 @@
+{
+  "name": "@mosim/desktop",
+  "productName": "Mosim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mosim: AI game engine editor",
+  "author": {
+    "name": "Mosim",
+    "email": "maintainers@mosim.dev"
+  },
+  "homepage": "https://github.com/mosim/mosim",
+  "main": "dist/main/index.js",
+  "exports": {
+    ".": "./dist/main/index.js",
+    "./bridge": {
+      "types": "./src/shared/bridge.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsc -p . && concurrently -k -n tsc,electron \"tsc -p . --watch --preserveWatchOutput\" \"wait-on http-get://127.0.0.1:7421 && nodemon\"",
+    "build": "tsc -p .",
+    "dist": "electron-builder --publish never",
+    "release": "node --env-file-if-exists=.env.release scripts/release.mjs",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1162.0",
+    "@types/node": "^22.20.5",
+    "concurrently": "^10.0.6",
+    "electron": "45.2.3",
+    "electron-builder": "^26.18.0",
+    "nodemon": "^3.1.14",
+    "typescript": "^7.0.2",
+    "wait-on": "^9.5.1",
+    "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

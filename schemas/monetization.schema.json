@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/monetization.json",
+  "title": "Mosim monetization catalog",
+  "description": "mosim/catalog/monetization.json: products, ad placements, triggers and rules. The game reads it through catalog.product(id), catalog.placement(id) and catalog.offerFor(context).",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "$schema": { "type": "string" },
+    "currency": { "type": "string", "description": "Default display currency, e.g. USD." },
+    "products": { "type": "array", "items": { "$ref": "#/$defs/product" } },
+    "placements": { "type": "array", "items": { "$ref": "#/$defs/placement" } },
+    "triggers": { "type": "array", "items": { "$ref": "#/$defs/trigger" } },
+    "rules": {
+      "type": "object",
+      "description": "Global rules: frequency caps, first-buy offers, quiet periods.",
+      "additionalProperties": true
+    },
+    "extra": {
+      "type": "object",
+      "description": "Game-specific fields (battle pass, VIP ladder), with a schema in .mosim/sections/monetization/schema/.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "catalogId": { "type": "string", "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$" },
+    "grant": {
+      "type": "object",
+      "required": ["item", "amount"],
+      "properties": {
+        "item": { "type": "string" },
+        "amount": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "product": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/catalogId" },
+        "name": { "type": "string" },
+        "type": { "enum": ["consumable", "non-consumable", "subscription"] },
+        "store": {
+          "type": "object",
+          "description": "Store product ids per store.",
+          "additionalProperties": { "type": "string" }
+        },
+        "price": {
+          "type": "object",
+          "properties": {
+            "tier": { "type": "integer", "minimum": 0 },
+            "usd": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "contents": { "type": "array", "items": { "$ref": "#/$defs/grant" } },
+        "limit": {
+          "type": "object",
+          "description": "Purchase limits, e.g. { perPlayer: 1 }.",
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
+        "screen": { "type": "string", "description": "Layout id that shows it." },
+        "extra": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "placement": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/catalogId" },
+        "type": { "enum": ["rewarded", "interstitial", "banner"] },
+        "reward": {
+          "anyOf": [
+            { "$ref": "#/$defs/grant" },
+            { "type": "array", "items": { "$ref": "#/$defs/grant" } }
+          ]
+        },
+        "cap": {
+          "type": "object",
+          "description": "Caps, e.g. { perDay: 5 }.",
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
+        "cooldown": { "type": "number", "minimum": 0, "description": "Seconds between shows." },
+        "screen": { "type": "string" },
+        "extra": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "trigger": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/catalogId" },
+        "offer": { "type": "string", "description": "A product or placement id." },
+        "when": {
+          "description": "The condition, as an event name or an object of conditions.",
+          "anyOf": [{ "type": "string" }, { "type": "object", "additionalProperties": true }]
+        },
+        "screen": { "type": "string" },
+        "priority": { "type": "integer" },
+        "cap": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
+      },
+      "additionalProperties": true
+    }
+  }
+}

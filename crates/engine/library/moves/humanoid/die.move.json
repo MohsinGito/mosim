@@ -1,0 +1,110 @@
+{
+  "name": "die",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "reaction",
+  "length": 30,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 3,
+      "role": "contact",
+      "spacing": "snap",
+      "chest": {
+        "turn": 20
+      },
+      "head": {
+        "turn": 20
+      },
+      "hip": {
+        "x": -3
+      }
+    },
+    {
+      "at": 12,
+      "role": "extreme",
+      "spacing": "smooth",
+      "hip": {
+        "y": -16,
+        "x": -4
+      },
+      "chest": {
+        "turn": 28
+      },
+      "head": {
+        "turn": 12
+      },
+      "hand.r": {
+        "to": [4, -4],
+        "in": "chest"
+      },
+      "hand.l": {
+        "to": [-12, 0],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 20,
+      "role": "down",
+      "spacing": "snap",
+      "root": {
+        "turn": 86,
+        "x": -8
+      },
+      "hip": {
+        "y": -10,
+        "x": -2
+      },
+      "chest": {
+        "turn": 6
+      },
+      "head": {
+        "turn": -6
+      },
+      "foot.l": {
+        "pin": false
+      },
+      "foot.r": {
+        "pin": false
+      }
+    },
+    {
+      "at": 23,
+      "role": "overshoot",
+      "spacing": "linear",
+      "root": {
+        "turn": 90,
+        "x": -9
+      },
+      "head": {
+        "turn": -12
+      }
+    },
+    {
+      "at": 30,
+      "role": "settle",
+      "spacing": "smooth",
+      "root": {
+        "turn": 88,
+        "x": -9
+      },
+      "head": {
+        "turn": -8
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 20,
+      "signal": "fall"
+    },
+    {
+      "at": 20,
+      "camera": 3,
+      "for": 5
+    }
+  ]
+}

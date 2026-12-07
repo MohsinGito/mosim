@@ -1,0 +1,32 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "design",
+  "name": "Design",
+  "description": "Design: the agent draws the game on the design board (a board like the release and session boards) for the user to see, point at and pick from; when the user says \"This is my game\", the docs, the Direction and its recipes are written from it.",
+  "makes": "the design board, then the game's docs, Direction and recipes from it",
+  "shows": "Design",
+  "icon": "layout-template",
+  "group": "game",
+  "owns": [
+    ".mosim/design/board/**",
+    ".mosim/direction/**/*.md",
+    ".mosim/direction/recipes/**/*.recipe.json",
+    "docs/**",
+    ".mosim/reference/*/feel-map.json"
+  ],
+  "direction": [],
+  "jobs": {
+    "board": {
+      "name": "Draw my game",
+      "description": "Draw the game on the design board as a map the user can see: the idea in the middle, branches for how it plays (real mockups joined by arrows), who you meet, where it happens, how it earns, and how it looks, feels, sounds and talks. What the user says or points at on the board comes back into this session.",
+      "brief": [],
+      "content": false
+    },
+    "docs": {
+      "name": "Write the docs",
+      "description": "Write the game's docs (brief, decisions, GDD, features, economy, world) from the design board, each linking the board items it comes from; then the Direction cards and their recipes. After a change to the board, update only what changed.",
+      "brief": [],
+      "content": false
+    }
+  }
+}

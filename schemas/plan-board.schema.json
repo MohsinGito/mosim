@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/plan-board.json",
+  "title": "Mosim board item",
+  "description": "One item on a board: .mosim/releases/<id>/plan/items/<item>.json (a release's plan board) or .mosim/boards/<session>/items/<item>.json (a session's board). The file's name is the item's id. Where it sits is in positions.json, written by the UI only. The other board files are in $defs.",
+  "$ref": "#/$defs/item",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "maxLength": 64,
+      "not": { "pattern": "\\.\\." }
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/]",
+      "not": { "pattern": "\\.\\.|^[a-zA-Z]+:" },
+      "description": "A file inside the board folder (mockups/boss.html, media/grab-1.png, sketches/s1.svg)."
+    },
+    "item": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "$schema": { "type": "string" },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "Optional: the file's name is the id."
+        },
+        "type": {
+          "enum": [
+            "note",
+            "text",
+            "mockup",
+            "image",
+            "sketch",
+            "voice",
+            "clip",
+            "card",
+            "question",
+            "arrow",
+            "group"
+          ]
+        },
+        "title": { "type": "string" },
+        "text": { "type": "string" },
+        "src": {
+          "$ref": "#/$defs/path",
+          "description": "Mockups: mockups/<id>.html or .svg. Images, clips and voice: media/<id>.<ext>. Sketches: sketches/<id>.svg."
+        },
+        "card": {
+          "enum": ["show", "steps", "made"],
+          "description": "Cards: which kind. Mosim draws it from `of` each time."
+        },
+        "of": {
+          "type": "string",
+          "pattern": "^[a-z]+:[^\\s]+$",
+          "description": "Cards: what it shows (moment:fight.hit, recipe:feel/run-attack, anything `mosim show` takes)."
+        },
+        "beside": {
+          "type": "string",
+          "pattern": "^clip:[^\\s]+$",
+          "description": "Show cards: a reference clip beside it (clip:<file>@<seconds>)."
+        },
+        "shows": {
+          "type": "string",
+          "pattern": "^[a-z]+:[^\\s]+$",
+          "description": "Mockups, images and sketches: the screen or thing it pictures (ui:dialogue). Tasks and checklist items naming that ref show this picture."
+        },
+        "by": { "enum": ["user", "agent"] },
+        "about": { "$ref": "#/$defs/id", "description": "Questions: the item it's about." },
+        "answers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Questions: answers to tap."
+        },
+        "answer": { "type": "string", "description": "Questions: what the user answered." },
+        "picked": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } },
+          "description": "Mockups: what the user picked in its choices (data-mosim-ask -> picked answers). Written by Mosim."
+        },
+        "from": { "$ref": "#/$defs/id", "description": "Arrows: where it starts." },
+        "to": { "$ref": "#/$defs/id", "description": "Arrows: where it ends." },
+        "relation": {
+          "enum": ["leads to", "becomes", "part of", "like this"],
+          "description": "Arrows: what kind of link it is."
+        },
+        "label": { "type": "string", "description": "Arrows: the user's own words on the line." },
+        "color": {
+          "enum": ["yellow", "pink", "blue", "green"],
+          "description": "Notes: its colour."
+        },
+        "size": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Width and height on the board; unset: the type's size (a mockup: its design size)."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Mockups: how much bigger or smaller the user made it (unset: 1)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "enum": ["mockup", "image", "sketch", "voice", "clip"] } }
+          },
+          "then": { "required": ["src"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "card" } } },
+          "then": { "required": ["card", "of"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "arrow" } } },
+          "then": { "required": ["from", "to"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "question" } } },
+          "then": { "required": ["text"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "positions": {
+      "type": "object",
+      "description": "positions.json: item id → [x, y] (written by the UI, and by `mosim board place`).",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "planned": {
+      "type": "object",
+      "description": "planned.json: item id → hash of the item when tasks were last made from the board (written by Mosim).",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "changes": {
+      "type": "array",
+      "description": "changes.json: what the planner proposes to change in the tasks after the board changed.",
+      "items": {
+        "type": "object",
+        "required": ["do", "title"],
+        "properties": {
+          "do": { "enum": ["add", "change", "drop", "tell"] },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The task it's about (none for add)."
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "why": {
+            "type": "string",
+            "description": "Why, in plain words (which board item it comes from)."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

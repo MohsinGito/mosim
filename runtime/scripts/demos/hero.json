@@ -1,0 +1,56 @@
+{
+  "id": "hero",
+  "name": "Hero",
+  "about": "The heroine's male counterpart: the same moves on the male player rig, physics hair and cloth, sword and staff looks.",
+  "keep": [],
+  "looks": [
+    {
+      "name": "Sword",
+      "wear": [
+        "body_0_M_01",
+        "body_100_M_01",
+        "hair_M_01",
+        "eye_M_01",
+        "brow_M_01",
+        "mouth_M_01",
+        "faceShape_M_01",
+        "pWeapon_100_G_001",
+        "sWeapon_11_G_003"
+      ],
+      "highlights": [
+        "100/idle_01",
+        "100/run_01",
+        "100/skill_04",
+        "100/block_01",
+        "100/hit_01",
+        "100/show_01",
+        "interactive/dance_100_17",
+        "100/die_01"
+      ]
+    },
+    {
+      "name": "Staff",
+      "wear": [
+        "body_0_M_01",
+        "body_200_M_01",
+        "hair_M_10",
+        "eye_M_01",
+        "brow_M_01",
+        "mouth_M_01",
+        "faceShape_M_01",
+        "pWeapon_200_G_002",
+        "sWeapon_21_G_002",
+        "backDecoration_01"
+      ],
+      "highlights": [
+        "200/idle_01",
+        "200/run_01",
+        "200/skill_01",
+        "200/hit_01",
+        "200/show_01",
+        "interactive/dance_200_17",
+        "200/die_01"
+      ]
+    }
+  ]
+}

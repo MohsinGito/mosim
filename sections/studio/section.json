@@ -1,0 +1,24 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "studio",
+  "name": "Studio",
+  "description": "Videos, ads and store screenshots captured from the game.",
+  "makes": "trailers, ads, store screenshots and other captures",
+  "shows": "Studio tab",
+  "icon": "clapperboard",
+  "group": "make",
+  "owns": [".mosim/studio/**"],
+  "direction": ["pitch", "look", "writing"],
+  "jobs": {
+    "tweak": {
+      "name": "Tweak",
+      "description": "Re-cut, re-caption or re-time an existing capture.",
+      "brief": ["target", "goldens"]
+    },
+    "create": {
+      "name": "Create",
+      "description": "Plan and make a new video, ad or screenshot set.",
+      "brief": ["target", "goldens", "docs"]
+    }
+  }
+}

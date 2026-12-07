@@ -1,0 +1,431 @@
+{
+  "id": "humanoid",
+  "name": "Humanoid",
+  "about": "Two arms, two legs, a head; side or three-quarter view facing right. `.r` is the near (front) side, `.l` the far (back) side.",
+  "unit": 100,
+  "joints": [
+    {
+      "name": "root",
+      "at": [0, 0]
+    },
+    {
+      "name": "hip",
+      "parent": "root",
+      "at": [0, 0.47]
+    },
+    {
+      "name": "chest",
+      "parent": "hip",
+      "at": [0, 0.6]
+    },
+    {
+      "name": "neck",
+      "parent": "chest",
+      "at": [0, 0.76]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "at": [0.01, 0.8],
+      "tip": [0.01, 1]
+    },
+    {
+      "name": "shoulder.l",
+      "parent": "chest",
+      "at": [-0.07, 0.73]
+    },
+    {
+      "name": "elbow.l",
+      "parent": "shoulder.l",
+      "at": [-0.1, 0.59]
+    },
+    {
+      "name": "hand.l",
+      "parent": "elbow.l",
+      "at": [-0.12, 0.46],
+      "tip": [-0.125, 0.41]
+    },
+    {
+      "name": "shoulder.r",
+      "parent": "chest",
+      "at": [0.07, 0.73]
+    },
+    {
+      "name": "elbow.r",
+      "parent": "shoulder.r",
+      "at": [0.1, 0.59]
+    },
+    {
+      "name": "hand.r",
+      "parent": "elbow.r",
+      "at": [0.12, 0.46],
+      "tip": [0.125, 0.41]
+    },
+    {
+      "name": "weapon.r",
+      "parent": "hand.r",
+      "at": [0.125, 0.44],
+      "tip": [0.13, 0.82]
+    },
+    {
+      "name": "thigh.l",
+      "parent": "hip",
+      "at": [-0.05, 0.45]
+    },
+    {
+      "name": "knee.l",
+      "parent": "thigh.l",
+      "at": [-0.055, 0.26]
+    },
+    {
+      "name": "foot.l",
+      "parent": "knee.l",
+      "at": [-0.06, 0.05],
+      "tip": [0, 0.01]
+    },
+    {
+      "name": "thigh.r",
+      "parent": "hip",
+      "at": [0.05, 0.45]
+    },
+    {
+      "name": "knee.r",
+      "parent": "thigh.r",
+      "at": [0.055, 0.26]
+    },
+    {
+      "name": "foot.r",
+      "parent": "knee.r",
+      "at": [0.06, 0.05],
+      "tip": [0.12, 0.01]
+    }
+  ],
+  "handles": [
+    {
+      "name": "hip",
+      "joint": "hip",
+      "body": true
+    },
+    {
+      "name": "chest",
+      "joint": "chest",
+      "body": true
+    },
+    {
+      "name": "head",
+      "joint": "head",
+      "body": true
+    },
+    {
+      "name": "hand.l",
+      "joint": "hand.l",
+      "chain": ["shoulder.l", "elbow.l"],
+      "in": "chest"
+    },
+    {
+      "name": "hand.r",
+      "joint": "hand.r",
+      "chain": ["shoulder.r", "elbow.r"],
+      "in": "chest"
+    },
+    {
+      "name": "foot.l",
+      "joint": "foot.l",
+      "chain": ["thigh.l", "knee.l"],
+      "in": "root",
+      "pin": true
+    },
+    {
+      "name": "foot.r",
+      "joint": "foot.r",
+      "chain": ["thigh.r", "knee.r"],
+      "in": "root",
+      "pin": true
+    },
+    {
+      "name": "weapon.r.tip",
+      "joint": "weapon.r",
+      "tip": true
+    }
+  ],
+  "chains": [
+    ["hip", "chest", "neck", "head"],
+    ["shoulder.l", "elbow.l", "hand.l"],
+    ["shoulder.r", "elbow.r", "hand.r", "weapon.r"],
+    ["thigh.l", "knee.l", "foot.l"],
+    ["thigh.r", "knee.r", "foot.r"]
+  ],
+  "stance": {
+    "hip": {
+      "y": -0.012
+    },
+    "thigh.l": {
+      "rotate": 7
+    },
+    "knee.l": {
+      "rotate": -12
+    },
+    "thigh.r": {
+      "rotate": 9
+    },
+    "knee.r": {
+      "rotate": -14
+    },
+    "shoulder.l": {
+      "rotate": -10
+    },
+    "elbow.l": {
+      "rotate": 14
+    },
+    "shoulder.r": {
+      "rotate": 12
+    },
+    "elbow.r": {
+      "rotate": 18
+    },
+    "chest": {
+      "rotate": -2
+    },
+    "head": {
+      "rotate": 2
+    }
+  },
+  "parts": [
+    {
+      "match": ["torso", "body", "chest", "shirt", "coat"],
+      "joint": "hip",
+      "to": "chest"
+    },
+    {
+      "match": ["pelvis", "hips", "belt", "skirt", "waist"],
+      "joint": "hip"
+    },
+    {
+      "match": ["neck"],
+      "joint": "neck"
+    },
+    {
+      "match": [
+        "head",
+        "hat",
+        "hood",
+        "helmet",
+        "face",
+        "eyes",
+        "eye",
+        "mouth",
+        "brow",
+        "nose",
+        "ear",
+        "mask",
+        "jaw"
+      ],
+      "joint": "head"
+    },
+    {
+      "match": ["upperarm", "upper_arm", "sleeve", "shoulder"],
+      "joint": "shoulder.{side}"
+    },
+    {
+      "match": ["forearm", "lowerarm", "lower_arm"],
+      "joint": "elbow.{side}"
+    },
+    {
+      "match": ["arm"],
+      "joint": "shoulder.{side}",
+      "to": "elbow.{side}"
+    },
+    {
+      "match": ["hand", "fist", "glove"],
+      "joint": "hand.{side}"
+    },
+    {
+      "match": ["thigh", "upperleg", "upper_leg"],
+      "joint": "thigh.{side}"
+    },
+    {
+      "match": ["shin", "calf", "lowerleg", "lower_leg"],
+      "joint": "knee.{side}"
+    },
+    {
+      "match": ["leg"],
+      "joint": "thigh.{side}",
+      "to": "knee.{side}"
+    },
+    {
+      "match": ["foot", "boot", "shoe"],
+      "joint": "foot.{side}"
+    },
+    {
+      "match": [
+        "katana",
+        "sword",
+        "weapon",
+        "staff",
+        "spear",
+        "axe",
+        "blade",
+        "wand",
+        "gun",
+        "bow"
+      ],
+      "joint": "weapon.r"
+    }
+  ],
+  "dangles": [
+    {
+      "match": ["scarf"],
+      "parent": "neck",
+      "preset": "cloth"
+    },
+    {
+      "match": ["cape", "cloak"],
+      "parent": "chest",
+      "preset": "cloth"
+    },
+    {
+      "match": ["hair", "ponytail", "braid"],
+      "parent": "head",
+      "preset": "hair"
+    },
+    {
+      "match": ["tail"],
+      "parent": "hip",
+      "preset": "tail"
+    },
+    {
+      "match": ["ribbon", "tassel", "sash"],
+      "parent": "hip",
+      "preset": "ribbon"
+    }
+  ],
+  "lookSheets": [
+    {
+      "name": "hands",
+      "about": "Hand poses, one picture each, drawn at the hand's own size and place: open, fist, weapon grip, pointing, relaxed, two-hand grip",
+      "joints": ["hand.{side}"],
+      "looks": ["fist", "grip", "point", "relaxed", "two_hand", "open_side"]
+    },
+    {
+      "name": "forearms",
+      "about": "Forearm and sleeve seen from three angles (rules pick one by the arm's angle)",
+      "joints": ["elbow.{side}"],
+      "looks": ["up", "side", "down"]
+    },
+    {
+      "name": "faces",
+      "about": "Eyes, brows and mouths for expressions and blinks",
+      "joints": ["head"],
+      "match": ["eye", "brow", "mouth", "face"],
+      "looks": ["shut", "happy", "angry", "hurt", "surprised"]
+    }
+  ],
+  "tests": [
+    {
+      "name": "wave",
+      "pose": {
+        "hand.r": {
+          "to": [14, 32],
+          "in": "chest",
+          "look": "open"
+        },
+        "head": {
+          "turn": 6
+        }
+      }
+    },
+    {
+      "name": "squat",
+      "pose": {
+        "hip": {
+          "y": -14,
+          "x": -3
+        },
+        "chest": {
+          "turn": -12
+        },
+        "hand.r": {
+          "to": [14, -4],
+          "in": "chest"
+        },
+        "hand.l": {
+          "to": [10, -2],
+          "in": "chest"
+        }
+      }
+    },
+    {
+      "name": "kick",
+      "pose": {
+        "foot.r": {
+          "to": [38, 30],
+          "in": "root",
+          "pin": false
+        },
+        "chest": {
+          "turn": 12
+        },
+        "hip": {
+          "x": -4
+        }
+      }
+    },
+    {
+      "name": "look back",
+      "pose": {
+        "head": {
+          "look": "back"
+        },
+        "chest": {
+          "turn": 8
+        }
+      }
+    },
+    {
+      "name": "jump",
+      "pose": {
+        "hip": {
+          "y": 16
+        },
+        "foot.l": {
+          "to": [-8, 22],
+          "in": "root",
+          "pin": false
+        },
+        "foot.r": {
+          "to": [10, 18],
+          "in": "root",
+          "pin": false
+        },
+        "hand.r": {
+          "to": [14, 26],
+          "in": "chest"
+        },
+        "hand.l": {
+          "to": [-12, 24],
+          "in": "chest"
+        }
+      }
+    },
+    {
+      "name": "swing",
+      "pose": {
+        "hand.r": {
+          "to": [24, -4],
+          "in": "chest"
+        },
+        "chest": {
+          "turn": -16
+        },
+        "hip": {
+          "x": 3,
+          "y": -4
+        },
+        "foot.r": {
+          "to": [12, 0],
+          "in": "root"
+        }
+      }
+    }
+  ]
+}

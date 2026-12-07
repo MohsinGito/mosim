@@ -1,0 +1,31 @@
+{
+  "name": "idle",
+  "template": "quadruped",
+  "fps": 30,
+  "kind": "loop",
+  "length": 80,
+  "feel": {
+    "overlap": 0.4
+  },
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready",
+      "spacing": "smooth"
+    },
+    {
+      "at": 40,
+      "role": "breakdown",
+      "spacing": "smooth",
+      "chest": {
+        "turn": 1.5
+      },
+      "head": {
+        "turn": -3
+      },
+      "tail.1": {
+        "rotate": -6
+      }
+    }
+  ]
+}

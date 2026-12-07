@@ -1,0 +1,19 @@
+{
+  "id": "top-down",
+  "name": "Top-down RPG",
+  "about": "Top-down action or adventure: moves per facing, facings that match each other.",
+  "template": "humanoid",
+  "facings": "4",
+  "actions": [
+    { "name": "idle", "kind": "loop", "length": [40, 90] },
+    { "name": "walk", "kind": "loop", "length": [16, 30] },
+    { "name": "attack", "kind": "action", "length": [14, 36] },
+    { "name": "hit", "kind": "reaction", "length": [10, 18] },
+    { "name": "die", "kind": "reaction", "length": [20, 40] }
+  ],
+  "targets": {
+    "windup": [3, 12],
+    "strike": [1, 5],
+    "contactBeat": true
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "build",
+  "name": "Build",
+  "description": "Build targets: what the game ships as, on which platform and store, and what Publish does. Agents fill targets, fix failed builds, make builds smaller, write store text, publish pipelines and CI; only the user signs and publishes.",
+  "makes": "build targets, store text, publish pipelines and CI",
+  "shows": "Build tab",
+  "icon": "package",
+  "group": "ship",
+  "owns": [".mosim/build/**", ".mosim/adapters/publish.ts", ".github/workflows/mosim.yml"],
+  "direction": ["pitch", "look", "responsive"],
+  "jobs": {
+    "setup": {
+      "name": "Set up target",
+      "description": "Fill a target file from Docs and Direction: name, id, orientation, the permissions or usage strings the code needs, the store's answers; request an icon from Art.",
+      "brief": ["target"]
+    },
+    "fix": {
+      "name": "Fix build",
+      "description": "A build failed: find the cause from the first error, the step, the target and the toolchain, and make the smallest fix. Mosim rebuilds after it.",
+      "brief": ["target"]
+    },
+    "optimize": {
+      "name": "Optimize",
+      "description": "From the size report and the budget: change the target's settings and list asset jobs, each with what it saves.",
+      "brief": ["target"]
+    },
+    "listing": {
+      "name": "Store listing",
+      "description": "Write the store's text per language within its character limits: title, descriptions, keywords, what's new, screenshot picks.",
+      "brief": ["target"]
+    },
+    "pipeline": {
+      "name": "Publish pipeline",
+      "description": "Write the target's publish pipeline from what the game has (stores, server, catalog, crash SDKs): the smallest one that ships, game-specific steps as game.fn in .mosim/adapters/publish.ts, every step able to dry-run.",
+      "brief": ["target"]
+    },
+    "ci": {
+      "name": "CI workflow",
+      "description": "Write the GitHub Actions workflow that builds every target headless and publishes on demand, with secrets from repository secrets.",
+      "brief": ["target"]
+    }
+  }
+}

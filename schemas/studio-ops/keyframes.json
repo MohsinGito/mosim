@@ -1,0 +1,143 @@
+{
+  "name": "Keys stay sorted; a key at the same time replaces it; the last removed drops the property",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "setKeyframe",
+      "clip": "a",
+      "prop": "transform.scale",
+      "key": {
+        "t": 2000000,
+        "value": 2,
+        "ease": "out"
+      }
+    },
+    {
+      "op": "setKeyframe",
+      "clip": "a",
+      "prop": "transform.scale",
+      "key": {
+        "t": 0,
+        "value": 1,
+        "ease": "linear"
+      }
+    },
+    {
+      "op": "setKeyframe",
+      "clip": "a",
+      "prop": "transform.scale",
+      "key": {
+        "t": 2000000,
+        "value": 3,
+        "ease": "hold"
+      }
+    },
+    {
+      "op": "setKeyframe",
+      "clip": "a",
+      "prop": "volume",
+      "key": {
+        "t": 0,
+        "value": 1,
+        "ease": "linear"
+      }
+    },
+    {
+      "op": "removeKeyframe",
+      "clip": "a",
+      "prop": "volume",
+      "t": 0
+    }
+  ],
+  "after": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000,
+            "keyframes": {
+              "transform.scale": [
+                {
+                  "t": 0,
+                  "value": 1,
+                  "ease": "linear"
+                },
+                {
+                  "t": 2000000,
+                  "value": 3,
+                  "ease": "hold"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  }
+}

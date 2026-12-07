@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/feel-profile.json",
+  "title": "Mosim feel profile",
+  "description": "mosim/feel/profile.json: global feel knobs. The runtime scales every sequence by them, so one change reaches every moment without editing each file.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "$schema": { "type": "string" },
+    "juice": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2,
+      "description": "Overall intensity: scales amplitudes (shake, punch, squash, flash, particles). 1 is as authored."
+    },
+    "shake": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Extra scale for shake layers."
+    },
+    "hitstop": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Scale for hit-stop and slow-mo durations."
+    },
+    "number": {
+      "enum": ["pop", "float", "punch", "plain"],
+      "description": "How damage and reward numbers appear."
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,5 @@
+[
+  { "id": "gold", "name": "Gold", "cap": 999999 },
+  { "id": "gems", "name": "Gems", "cap": 99999 },
+  { "id": "energy", "name": "Energy", "cap": 120 }
+]

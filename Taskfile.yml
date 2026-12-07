@@ -1,0 +1,98 @@
+# Optional shortcuts on top of the npm scripts (https://taskfile.dev). The npm scripts stay the
+# entry points: CI, the docs and agents use them, and none of them need Task installed.
+#
+# What Task adds: generated files rebuild only when their inputs change, and independent steps run
+# in parallel. Run `task` to list the tasks. Task keeps its checksums in `.task/` (gitignored).
+version: "3"
+
+tasks:
+  default:
+    cmds:
+      - "{{.TASK_EXE}} --list"
+    silent: true
+
+  start:desktop:
+    aliases: [desktop, d]
+    desc: Run the Mosim editor as the desktop app (core + Vite + Electron), same as `npm run dev`
+    cmds:
+      - npm run dev
+
+  start:web:
+    aliases: [web, w]
+    desc: Run the Mosim editor in the browser at http://localhost:7421, same as `npm run dev:web`
+    cmds:
+      - npm run dev:web
+
+  gen:lint:
+    desc: Rebuild crates/engine/src/checks/layout-lint.js when the runtime's layout engine or lint changes
+    cmds:
+      - npm run build:lint -w @mosim/runtime
+    sources:
+      - runtime/src/**/*.ts
+      - exclude: runtime/src/**/*.test.ts
+      - runtime/scripts/build-lint.ts
+      - runtime/package.json
+    generates:
+      - crates/engine/src/checks/layout-lint.js
+
+  gen:types:
+    desc: Regenerate apps/web/src/generated when Rust types change
+    cmds:
+      - npm run gen:types
+    sources:
+      - crates/**/*.rs
+      - Cargo.lock
+    generates:
+      - apps/web/src/generated/*.ts
+
+  gen:
+    desc: Bring every generated file up to date
+    deps: [gen:lint, gen:types]
+
+  build:web:
+    desc: Build the web UI when its sources (or the runtime it imports) change
+    cmds:
+      - npm run build -w @mosim/web
+    sources:
+      - apps/web/src/**/*
+      - apps/web/public/**/*
+      - apps/web/index.html
+      - apps/web/vite.config.ts
+      - apps/web/tsconfig*.json
+      - apps/web/package.json
+      - runtime/src/**/*
+      - exclude: "**/*.test.ts"
+    generates:
+      - apps/web/dist/index.html
+
+  build:core:
+    desc: Build the release core (cargo already skips unchanged work, so this always calls it)
+    cmds:
+      - cargo build --release -p mosim-cli
+
+  build:desktop:
+    desc: Compile the Electron main process when it changes
+    cmds:
+      - npm run build -w @mosim/desktop
+    sources:
+      - apps/desktop/src/**/*.ts
+      - apps/desktop/tsconfig.json
+    generates:
+      - apps/desktop/dist/**/*.js
+
+  build:
+    desc: Same result as `npm run build`, with the three builds in parallel
+    deps: [build:web, build:core, build:desktop]
+
+  lint:rust:
+    cmds:
+      - cargo fmt --all --check
+      - cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  lint:web:
+    cmds:
+      - npx biome check .
+
+  lint:
+    desc: Same checks as `npm run lint`, with Rust and Biome in parallel
+    deps: [lint:rust, lint:web]

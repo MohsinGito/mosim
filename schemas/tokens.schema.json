@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/tokens.json",
+  "title": "Mosim kit tokens",
+  "description": "mosim/kit/tokens.json: colours, fonts, text styles, spacing, radii, touch minimum and safe area. Sizes are at the design width.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "color": {
+      "type": "object",
+      "description": "Named colours as hex strings.",
+      "additionalProperties": { "$ref": "#/$defs/hex" }
+    },
+    "font": {
+      "type": "object",
+      "description": "Named font families.",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "text": {
+      "type": "object",
+      "description": "Text styles layouts reference with `style`.",
+      "additionalProperties": { "$ref": "#/$defs/textStyle" }
+    },
+    "space": {
+      "type": "array",
+      "description": "Spacing scale. Stack `gap` and `pad` index into it.",
+      "items": { "type": "number", "minimum": 0 }
+    },
+    "radius": {
+      "type": "object",
+      "description": "Named corner radii.",
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "touch": {
+      "type": "object",
+      "required": ["min"],
+      "properties": {
+        "min": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Smallest touch target side at the design width."
+        }
+      },
+      "additionalProperties": false
+    },
+    "safeArea": {
+      "type": "boolean",
+      "description": "Whether layouts must respect the device safe area."
+    },
+    "profile": {
+      "type": "object",
+      "description": "Global feel knobs (juice, shake scale, hit-stop scale, number style).",
+      "additionalProperties": true
+    },
+    "slices": {
+      "type": "object",
+      "description": "A game's own theme.json only: 9-slice insets per panel or button image, keyed by slice id (the slices schema)."
+    },
+    "design": {
+      "type": "object",
+      "description": "A game's own theme.json only: the screen size its screens are laid out for. `match` 0 follows the width, 1 the height.",
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "match": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "textStyle": {
+      "type": "object",
+      "required": ["font", "size", "min"],
+      "properties": {
+        "font": { "type": "string", "description": "A key of `font`." },
+        "size": { "type": "number", "exclusiveMinimum": 0 },
+        "min": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Smallest size this style may scale or shrink to."
+        },
+        "stroke": { "type": "number", "minimum": 0 },
+        "strokeColor": { "type": "string", "description": "A key of `color` or a hex string." },
+        "color": { "type": "string", "description": "A key of `color` or a hex string." },
+        "weight": {
+          "anyOf": [
+            { "type": "number", "minimum": 100, "maximum": 1000 },
+            { "enum": ["normal", "bold"] }
+          ]
+        },
+        "lineHeight": { "type": "number", "exclusiveMinimum": 0 },
+        "letterSpacing": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

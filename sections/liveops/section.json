@@ -1,0 +1,30 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "liveops",
+  "name": "Live ops",
+  "description": "The game's live panels: players, economy, events and the config the game reads.",
+  "makes": "live events, ops views and ops config",
+  "shows": "Live ops tab",
+  "icon": "activity",
+  "group": "run",
+  "owns": [".mosim/sections/liveops/**", ".mosim/adapters/liveops.ts", ".mosim/content/ops/**"],
+  "direction": ["code", "done"],
+  "jobs": {
+    "setup": {
+      "name": "Set up",
+      "description": "Write the liveops adapter and 2-4 starter views from the game's server code.",
+      "brief": ["target", "usages", "docs", "checklist"],
+      "task": "Set up live ops for this game. First look at what it already has for live ops: a server or backend, player accounts or saves, a database, analytics or telemetry events, remote config. If it has some, write the liveops adapter against them and 2-4 starter views, then test every function with `mosim ops check`. If it has none, don't build anything yet: tell the user in plain words what's missing (for example no server, no telemetry, no player data) and ask whether they want to add it so the Live ops tab can fill in."
+    },
+    "view": {
+      "name": "Add a view",
+      "description": "Add or change a view spec (Mosim blocks, in Mosim's look) and the adapter functions it calls.",
+      "brief": ["target", "usages", "lint"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked change to an ops config or view spec.",
+      "brief": ["target"]
+    }
+  }
+}

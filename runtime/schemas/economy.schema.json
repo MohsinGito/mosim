@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/economy.json",
+  "title": "Mosim economy data",
+  "description": "economy/*.json (doc 17): rows the game reads by id through `mosim.economy`. Each file holds one list named for the file (`currencies.json` → `currencies`). Known lists are currencies, sources, sinks, unlocks and tuning; any other list (`skus`) is read with `economy.rows(file)`. Rows may carry extra columns (a copied reference keeps its own); Mosim reads only the fields below. Lock writes these from a reference's tables (mapping) or from decided docs.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "source": {
+      "type": "string",
+      "description": "The intake source the rows were generated from (`sword-x-staff-xapk`), when copied."
+    },
+    "note": { "type": "string" },
+    "currencies": {
+      "type": "array",
+      "description": "What the player holds.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "kind": {
+            "description": "soft (earned freely), hard (scarce, often bought), energy (refills over time), xp, token (event or one system).",
+            "anyOf": [{ "enum": ["soft", "hard", "energy", "xp", "token"] }, { "type": "string" }]
+          },
+          "start": { "type": "number", "description": "Balance a new player starts with." },
+          "cap": {
+            "type": ["number", "null"],
+            "description": "Most a player can hold (energy, stacks)."
+          },
+          "icon": { "type": "string", "description": "Image path, as in layouts." }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Where currencies come from. Amounts as `gives: { gold: 50 }`, `currency` + `amount`, or columns named after currencies. Rows with the same id add up.",
+      "items": { "$ref": "#/$defs/flow" }
+    },
+    "sinks": {
+      "type": "array",
+      "description": "Where currencies go. Amounts as `costs: { gems: 10 }`, `currency` + `amount`, or columns named after currencies. Rows with the same id add up.",
+      "items": { "$ref": "#/$defs/flow" }
+    },
+    "unlocks": {
+      "type": "array",
+      "description": "What opens when, on a progress track the game passes (`economy.unlocked(id, { level })`).",
+      "items": {
+        "type": "object",
+        "required": ["id", "track", "at"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "track": {
+            "type": "string",
+            "description": "The progress counter: level, chapter, stars, day."
+          },
+          "at": { "type": "number", "description": "Opens when the track reaches this value." }
+        }
+      }
+    },
+    "tuning": {
+      "type": "array",
+      "description": "Named knobs that don't fit the other lists (`economy.tune(id, fallback)`).",
+      "items": {
+        "type": "object",
+        "required": ["id", "value"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "value": { "type": ["number", "boolean", "string"] },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "step": { "type": "number" },
+          "unit": { "type": "string" },
+          "group": {
+            "type": "string",
+            "description": "Where the knob shows in the tab (Combat, Spawning)."
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": { "id": { "type": ["string", "number"] } }
+    }
+  },
+  "$defs": {
+    "id": { "type": ["string", "number"] },
+    "amounts": {
+      "type": "object",
+      "description": "Currency id → amount.",
+      "additionalProperties": { "type": "number" }
+    },
+    "flow": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "gives": { "$ref": "#/$defs/amounts" },
+        "costs": { "$ref": "#/$defs/amounts" },
+        "currency": { "type": "string" },
+        "amount": { "type": "number" },
+        "curve": {
+          "type": "string",
+          "description": "Amounts come from economy/curves/<curve>.csv at the level the game passes: the column named for the currency, else the first value column."
+        },
+        "per": {
+          "description": "How often it happens, for the simulator: level, session, day, action, once, or a track name.",
+          "type": "string"
+        },
+        "times": { "type": "number", "description": "How many times per `per` (default 1)." }
+      }
+    }
+  }
+}

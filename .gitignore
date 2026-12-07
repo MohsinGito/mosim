@@ -1,5 +1,32 @@
+# Dependencies
 node_modules/
-ui/dist/
+
+# Build output
+target/
+/sweep.timestamp
+dist/
+release/
+!sections/release/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Env
 .env
-__pycache__/
+.env.*
+!.env.example
+!.env.*.example
+
+# OS / editors
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Task (Taskfile.yml) checksums
+.task/
+.fake-log

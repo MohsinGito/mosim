@@ -1,0 +1,20 @@
+{
+  "id": "prop",
+  "name": "Prop",
+  "about": "One posable piece (chests, doors, signs, plants, weapons on their own).",
+  "unit": 100,
+  "joints": [
+    { "name": "root", "at": [0, 0] },
+    { "name": "hip", "parent": "root", "at": [0, 0.02], "tip": [0, 1] }
+  ],
+  "handles": [{ "name": "hip", "joint": "hip", "body": true }],
+  "chains": [["hip"]],
+  "stance": {},
+  "parts": [{ "match": [""], "joint": "hip" }],
+  "dangles": [],
+  "tests": [
+    { "name": "squash", "pose": { "hip": { "scale": [1.15, 0.85] } } },
+    { "name": "tilt", "pose": { "hip": { "turn": 12 } } },
+    { "name": "hop", "pose": { "hip": { "y": 20 } } }
+  ]
+}

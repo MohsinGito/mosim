@@ -1,0 +1,38 @@
+{
+  "name": "idle",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "loop",
+  "length": 80,
+  "feel": {
+    "overlap": 0.4
+  },
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready",
+      "spacing": "smooth"
+    },
+    {
+      "at": 40,
+      "role": "breakdown",
+      "spacing": "smooth",
+      "hip": {
+        "y": -0.8
+      },
+      "chest": {
+        "turn": 1.5
+      },
+      "head": {
+        "turn": -1.5
+      },
+      "shoulder.r": {
+        "rotate": 14
+      },
+      "shoulder.l": {
+        "rotate": -12
+      }
+    }
+  ],
+  "beats": []
+}

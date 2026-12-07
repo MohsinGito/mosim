@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/states.json",
+  "title": "Mosim layout states",
+  "description": "*.states.json: named sample data for a layout, one entry per state. Every layout has `default`; add `long` (longest text, most items) so lint catches overflow.",
+  "type": "object",
+  "required": ["default"],
+  "properties": {
+    "$schema": { "type": "string" }
+  },
+  "propertyNames": {
+    "anyOf": [{ "const": "$schema" }, { "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" }]
+  },
+  "additionalProperties": {
+    "type": "object",
+    "description": "State data. Keys match the layout's @bindings. A string value `@repeat(n, path)` repeats an item."
+  }
+}

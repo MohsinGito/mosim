@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/sheets.json",
+  "title": "Mosim sprite sheets",
+  "description": "sheets.json in the content folder: which image is in which sprite sheet. Written by `mosim art pack`; don't edit by hand.",
+  "type": "object",
+  "required": ["folder", "sheets"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "folder": {
+      "type": "string",
+      "description": "The sheets folder, relative to the project root (public/assets/SpriteSheets)."
+    },
+    "sheets": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9_-]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["pages", "hash", "frames"],
+        "properties": {
+          "pages": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Page images in the sheets folder (ui.png, ui-2.png)."
+          },
+          "hash": { "type": "string", "description": "What it was packed from." },
+          "frames": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Images it holds, as content names them (ui/gem.png)."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "play",
+  "name": "Play",
+  "description": "Scene view and Game view: scenes, world actors and how they sit in the running game.",
+  "makes": "scenes, levels and world objects (props, pickups, obstacles); anything that animates is a character",
+  "shows": "Play tab",
+  "icon": "play",
+  "group": "play",
+  "owns": [
+    "**/*.actor.json",
+    "**/*.scene.json",
+    "**/*.scene.ts",
+    ".mosim/scenarios/**",
+    ".mosim/actions/**",
+    ".mosim/content/scenes/**/*.scene.json",
+    ".mosim/content/actors/**/*.actor.json"
+  ],
+  "direction": ["look", "code", "responsive"],
+  "jobs": {
+    "tweak": {
+      "name": "Tweak",
+      "description": "Change a selected node, actor or scene.",
+      "brief": ["target", "goldens", "usages"]
+    },
+    "create": {
+      "name": "Create",
+      "description": "Make a new scene or actor and wire it into code.",
+      "brief": ["target", "goldens", "usages", "docs"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked JSON change the inspector can't do directly.",
+      "brief": ["target"]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/project.json",
+  "title": "Mosim project",
+  "description": "A game's .mosim/project.json: name, engine, run and gate commands, design size, devices and folders.",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "minLength": 1, "description": "The game's display name." },
+    "engine": {
+      "enum": ["phaser", "three", "other"],
+      "default": "phaser",
+      "description": "Which runtime adapter the game uses."
+    },
+    "content": {
+      "type": "string",
+      "default": "mosim",
+      "description": "Folder (relative to the game root) holding shipped content."
+    },
+    "run": {
+      "type": "object",
+      "description": "Processes Mosim starts to run the game, by name (client, server, ...).",
+      "additionalProperties": { "$ref": "#/$defs/runTarget" }
+    },
+    "gate": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Commands that must all pass (typecheck, test, build). Run by Mosim after sessions."
+    },
+    "design": {
+      "type": "object",
+      "description": "Reference resolution and canvas-scaler match (doc 04).",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "match": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "description": "0 follows width, 1 follows height."
+        }
+      },
+      "additionalProperties": false
+    },
+    "devices": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true,
+      "description": "Device ids used by Game view and the UI linter: preset ids, or custom-<width>x<height>@<dpr> (CSS pixels)."
+    },
+    "assets": {
+      "type": "object",
+      "description": "The game's own asset folders, relative to the game root.",
+      "properties": {
+        "images": { "type": "string" },
+        "audio": { "type": "string" },
+        "models": { "type": "string" },
+        "sheets": {
+          "type": "string",
+          "description": "Sprite sheets packed from the images folder (default: SpriteSheets beside it)."
+        }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "docs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Extra docs agents may be pointed at (e.g. CLAUDE.md)."
+    }
+  },
+  "$defs": {
+    "runTarget": {
+      "type": "object",
+      "required": ["cmd"],
+      "properties": {
+        "cmd": { "type": "string", "minLength": 1 },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "url": { "type": "string" },
+        "cwd": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

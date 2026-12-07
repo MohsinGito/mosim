@@ -1,0 +1,21 @@
+{
+  "id": "fighting",
+  "name": "Fighting",
+  "about": "Side view fighter: every attack has startup (wind-up), active (strike) and recovery frames.",
+  "template": "humanoid",
+  "facings": "side",
+  "actions": [
+    { "name": "idle", "kind": "loop", "length": [30, 60] },
+    { "name": "walk", "kind": "loop", "length": [16, 30] },
+    { "name": "block", "kind": "reaction", "length": [6, 14] },
+    { "name": "hit", "kind": "reaction", "length": [10, 20] },
+    { "name": "attack_*", "kind": "action", "length": [14, 40], "count": 6 },
+    { "name": "die", "kind": "reaction", "length": [24, 45] }
+  ],
+  "targets": {
+    "windup": [3, 10],
+    "strike": [1, 4],
+    "contactHold": [2, 6],
+    "contactBeat": true
+  }
+}

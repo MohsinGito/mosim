@@ -1,0 +1,40 @@
+{
+  "$schema": "https://mosim.dev/schema/section.json",
+  "id": "monetization",
+  "name": "Monetization",
+  "description": "The catalog: products, ad placements, triggers and rules, and where each shows.",
+  "makes": "products, ad placements, offers and purchase flows",
+  "shows": "Monetization tab",
+  "icon": "gem",
+  "group": "run",
+  "owns": [".mosim/content/catalog/monetization.json", ".mosim/sections/monetization/**"],
+  "direction": ["pitch", "ui", "writing"],
+  "jobs": {
+    "setup": {
+      "name": "Set up",
+      "description": "Find how the game makes money (purchases, ads, offers) and build this tab for it.",
+      "brief": ["target", "usages", "docs"],
+      "task": "Set up Monetization for this game. First look at how it makes money today: in-app purchases, ads, offers, a store screen, and any sales or ad numbers it records. If it has some: on @mosim/runtime, fill the catalog from the code; otherwise write .mosim/adapters/monetization.ts over the game's own files and backend, with actions for what the user may change, and add a view or two (view specs, see the mosim-liveops skill) that show it at a glance. If the game records sales or ad numbers, export `overview()` from the adapter with the headline numbers. Behaviour must not change. If it has none, don't build anything yet: tell the user in plain words what's missing and ask whether they want to add it."
+    },
+    "page": {
+      "name": "Custom page",
+      "description": "The user asked for a page of their own on this tab: design it (views/<id>.html) and the adapter functions it calls, in Mosim's look unless they ask for another.",
+      "brief": ["target", "usages", "docs"]
+    },
+    "tweak": {
+      "name": "Tweak",
+      "description": "Change prices, contents, caps or triggers.",
+      "brief": ["target", "usages"]
+    },
+    "create": {
+      "name": "Create",
+      "description": "Add a product, placement or offer with its catalog entry, screen and code wiring.",
+      "brief": ["target", "usages", "goldens", "lint"]
+    },
+    "edit": {
+      "name": "Data edit",
+      "description": "A schema-checked change to the catalog.",
+      "brief": ["target"]
+    }
+  }
+}

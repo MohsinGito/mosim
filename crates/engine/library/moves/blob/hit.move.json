@@ -1,0 +1,55 @@
+{
+  "name": "hit",
+  "template": "blob",
+  "fps": 30,
+  "kind": "reaction",
+  "length": 15,
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 2,
+      "role": "contact",
+      "spacing": "snap",
+      "hip": {
+        "scale": [1.25, 0.78],
+        "x": -4
+      },
+      "chest": {
+        "turn": 12
+      }
+    },
+    {
+      "at": 6,
+      "role": "overshoot",
+      "spacing": "smooth",
+      "hip": {
+        "scale": [0.9, 1.12]
+      },
+      "chest": {
+        "turn": -4
+      }
+    },
+    {
+      "at": 15,
+      "role": "settle",
+      "spacing": "smooth",
+      "hip": {
+        "scale": [1, 1],
+        "x": 0
+      },
+      "chest": {
+        "turn": 0
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 1,
+      "flash": "#ffffff",
+      "for": 4
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/flows.json",
+  "title": "Mosim UI flows",
+  "description": "mosim/ui/flows.json: ordered screens and states the player goes through (buy gems: shop, confirm, reward).",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" }
+  },
+  "additionalProperties": { "$ref": "#/$defs/flow" },
+  "$defs": {
+    "flow": {
+      "type": "object",
+      "required": ["steps"],
+      "properties": {
+        "name": { "type": "string", "description": "Shown in the UI gallery (\"Buy gems\")." },
+        "description": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*(@[A-Za-z0-9._-]+)?$",
+                "description": "`shop` or `shop@long`."
+              },
+              {
+                "type": "object",
+                "required": ["ui"],
+                "properties": {
+                  "ui": { "type": "string" },
+                  "state": { "type": "string" },
+                  "note": {
+                    "type": "string",
+                    "description": "What the player does here (\"taps Buy\")."
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

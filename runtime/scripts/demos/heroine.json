@@ -1,0 +1,72 @@
+{
+  "id": "heroine",
+  "name": "Heroine",
+  "about": "A shipped-quality mobile RPG hero: one rig for sword and staff, physics hair and cloth, swappable outfits and every move from idle to skills, emotes and life at home.",
+  "keep": [
+    "body_0_F_002",
+    "body_0_F_003",
+    "body_0_F_010",
+    "body_100_F_02",
+    "body_100_F_03",
+    "body_200_F_02",
+    "body_200_F_03",
+    "hair_F_02",
+    "hair_F_05",
+    "eye_F_02",
+    "mouth_F_02",
+    "sWeapon_12_G_001",
+    "sWeapon_22_G_002",
+    "tail_G_01",
+    "performFace"
+  ],
+  "looks": [
+    {
+      "name": "Sword",
+      "wear": [
+        "body_0_F_01",
+        "body_100_F_01",
+        "hair_F_01",
+        "eye_F_01",
+        "brow_F_01",
+        "mouth_F_01",
+        "faceShape_F_01",
+        "pWeapon_100_G_001",
+        "sWeapon_11_G_003"
+      ],
+      "highlights": [
+        "100/idle_01",
+        "100/run_01",
+        "100/skill_04",
+        "100/block_01",
+        "100/hit_01",
+        "100/show_01",
+        "interactive/dance_100_17",
+        "100/die_01"
+      ]
+    },
+    {
+      "name": "Staff",
+      "wear": [
+        "body_0_F_01",
+        "body_200_F_01",
+        "hair_F_10",
+        "eye_F_01",
+        "brow_F_01",
+        "mouth_F_01",
+        "faceShape_F_01",
+        "pWeapon_200_G_002",
+        "sWeapon_21_G_002",
+        "backDecoration_01"
+      ],
+      "highlights": [
+        "200/idle_01",
+        "200/run_01",
+        "200/skill_01",
+        "200/hit_01",
+        "200/show_01",
+        "interactive/dance_200_17",
+        "200/die_01"
+      ]
+    }
+  ]
+}

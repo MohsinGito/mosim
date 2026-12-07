@@ -1,0 +1,39 @@
+{
+  "id": "blob",
+  "name": "Blob",
+  "about": "A squashy body with a face (slimes, jellies, ghosts). Moves are squash, stretch and lean.",
+  "unit": 100,
+  "joints": [
+    { "name": "root", "at": [0, 0] },
+    { "name": "hip", "parent": "root", "at": [0, 0.02] },
+    { "name": "chest", "parent": "hip", "at": [0, 0.5], "tip": [0, 1] },
+    { "name": "head", "parent": "chest", "at": [0.06, 0.55], "tip": [0.06, 0.8] }
+  ],
+  "handles": [
+    { "name": "hip", "joint": "hip", "body": true },
+    { "name": "chest", "joint": "chest", "body": true },
+    { "name": "head", "joint": "head", "body": true }
+  ],
+  "chains": [["hip", "chest", "head"]],
+  "stance": {},
+  "parts": [
+    { "match": ["body", "blob", "slime", "bubble"], "joint": "hip", "to": "chest" },
+    { "match": ["eyes", "eye", "mouth", "face", "crown", "hat"], "joint": "head" }
+  ],
+  "dangles": [{ "match": ["drip", "antenna", "sprout"], "parent": "chest", "preset": "ribbon" }],
+  "lookSheets": [
+    {
+      "name": "faces",
+      "about": "Eyes and mouths for expressions and blinks",
+      "joints": ["hip", "chest", "head"],
+      "match": ["eye", "mouth", "face", "brow"],
+      "looks": ["shut", "happy", "angry", "hurt", "surprised"]
+    }
+  ],
+  "tests": [
+    { "name": "squash", "pose": { "hip": { "scale": [1.25, 0.75] } } },
+    { "name": "stretch", "pose": { "hip": { "scale": [0.8, 1.3] } } },
+    { "name": "lean", "pose": { "chest": { "turn": -20 } } },
+    { "name": "hop", "pose": { "hip": { "y": 24, "scale": [0.9, 1.15] } } }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "idle",
+  "template": "flyer",
+  "fps": 30,
+  "kind": "loop",
+  "length": 20,
+  "poses": [
+    {
+      "at": 0,
+      "role": "up",
+      "spacing": "smooth",
+      "wing.l": {
+        "rotate": -40
+      },
+      "wing.r": {
+        "rotate": 40
+      },
+      "hip": {
+        "y": -2
+      }
+    },
+    {
+      "at": 10,
+      "role": "down",
+      "spacing": "smooth",
+      "wing.l": {
+        "rotate": 45
+      },
+      "wing.r": {
+        "rotate": -45
+      },
+      "hip": {
+        "y": 3
+      }
+    }
+  ]
+}

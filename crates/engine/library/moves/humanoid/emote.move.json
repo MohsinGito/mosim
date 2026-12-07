@@ -1,0 +1,78 @@
+{
+  "name": "emote",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "action",
+  "length": 40,
+  "feel": {
+    "overlap": 0.5
+  },
+  "poses": [
+    {
+      "at": 0,
+      "role": "ready"
+    },
+    {
+      "at": 6,
+      "role": "anticipation",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [6, 18],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 11,
+      "role": "extreme",
+      "spacing": "snap",
+      "hand.r": {
+        "to": [14, 32],
+        "in": "chest",
+        "look": "open"
+      },
+      "head": {
+        "turn": 6
+      }
+    },
+    {
+      "at": 17,
+      "role": "breakdown",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [22, 28],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 23,
+      "role": "breakdown",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [12, 32],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 29,
+      "role": "breakdown",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [22, 28],
+        "in": "chest"
+      }
+    },
+    {
+      "at": 38,
+      "role": "settle",
+      "spacing": "smooth",
+      "hand.r": {
+        "to": [14, -12],
+        "in": "chest"
+      },
+      "head": {
+        "turn": 0
+      }
+    }
+  ],
+  "beats": []
+}

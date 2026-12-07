@@ -1,31 +1,31 @@
 {
-  "name": "klin",
+  "name": "mosim",
+  "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "bin": {
-    "klin": "bin/klin"
+  "description": "Mosim: AI game engine editor",
+  "workspaces": [
+    "apps/*",
+    "runtime"
+  ],
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
-    "dev": "vite --config ui/vite.config.ts",
-    "build": "vite build --config ui/vite.config.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.700.0",
-    "@aws-sdk/lib-dynamodb": "^3.700.0",
-    "@xterm/addon-fit": "^0.11.0",
-    "@xterm/addon-webgl": "^0.19.0",
-    "@xterm/xterm": "^6.0.0",
-    "dockview-core": "^4.0.0",
-    "playwright-core": "^1.50.0",
-    "sharp": "^0.35.4",
-    "vite": "^7.3.6"
+    "setup": "bash scripts/setup.sh",
+    "dev": "cargo build -p mosim-cli && concurrently -k -n web,desktop -c cyan,magenta \"npm run dev -w @mosim/web\" \"npm run dev -w @mosim/desktop\"",
+    "dev:web": "cargo build -p mosim-cli && node scripts/sign-dev.mjs && concurrently -k -n core,web -c yellow,cyan \"cargo run -p mosim-cli -- serve --no-web\" \"npm run dev -w @mosim/web\"",
+    "build": "npm run build -w @mosim/web && cargo build --release -p mosim-cli && npm run build -w @mosim/desktop",
+    "dist": "npm run build && npm run dist -w @mosim/desktop",
+    "release": "npm run release -w @mosim/desktop --",
+    "test": "cargo nextest run --workspace && npm run test --workspaces --if-present",
+    "lint": "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && biome check .",
+    "format": "cargo fmt --all && biome check --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "gen:types": "cargo test --workspace --lib export_bindings"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "@types/node": "^22.20.2",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "@biomejs/biome": "^2.6.5",
+    "concurrently": "^10.0.6",
+    "typescript": "^7.0.2"
   }
 }

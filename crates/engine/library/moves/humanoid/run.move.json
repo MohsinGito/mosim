@@ -1,0 +1,147 @@
+{
+  "name": "run",
+  "template": "humanoid",
+  "fps": 30,
+  "kind": "loop",
+  "length": 20,
+  "feel": {
+    "overlap": 0.3
+  },
+  "poses": [
+    {
+      "at": 0,
+      "role": "contact",
+      "spacing": "linear",
+      "hip": {
+        "y": -2
+      },
+      "chest": {
+        "turn": -12
+      },
+      "foot.l": {
+        "pin": false
+      },
+      "foot.r": {
+        "pin": false
+      },
+      "thigh.r": {
+        "rotate": 32
+      },
+      "knee.r": {
+        "rotate": -12
+      },
+      "thigh.l": {
+        "rotate": -30
+      },
+      "knee.l": {
+        "rotate": -70
+      },
+      "shoulder.r": {
+        "rotate": -35
+      },
+      "elbow.r": {
+        "rotate": 70
+      },
+      "shoulder.l": {
+        "rotate": 30
+      },
+      "elbow.l": {
+        "rotate": 50
+      }
+    },
+    {
+      "at": 5,
+      "role": "down",
+      "spacing": "smooth",
+      "hip": {
+        "y": -5
+      },
+      "thigh.r": {
+        "rotate": 4
+      },
+      "knee.r": {
+        "rotate": -30
+      },
+      "thigh.l": {
+        "rotate": 0
+      },
+      "knee.l": {
+        "rotate": -100
+      },
+      "shoulder.r": {
+        "rotate": 0
+      },
+      "shoulder.l": {
+        "rotate": 0
+      }
+    },
+    {
+      "at": 10,
+      "role": "contact",
+      "spacing": "smooth",
+      "hip": {
+        "y": -2
+      },
+      "thigh.l": {
+        "rotate": 32
+      },
+      "knee.l": {
+        "rotate": -12
+      },
+      "thigh.r": {
+        "rotate": -30
+      },
+      "knee.r": {
+        "rotate": -70
+      },
+      "shoulder.l": {
+        "rotate": -35
+      },
+      "elbow.l": {
+        "rotate": 70
+      },
+      "shoulder.r": {
+        "rotate": 30
+      },
+      "elbow.r": {
+        "rotate": 50
+      }
+    },
+    {
+      "at": 15,
+      "role": "down",
+      "spacing": "smooth",
+      "hip": {
+        "y": -5
+      },
+      "thigh.l": {
+        "rotate": 4
+      },
+      "knee.l": {
+        "rotate": -30
+      },
+      "thigh.r": {
+        "rotate": 0
+      },
+      "knee.r": {
+        "rotate": -100
+      },
+      "shoulder.r": {
+        "rotate": 0
+      },
+      "shoulder.l": {
+        "rotate": 0
+      }
+    }
+  ],
+  "beats": [
+    {
+      "at": 0,
+      "signal": "step"
+    },
+    {
+      "at": 10,
+      "signal": "step"
+    }
+  ]
+}

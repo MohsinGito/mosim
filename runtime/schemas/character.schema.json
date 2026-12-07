@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/character.json",
+  "title": "Mosim character",
+  "description": "A 2D (sprite sheet), rigged 2D (body.json + moves, doc 19), imported rig (demos, read from Spine files) or 3D (glTF) character and its clips. Lives in .mosim/characters/<id>/character.json; \"Use in game\" copies the runtime part to mosim/characters/<id>.character.json so actors can use it.",
+  "type": "object",
+  "required": ["id", "dim", "source"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "name": { "type": "string" },
+    "dim": { "enum": ["2d", "3d", "rig", "rig-import"] },
+    "use": {
+      "enum": ["character", "creature", "prop", "ui", "fx"],
+      "description": "Which group the Animation tab lists it under. Missing means character; creature (older files) is listed with characters. Rigs get one from their template when created."
+    },
+    "source": {
+      "type": "string",
+      "description": "The sheet, body or model file. 2D: a sprite sheet image; rig: body.json (in the character folder); rig-import: the Spine 4.2 skeleton JSON beside its .atlas and images/ (in the character folder); 3D: a .glb/.gltf. Relative to the asset folder for its kind."
+    },
+    "frame": {
+      "type": "object",
+      "description": "2D sprite sheets: the size of one frame in source pixels.",
+      "required": ["w", "h"],
+      "properties": {
+        "w": { "type": "integer", "minimum": 1 },
+        "h": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "fps": { "type": "number", "minimum": 1, "description": "2D default frame rate." },
+    "scale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "3D: uniform scale fix. Rig: world units per art pixel in 3D games (default 0.01)."
+    },
+    "forward": { "enum": ["+z", "-z", "+x", "-x"], "description": "3D: the axis the model faces." },
+    "clips": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/clip" }
+    },
+    "rig": {
+      "type": "string",
+      "description": "Rig characters, shipped file only: the baked rig the game plays (characters/<id>.rig.json, written by Use in game)."
+    },
+    "moves": {
+      "type": "array",
+      "description": "Rig characters: the moves, written by Mosim from moves/*.move.json (names, lengths and beats the game and the index read).",
+      "items": { "$ref": "#/$defs/moveSummary" }
+    },
+    "demo": {
+      "type": "string",
+      "description": "Characters copied from a Mosim demo: the demo's id. Demo characters can't be used in game."
+    },
+    "wear": {
+      "type": "array",
+      "description": "Imported rig characters: the outfits (skins) worn together, in order.",
+      "items": { "type": "string" }
+    },
+    "physics": {
+      "type": "object",
+      "description": "Imported rig characters: feel of every dangle (hair, cloth, tails).",
+      "properties": {
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "1 is as authored; higher is heavier, slower to follow."
+        },
+        "wind": { "type": "number", "minimum": -10, "maximum": 10 },
+        "gravity": { "type": "number", "minimum": -10, "maximum": 10 }
+      },
+      "additionalProperties": false
+    },
+    "notes": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "moveSummary": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "enum": ["loop", "action", "reaction"] },
+        "frames": { "type": "integer", "minimum": 1 },
+        "fps": { "type": "number", "minimum": 1 },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at"],
+            "properties": {
+              "at": { "type": "number" },
+              "moment": { "type": "string" },
+              "sound": { "type": "string" },
+              "fx": { "type": "string" },
+              "signal": { "type": "string" }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "clip": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "from": {
+          "type": "string",
+          "description": "The clip's name in the source file, when renamed here."
+        },
+        "frames": {
+          "type": "array",
+          "description": "2D: first and last frame index in the sheet.",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "loop": { "type": "boolean" },
+        "speed": { "type": "number", "exclusiveMinimum": 0 },
+        "hidden": {
+          "type": "boolean",
+          "description": "Imported rig characters: left out of the move list."
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["moment"],
+            "properties": {
+              "frame": { "type": "integer", "minimum": 0 },
+              "time": { "type": "number", "minimum": 0 },
+              "moment": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

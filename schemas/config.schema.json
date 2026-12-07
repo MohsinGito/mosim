@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/config.json",
+  "title": "Mosim config",
+  "description": "mosim/config/<id>.json (doc 18): the values one system of the game is tuned by, read by id with `config.use(id)` / `config.get('id.path')`. `values` is free-shaped; `knobs` is optional editor metadata keyed by path (`jump.height`, `waves[*].count`); `presets` are named partial overrides. Production builds bundle `values` and `presets` only.",
+  "type": "object",
+  "required": ["values"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "Equal to the file name. No dots: `config.get('player.jump.height')` reads `player`."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content format version (doc 25 C4). Missing means 1. Mosim upgrades older files when it loads them."
+    },
+    "name": { "type": "string", "description": "The system in player words (`Player`)." },
+    "says": {
+      "type": "string",
+      "description": "One sentence: what this system is for the player."
+    },
+    "see": {
+      "type": "string",
+      "description": "A scenario id where these knobs show, for knobs that don't name their own."
+    },
+    "values": {
+      "type": "object",
+      "description": "The values, in whatever shape fits the game: numbers, booleans, strings, colours, [x, y] vectors, nested objects and lists of records."
+    },
+    "knobs": {
+      "type": "object",
+      "description": "Metadata by path (`jump.height`; `waves[*].count` for every row of a list). Every field is optional: a value with no entry still shows, with an inferred control.",
+      "additionalProperties": { "$ref": "#/$defs/knob" }
+    },
+    "presets": {
+      "type": "object",
+      "description": "Named partial overrides: `{ \"Easy\": { \"maxHp\": 8 } }`, keyed by path.",
+      "additionalProperties": { "type": "object" }
+    }
+  },
+  "$defs": {
+    "knob": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "description": "Label in player words." },
+        "says": { "type": "string", "description": "One sentence: what it does for the player." },
+        "low": { "type": "string", "description": "What the low end feels like (`heavy`)." },
+        "high": { "type": "string", "description": "What the high end feels like (`floaty`)." },
+        "min": { "type": "number", "description": "Lowest allowed value (a check)." },
+        "max": { "type": "number", "description": "Highest allowed value (a check)." },
+        "step": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "type": "string", "description": "`px`, `ms`, `s`, `%`…" },
+        "view": {
+          "enum": ["slider", "toggle", "choice", "color", "vector", "curve", "table", "text"],
+          "description": "The control. Inferred from the value when absent."
+        },
+        "options": {
+          "type": "array",
+          "items": { "type": ["string", "number"] },
+          "description": "Choices for a `choice`."
+        },
+        "key": {
+          "type": "boolean",
+          "description": "One of the game's 5–10 headline knobs."
+        },
+        "advanced": {
+          "type": "boolean",
+          "description": "Hidden under More: internals a designer rarely touches."
+        },
+        "see": { "type": "string", "description": "A scenario id: where you can see it change." },
+        "apply": {
+          "enum": ["live", "scene", "restart"],
+          "description": "live (default), scene (restart the scene) or restart (reload the game)."
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Extra words for search (`floaty`, `air`)."
+        }
+      }
+    }
+  }
+}

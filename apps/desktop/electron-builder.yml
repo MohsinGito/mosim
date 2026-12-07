@@ -1,0 +1,50 @@
+# https://www.electron.build/configuration
+appId: dev.mosim.app
+productName: Mosim
+copyright: Copyright © 2026 Mosim
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - "!dist/**/*.map"
+  - package.json
+asar: true
+npmRebuild: false
+# Built web UI (apps/web/dist), served to the window from app://mosim/.
+extraResources:
+  - from: ../web/dist
+    to: web
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+# Update feed for electron-updater. Installed apps keep this URL forever, so it must be a domain we
+# control (point it at the R2 bucket's public custom domain). `npm run release` uploads to it.
+publish:
+  provider: generic
+  url: https://updates.mosim.dev
+
+# The Rust core is bundled per platform from `cargo build --release -p mosim-cli`.
+mac:
+  # The updater installs from the zip. The dmg is for first-time downloads.
+  target: [dmg, zip]
+  category: public.app-category.developer-tools
+  extraResources:
+    - from: ../../target/release/mosim
+      to: bin/mosim
+win:
+  target: [nsis]
+  extraResources:
+    - from: ../../target/release/mosim.exe
+      to: bin/mosim.exe
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  # Distinct from the `mosim` CLI binary (and from the scoped npm package name).
+  executableName: mosim-desktop
+  target: [AppImage, deb]
+  category: Development
+  maintainer: Mosim <maintainers@mosim.dev>
+  extraResources:
+    - from: ../../target/release/mosim
+      to: bin/mosim

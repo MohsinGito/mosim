@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Dev launcher for this repo. Link it onto your PATH once:
+#   ln -s "$PWD/scripts/mosim" ~/.local/bin/mosim
+#
+#   mosim start desktop   run the editor as the desktop app (npm run dev); both start commands
+#                         first stop an earlier dev run of this repo
+#   mosim start web       run the editor in the browser at http://localhost:7421 (npm run dev:web)
+#   mosim setup           install or check everything this repo needs (scripts/setup.sh)
+#   mosim init            same as setup, but only when run inside this repo; elsewhere it is the
+#                         real `mosim init` (make a game folder a Mosim project)
+#   mosim <anything else> the dev build of the real CLI (target/debug/mosim), built if missing
+set -euo pipefail
+
+repo="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+if [[ "${1:-}" == "setup" ]] || [[ "${1:-}" == "init" && "$(pwd -P)" == "$repo" ]]; then
+  shift
+  exec bash "$repo/scripts/setup.sh" "$@"
+fi
+
+# Stop an earlier dev run of this repo that still holds a port (Vite, or the core under dev:web).
+# A process counts as ours when its command line or working directory is inside this repo;
+# anything else on the port is left alone.
+free_port() {
+  local port="$1" pid cmd cwd ours=()
+  for pid in $(lsof -nP -t -iTCP:"$port" -sTCP:LISTEN 2>/dev/null || true); do
+    cmd="$(ps -o command= -p "$pid" 2>/dev/null || true)"
+    cwd="$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' || true)"
+    if [[ "$cmd" == *"$repo"* || "$cwd" == "$repo" || "$cwd" == "$repo"/* ]]; then
+      ours+=("$pid")
+    else
+      echo "mosim: port $port is in use by another program (pid $pid): $cmd" >&2
+    fi
+  done
+  ((${#ours[@]})) || return 0
+  echo "mosim: stopping the earlier run on port $port (pid ${ours[*]})" >&2
+  kill "${ours[@]}" 2>/dev/null || true
+  for _ in {1..30}; do
+    lsof -nP -t -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || return 0
+    sleep 0.1
+  done
+  kill -9 "${ours[@]}" 2>/dev/null || true
+  sleep 0.2
+}
+
+# Stop every earlier `npm run dev` / `npm run dev:web` of this repo (however it was started). Each
+# is one process group led by that npm, so killing the group takes its Vite, tsc, nodemon, Electron
+# and core with it; killing only Vite leaves the rest behind. Our own group is skipped.
+stop_earlier_runs() {
+  local self pid pgid cmd cwd groups=()
+  self="$(ps -o pgid= -p $$ | tr -d ' ')"
+  while read -r pid pgid cmd; do
+    [[ "$pid" == "$pgid" && "$pgid" != "$self" ]] || continue
+    [[ "$cmd" =~ ^npm\ run\ dev(:web)?\ *$ ]] || continue
+    cwd="$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' || true)"
+    [[ "$cwd" == "$repo" ]] && groups+=("$pgid")
+  done < <(ps -axo pid=,pgid=,command=)
+  ((${#groups[@]})) || return 0
+  echo "mosim: stopping the earlier dev run (process group ${groups[*]})" >&2
+  local g
+  for g in "${groups[@]}"; do kill -TERM -- "-$g" 2>/dev/null || true; done
+  for _ in {1..50}; do
+    local alive=0
+    for g in "${groups[@]}"; do kill -0 -- "-$g" 2>/dev/null && alive=1; done
+    ((alive)) || return 0
+    sleep 0.1
+  done
+  for g in "${groups[@]}"; do kill -KILL -- "-$g" 2>/dev/null || true; done
+  sleep 0.2
+}
+
+# Cargo never deletes old build variants (every lockfile change, and build/test/clippy each add a
+# set), so target/ grows by tens of GB a day and builds slow down. Each start removes every build
+# file that no build used since the previous start (`sweep.timestamp` marks it): cargo-sweep for
+# deps/, and incremental/ here, which cargo-sweep never touches and which holds most of the size.
+# Skipped while any cargo still holds the target lock (an agent's `cargo test`, say).
+sweep_target() {
+  local stamp="$repo/sweep.timestamp" before after dir session
+  [[ -d "$repo/target" ]] || return 0
+  [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
+  if ! command -v cargo-sweep >/dev/null; then
+    echo "mosim: old builds in target/ are kept until you run: mosim setup (adds cargo-sweep), or cargo clean" >&2
+    return 0
+  fi
+  if lsof -t "$repo"/target/*/.cargo-lock >/dev/null 2>&1; then
+    echo "mosim: cargo is building, so old builds in target/ stay until the next start" >&2
+    return 0
+  fi
+  if [[ -f "$stamp" ]]; then
+    before="$(du -sk "$repo/target" | cut -f1)"
+    # Before `cargo sweep --file`: it deletes the stamp after reading it.
+    for dir in "$repo"/target/*/incremental/*/; do
+      [[ -d "$dir" ]] || continue
+      # A crate's cache unused since the last start goes; a used one keeps only its newest session.
+      if [[ -z "$(find "$dir" -mindepth 1 -maxdepth 1 -type d -name 's-*' -newer "$stamp")" ]]; then
+        rm -rf "$dir"
+        continue
+      fi
+      while read -r session; do
+        rm -rf "$session" "${session%-*}.lock"
+      done < <(ls -1dt "$dir"s-*/ | tail -n +2 | sed 's:/$::')
+    done
+    cargo sweep --file "$repo" >/dev/null 2>&1 || true
+    after="$(du -sk "$repo/target" | cut -f1)"
+    if ((before - after > 1024 * 1024)); then
+      echo "mosim: removed $(((before - after) / 1024 / 1024)) GB of old builds from target/" >&2
+    fi
+  fi
+  cargo sweep --stamp "$repo" >/dev/null 2>&1 || true
+}
+
+if [[ "${1:-}" == "start" ]]; then
+  cd "$repo"
+  stop_earlier_runs
+  sweep_target
+  case "${2:-desktop}" in
+    desktop | d)
+      free_port 7421
+      exec npm run dev
+      ;;
+    web | w)
+      free_port "${MOSIM_PORT:-7420}"
+      free_port 7421
+      exec npm run dev:web
+      ;;
+    *)
+      echo "usage: mosim start [desktop|web]" >&2
+      exit 2
+      ;;
+  esac
+fi
+
+bin="$repo/target/debug/mosim"
+if [[ ! -x "$bin" ]]; then
+  [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
+  if ! command -v cargo >/dev/null; then
+    echo "mosim: the core isn't built and Rust isn't installed. Run: mosim setup" >&2
+    exit 1
+  fi
+  (cd "$repo" && cargo build -q -p mosim-cli)
+fi
+# Keep the keychain trusting the dev build across rebuilds (scripts/sign-dev.mjs). The check is
+# a few ms; node runs only when a rebuild left cargo's ad-hoc signature.
+if [[ "$(uname -s)" == Darwin && "$(codesign -dvv "$bin" 2>&1)" != *$'\nAuthority='* ]]; then
+  node "$repo/scripts/sign-dev.mjs" "$bin" || true
+fi
+exec "$bin" "$@"

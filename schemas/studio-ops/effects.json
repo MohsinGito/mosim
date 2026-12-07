@@ -1,0 +1,122 @@
+{
+  "name": "Add and remove effects",
+  "before": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  },
+  "ops": [
+    {
+      "op": "addEffect",
+      "clip": "a",
+      "effect": {
+        "id": "e1",
+        "kind": "vignette",
+        "on": true,
+        "params": {
+          "amount": 0.5
+        }
+      }
+    },
+    {
+      "op": "addEffect",
+      "clip": "a",
+      "effect": {
+        "id": "e2",
+        "kind": "pixelate",
+        "on": true,
+        "params": {
+          "size": 8
+        }
+      }
+    },
+    {
+      "op": "removeEffect",
+      "clip": "a",
+      "effect": "e1"
+    }
+  ],
+  "after": {
+    "version": 1,
+    "name": "Trailer",
+    "settings": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "sampleRate": 48000
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "kind": "video",
+        "clips": [
+          {
+            "id": "a",
+            "source": {
+              "kind": "media",
+              "path": ".mosim/studio/captures/run.mp4",
+              "duration": 10000000
+            },
+            "start": 0,
+            "in": 0,
+            "out": 4000000,
+            "effects": [
+              {
+                "id": "e2",
+                "kind": "pixelate",
+                "on": true,
+                "params": {
+                  "size": 8
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "kind": "text",
+        "clips": []
+      },
+      {
+        "id": "a1",
+        "kind": "audio",
+        "clips": []
+      }
+    ]
+  }
+}

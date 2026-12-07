@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mosim.dev/schema/assets.json",
+  "title": "Mosim asset aliases",
+  "description": "mosim/assets.json (optional): logical asset names mapped to files, for games that load assets by alias. Paths are relative to the project root.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" }
+  },
+  "propertyNames": {
+    "anyOf": [{ "const": "$schema" }, { "pattern": "^[a-z0-9]+([._/-][a-z0-9]+)*$" }]
+  },
+  "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "description": "File path relative to the project root (public/assets/ui/gem.png)."
+  }
+}

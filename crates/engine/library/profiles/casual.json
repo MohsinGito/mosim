@@ -1,0 +1,18 @@
+{
+  "id": "casual",
+  "name": "Casual / idle",
+  "about": "Chibi characters for casual and idle games: bouncy loops, happy reactions, rewards.",
+  "template": "blob",
+  "facings": "side",
+  "actions": [
+    { "name": "idle", "kind": "loop", "length": [40, 90] },
+    { "name": "happy", "kind": "action", "length": [16, 40] },
+    { "name": "reward", "kind": "action", "length": [20, 50], "optional": true },
+    { "name": "hit", "kind": "reaction", "length": [10, 20], "optional": true }
+  ],
+  "targets": {
+    "windup": [2, 10],
+    "landSquash": [2, 6],
+    "loopLength": [24, 90]
+  }
+}
