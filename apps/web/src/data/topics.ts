@@ -14,7 +14,11 @@ interface TopicEntry {
 
 /** Keep a topic's subscription this long after its last reader unmounts. */
 const LINGER_MS = 15_000;
+/** Closed topics whose last state is kept for an instant return; older ones are dropped. */
+const KEEP_CLOSED = 24;
 const entries = new Map<string, TopicEntry>();
+/** Closed topics, oldest first. */
+const closed = new Set<string>();
 
 function entry(topic: string): TopicEntry {
   let e = entries.get(topic);
@@ -36,6 +40,7 @@ function retain(topic: string, listener: () => void): () => void {
   const e = entry(topic);
   e.listeners.add(listener);
   e.refs += 1;
+  closed.delete(topic);
   clearTimeout(e.release);
   e.release = undefined;
   if (!e.unsubscribe) {
@@ -60,8 +65,15 @@ function retain(topic: string, listener: () => void): () => void {
           e.unsubscribe?.();
           e.unsubscribe = undefined;
           // A closed session's transcript is big and rarely reopened: its state goes too, and
-          // the next reader subscribes and gets it fresh. Other parts stay for an instant return.
+          // the next reader subscribes and gets it fresh. Other parts stay for an instant return,
+          // the last few only, so opening many things (characters, boards) doesn't pile them up.
           if (topic.includes("/session/")) entries.delete(topic);
+          else closed.add(topic);
+          for (const old of closed) {
+            if (closed.size <= KEEP_CLOSED) break;
+            closed.delete(old);
+            if (entries.get(old)?.refs === 0) entries.delete(old);
+          }
         }
       }, LINGER_MS);
     }

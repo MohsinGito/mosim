@@ -328,7 +328,7 @@ mod tests {
         let registry = Registry::builtin();
         let first = install(&project, &registry, InstallOptions::default()).unwrap();
         // Every section's skill, and the guide, content, board, mockups and testing skills, once.
-        assert_eq!(first.skills.len(), 23);
+        assert_eq!(first.skills.len(), 22);
         // The Mosim block, so an agent the user opens finds the guide.
         assert_eq!(first.instructions, ["CLAUDE.md"]);
         assert!(!first.permissions);
@@ -365,7 +365,7 @@ mod tests {
         let game = InstallOptions { game_files: true };
         let first = install(&project, &registry, game).unwrap();
         // Every skill in `.mosim/`, then for Claude Code and for Codex.
-        assert_eq!(first.skills.len(), 69);
+        assert_eq!(first.skills.len(), 66);
         assert_eq!(first.instructions, ["CLAUDE.md"]);
         assert!(first.permissions);
         assert!(!install(&project, &registry, game).unwrap().changed());

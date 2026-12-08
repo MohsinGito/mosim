@@ -20,6 +20,9 @@ pub enum BoardCommand {
         /// Skip drawing the picture (quicker).
         #[arg(long)]
         no_picture: bool,
+        /// Read one frame (a group's id or name) in full, with a sharp picture of just it.
+        #[arg(long)]
+        frame: Option<String>,
     },
     /// What breaks the board: bad files, missing sources, mockups that reach outside their file.
     Check { board: String },
@@ -91,7 +94,9 @@ pub fn cmd_board(args: &ProjectArgs, command: &BoardCommand) -> Result<bool> {
         BoardCommand::Status {
             board: b,
             no_picture,
+            frame,
         } => {
+            let key = b;
             let dir = board::dir_of(&project, b)?;
             let b = board::load(project.root(), &dir);
             if args.json {
@@ -99,7 +104,18 @@ pub fn cmd_board(args: &ProjectArgs, command: &BoardCommand) -> Result<bool> {
             } else {
                 // What changed is kept per reader: the session running this, else one shared record.
                 let reader = std::env::var("MOSIM_SESSION").unwrap_or_else(|_| "agent".to_owned());
-                print!("{}", read::read(&project, &dir, &b, &reader, !no_picture)?);
+                print!(
+                    "{}",
+                    read::read(
+                        &project,
+                        &dir,
+                        &b,
+                        key,
+                        &reader,
+                        !no_picture,
+                        frame.as_deref()
+                    )?
+                );
             }
             Ok(true)
         }

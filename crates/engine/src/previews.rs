@@ -36,13 +36,23 @@ fn modified(path: &Path) -> Option<SystemTime> {
     std::fs::metadata(path).and_then(|m| m.modified()).ok()
 }
 
+/// The longest side of a mockup page's picture: sharp on a board zoomed out, still a few dozen KB.
+pub const PAGE_SIZE: u32 = 720;
+
+/// One page is drawn at a time: a board opening with many mockups doesn't start a browser for each.
+static DRAWING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// The preview of the picture `rel` (at `source`), made now when missing or older than the
-/// picture. `None` when the picture is shown as it is: small already, or not a PNG or WebP.
+/// picture. `None` when the picture is shown as it is: small already, or not a PNG or WebP. A
+/// mockup page (`.html` on a board) gets a picture of the page as it first shows.
 pub fn ensure(project: &Project, rel: &str, source: &Path) -> Result<Option<PathBuf>> {
     let ext = Path::new(rel)
         .extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase);
+    if ext.as_deref() == Some("html") {
+        return page(project, rel, source).map(Some);
+    }
     if !matches!(ext.as_deref(), Some("png" | "webp")) {
         return Ok(None);
     }
@@ -73,6 +83,44 @@ pub fn ensure(project: &Project, rel: &str, source: &Path) -> Result<Option<Path
     let encoded = webp::Encoder::from_rgba(&small.data, small.width, small.height).encode(QUALITY);
     fsutil::write_atomic(&out, &encoded)?;
     Ok(Some(out))
+}
+
+/// A picture of the mockup page `rel` at the size its board gives it, made once per change.
+fn page(project: &Project, rel: &str, source: &Path) -> Result<PathBuf> {
+    let out = preview_path(project, rel);
+    let fresh = || {
+        let changed = modified(source)?;
+        modified(&out).filter(|made| *made >= changed)
+    };
+    if fresh().is_some() {
+        return Ok(out);
+    }
+    let _one = DRAWING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    // Made while this one waited.
+    if fresh().is_some() {
+        return Ok(out);
+    }
+    let size = crate::board::page_size(source);
+    let shot = out.with_extension("png");
+    if let Some(parent) = shot.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| mosim_project::Error::io(parent, e))?;
+    }
+    crate::show::draw_file(source, size, &shot)?;
+    let bytes = std::fs::read(&shot).map_err(|e| mosim_project::Error::io(&shot, e))?;
+    let _ = std::fs::remove_file(&shot);
+    let img = png::decode(&bytes)?;
+    let longest = img.width.max(img.height).max(1);
+    let small = if longest > PAGE_SIZE {
+        let fit = |side: u32| ((side * PAGE_SIZE + longest / 2) / longest).max(1);
+        resize(&img, fit(img.width), fit(img.height))
+    } else {
+        img
+    };
+    let encoded = webp::Encoder::from_rgba(&small.data, small.width, small.height).encode(QUALITY);
+    fsutil::write_atomic(&out, &encoded)?;
+    Ok(out)
 }
 
 fn decode_webp(bytes: &[u8]) -> Result<Bitmap> {

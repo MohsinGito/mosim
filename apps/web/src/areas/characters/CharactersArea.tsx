@@ -56,7 +56,6 @@ import {
   MadeFor,
   RequestsLabel,
   RequestsOnly,
-  TaskAsksStrip,
   useAskBack,
   useOpenRequest,
 } from "../shared/TaskAsks";
@@ -324,7 +323,7 @@ export default function CharactersArea() {
           code="outside.characters"
           noun="animated characters"
           ask={(at) =>
-            `Move the animation clips made in code (${at}) into Mosim characters in .mosim/characters/<id>/ (sprite sheets and glTF with mosim-characters, rigs with mosim-animation) and play them through their nodes.`
+            `Move the animation clips made in code (${at}) into Mosim characters in .mosim/characters/<id>/ (with the mosim-animation skill) and play them through their nodes.`
           }
         />
       )}
@@ -343,16 +342,13 @@ export default function CharactersArea() {
       ) : reference ? (
         <ReferenceView reference={reference} />
       ) : current ? (
-        <>
-          <TaskAsksStrip area="characters" mention={`character:${current.id}`} />
-          {(current.data as JsonObject | null)?.dim === "rig" ? (
-            <RigDetail key={current.id} entry={current} />
-          ) : (current.data as JsonObject | null)?.dim === "rig-import" ? (
-            <ImportedRigDetail key={current.id} entry={current} />
-          ) : (
-            <CharacterDetail key={current.id} entry={current} />
-          )}
-        </>
+        (current.data as JsonObject | null)?.dim === "rig" ? (
+          <RigDetail key={current.id} entry={current} />
+        ) : (current.data as JsonObject | null)?.dim === "rig-import" ? (
+          <ImportedRigDetail key={current.id} entry={current} />
+        ) : (
+          <CharacterDetail key={current.id} entry={current} />
+        )
       ) : (
         <Library
           key={shelf}

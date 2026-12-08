@@ -19,7 +19,7 @@ import {
   Skeleton,
 } from "@/kit";
 import { FileText, LayoutGrid, Mic, Plus } from "@/kit/icons";
-import { fileUrl } from "@/lib/core";
+import { fileUrl, previewUrl } from "@/lib/core";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/stores/app";
 import { CardEdit } from "../directions/CardEdit";
@@ -337,7 +337,10 @@ export function StateLine({ state }: { state: TaskStatus | undefined }) {
   );
 }
 
-/** A doc's picture: the first picture on its board (a mockup shows small), else a plain mark. */
+/**
+ * A doc's picture: the first picture on its board (a mockup page as a picture of it, not the live
+ * page), else a plain mark.
+ */
 export function Cover({
   project,
   path,
@@ -345,24 +348,23 @@ export function Cover({
   project: string | null | undefined;
   path: string | undefined;
 }) {
-  if (!project || !path)
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!project || !path || failed === path)
     return (
       <div className="grid size-full place-items-center text-faint">
         <FileText className="size-5" />
       </div>
     );
-  const url = fileUrl(project, path);
-  if (path.endsWith(".html"))
-    return (
-      <iframe
-        title="Mockup"
-        src={url}
-        sandbox=""
-        tabIndex={-1}
-        className="pointer-events-none absolute top-0 left-0 h-[400%] w-[400%] origin-top-left scale-25 border-0"
-      />
-    );
-  return <img src={url} alt="" draggable={false} className="size-full object-cover" />;
+  return (
+    <img
+      src={path.endsWith(".html") ? previewUrl(project, path) : fileUrl(project, path)}
+      alt=""
+      loading="lazy"
+      draggable={false}
+      onError={() => setFailed(path)}
+      className="size-full object-cover object-top"
+    />
+  );
 }
 
 /**

@@ -1,7 +1,7 @@
 import { type DragEvent, useEffect, useState } from "react";
 import { useSettings } from "@/areas/settings/common";
 import { setRef } from "@/data/attach";
-import { useReleases, useSessions } from "@/data/project";
+import { useProjectId, useReleases, useSessions } from "@/data/project";
 import { releaseRef } from "@/dock/release";
 import type { Release } from "@/generated/Release";
 import type { ReleasesState } from "@/generated/ReleasesState";
@@ -52,12 +52,19 @@ export default function ReleasesArea() {
   const setParams = useApp((s) => s.setParams);
   const [newOpen, setNewOpen] = useState(false);
   const [tab, setTab] = useReleaseTab();
+  const project = useProjectId();
 
   if (!state) return <Skeleton lines={6} className="p-8" />;
   const tasks = state.releases.flatMap((r) => r.tasks);
   const sel = parseSelection(route.params);
   const openTask = sel?.kind === "task" ? tasks.find((t) => t.id === sel.id) : undefined;
-  const id = route.path[0] || openTask?.release || state.current || state.releases[0]?.id;
+  const last = project ? localStorage.getItem(LAST_KEY + project) : null;
+  const id =
+    route.path[0] ||
+    openTask?.release ||
+    state.releases.find((r) => r.id === last)?.id ||
+    state.current ||
+    state.releases[0]?.id;
   const release = state.releases.find((r) => r.id === id);
   const select = (s: Selection | null) => setParams(selectionParams(s));
 
@@ -151,6 +158,11 @@ function ReleaseView({
   const feature =
     sel?.kind === "feature" ? (release.features.find((f) => f.id === sel.id) ?? null) : null;
   const close = () => onSelect(null);
+  const project = useProjectId();
+  // The release in view opens again next time, after a restart too.
+  useEffect(() => {
+    if (project) localStorage.setItem(LAST_KEY + project, release.id);
+  }, [project, release.id]);
   // Tasks whose next step is the user's: to review, or an answer the agent waits for.
   const yours = release.tasks.filter(
     (t) => t.status === "review" || isBlocked(t) || needsYou(t, sessions),
@@ -288,6 +300,8 @@ function AutoRun() {
 }
 
 const TAB_KEY = "mosim.releases.tab";
+/** The release last in view, per project (`mosim.releases.last.<project>`). */
+const LAST_KEY = "mosim.releases.last.";
 
 /** Which half of a release shows (its board or its tasks); kept for next time. */
 function useReleaseTab(): [ReleaseTab, (t: ReleaseTab) => void] {

@@ -10,7 +10,7 @@ import { useRpc } from "@/data/queries";
 import type { BoardItem } from "@/generated/BoardItem";
 import { Sketch, Spinner } from "@/kit";
 import { Mic, Play, Sparkles, SquareDashed } from "@/kit/icons";
-import { fileUrl } from "@/lib/core";
+import { fileUrl, previewUrl } from "@/lib/core";
 import { cn } from "@/lib/utils";
 import { itemSize, type PlacedItem, type Point } from "../plan";
 import { usePointing } from "../pointing";
@@ -20,12 +20,17 @@ import { itemAt, type Side, shownBoxes, sideMiddles } from "./geometry";
 import { startGesture } from "./gesture";
 import { Mockup } from "./Mockup";
 import { NOTE_TONE, type PlanBoardState, useUi } from "./state";
+import { Compare, Storyboard } from "./Views";
 import { thumbWidth, useOnScreen, useThumb } from "./visible";
 
 /** The widest a note grows before its words wrap (the width it has while typed in). */
 const NOTE_MAX_W = 300;
 /** The narrowest a note is, so even a word or two reads as a note. */
 const NOTE_MIN_W = 170;
+/** The longest side of the core's picture previews, in screen pixels. */
+const PREVIEW_PX = 128;
+/** The pictures the core makes previews of. */
+const PREVIEWED = /\.(png|webp)$/i;
 
 /** The same item, drawn the same: a new layout or pick elsewhere doesn't redraw it. */
 const samePlaced = (a: PlacedItem, b: PlacedItem) =>
@@ -209,6 +214,9 @@ const ItemView = memo(
     const inPicks = usePointing((s) => (s.picks[key] ?? NONE).includes(id));
     const manyPicked = usePointing((s) => (s.picks[key] ?? NONE).length > 1);
     const ref = useRef<HTMLDivElement>(null);
+    // Far off screen (a screen's width away), its insides aren't drawn; it keeps its size.
+    const near = useOnScreen(ref, board.canvas.box);
+    const last = useRef<[number, number] | null>(null);
     const item = moved ?? placed.item;
     const [w, h] = moved ? itemSize(moved) : [placed.w, placed.h];
     const x = moved?.at?.[0] ?? placed.x;
@@ -218,7 +226,10 @@ const ItemView = memo(
     useLayoutEffect(() => {
       const el = ref.current;
       if (!el) return;
-      const report = () => queueSize(ui, id, [el.offsetWidth, el.offsetHeight]);
+      const report = () => {
+        last.current = [el.offsetWidth, el.offsetHeight];
+        queueSize(ui, id, last.current);
+      };
       report();
       const ro = new ResizeObserver(report);
       ro.observe(el);
@@ -246,7 +257,10 @@ const ItemView = memo(
       item.type === "image" ||
       item.type === "sketch" ||
       item.type === "clip" ||
-      item.type === "card";
+      item.type === "card" ||
+      item.type === "storyboard" ||
+      item.type === "compare";
+    const hidden = !near && !inPicks && !editing && !isDraft && !moved;
     // A note the user hasn't sized wraps its words: as wide as they need, up to a note's width.
     const hugWidth = item.type === "note" && !item.size;
     const isNote = item.type === "note";
@@ -272,6 +286,13 @@ const ItemView = memo(
           height: fixedHeight ? h : undefined,
           // Words hug what they show (the selection box follows): no empty room under them.
           zIndex: moved ? 5 : undefined,
+          ...(hidden && last.current
+            ? {
+                contentVisibility: "hidden",
+                width: last.current[0],
+                height: last.current[1],
+              }
+            : {}),
         }}
         onPointerDown={down}
         onPointerEnter={() => ui.setState({ hover: id })}
@@ -445,17 +466,18 @@ const GroupView = memo(
           data-node
           role="presentation"
           className={cn(
-            "pointer-events-auto absolute bottom-full left-0 flex max-w-full origin-bottom-left items-center gap-1 pb-1 font-medium whitespace-nowrap",
-            inPicks ? "cursor-move text-accent" : "cursor-default text-muted",
+            "pointer-events-auto absolute bottom-full left-0 flex max-w-full origin-bottom-left items-center gap-1.5 pb-1.5 font-semibold tracking-tight whitespace-nowrap",
+            inPicks ? "cursor-move text-accent" : "cursor-default text-fg",
           )}
-          // The name stays readable at any zoom.
-          style={{ transform: "scale(calc(1 / max(var(--k, 1), 0.6)))", fontSize: 13 }}
+          // A frame's name is its heading: the same size on screen at any zoom, so the board reads
+          // by its frames even zoomed far out.
+          style={{ transform: "scale(calc(1 / max(var(--k, 1), 0.3)))", fontSize: 18 }}
           onPointerDown={down}
           onPointerEnter={() => ui.setState({ hover: id })}
           onPointerLeave={() => ui.setState((s) => (s.hover === id ? { hover: null } : s))}
           onDoubleClick={() => ui.setState({ editing: id })}
         >
-          <SquareDashed aria-hidden className="size-3.5 shrink-0" />
+          <SquareDashed aria-hidden className="size-4 shrink-0 text-muted" />
           {editing ? (
             <NameInput initial={item.title ?? ""} onDone={rename} />
           ) : (
@@ -577,6 +599,10 @@ function ItemBody({
       return <Clip item={item} plan={plan} path={item.src ? path(item.src) : null} />;
     case "card":
       return <CardBody item={item} />;
+    case "storyboard":
+      return <Storyboard item={item} plan={plan} />;
+    case "compare":
+      return <Compare item={item} plan={plan} />;
     case "question":
       return <Question item={item} plan={plan} />;
     case "arrow":
@@ -636,15 +662,28 @@ function Picture({
   const { canvas } = useBoard();
   const box = useRef<HTMLDivElement>(null);
   const near = useOnScreen(box, canvas.box);
-  const w = itemSize(item)[0];
-  // Zoomed in past the small copy: the picture itself.
-  const full = useView(
-    canvas,
-    (v) => w * v.k * (window.devicePixelRatio || 1) > thumbWidth(w) * 1.1,
-  );
+  const [w, h] = itemSize(item);
+  // How big it is on screen: a preview while it's tiny, the picture itself once the zoom needs
+  // every pixel, a small copy between.
+  const shown = useView(canvas, (v) => {
+    const dpr = window.devicePixelRatio || 1;
+    if (Math.max(w, h) * v.k * dpr <= PREVIEW_PX) return "tiny";
+    return w * v.k * dpr > thumbWidth(w) * 1.1 ? "full" : "small";
+  });
   const local = useUi(plan, (s) => s.local[item.id]?.url);
   const original = local ?? (path && plan.projectId ? fileUrl(plan.projectId, path) : null);
-  const src = useThumb(near ? original : null, w, full);
+  // The core's preview, made once and kept on disk: zoomed out, a crowded board loads a few KB
+  // per picture instead of opening each one in full. It also shows while a bigger copy loads.
+  const preview =
+    near && !local && path && plan.projectId && PREVIEWED.test(path)
+      ? previewUrl(plan.projectId, path)
+      : null;
+  const bigger = useThumb(
+    near && !(preview && shown === "tiny") ? original : null,
+    w,
+    shown === "full",
+  );
+  const src = bigger ?? preview;
   return (
     <div
       ref={box}
@@ -718,10 +757,19 @@ function Clip({
   plan: PlanBoardState;
   path: string | null;
 }) {
+  const { canvas } = useBoard();
+  const box = useRef<HTMLDivElement>(null);
+  // Off screen it has no player: a crowded board doesn't hold a video for every clip on it.
+  const near = useOnScreen(box, canvas.box);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!near) setPlaying(false);
+  }, [near]);
   const local = useUi(plan, (s) => s.local[item.id]?.url);
-  const src = local ?? (path && plan.projectId ? fileUrl(plan.projectId, path) : null);
+  const src = near
+    ? (local ?? (path && plan.projectId ? fileUrl(plan.projectId, path) : null))
+    : null;
   const toggle = () => {
     const v = video.current;
     if (!v) return;
@@ -729,7 +777,10 @@ function Clip({
     else v.pause();
   };
   return (
-    <div className="relative flex size-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-raised ring-1 ring-line">
+    <div
+      ref={box}
+      className="relative flex size-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-raised ring-1 ring-line"
+    >
       {src ? (
         <video
           ref={video}

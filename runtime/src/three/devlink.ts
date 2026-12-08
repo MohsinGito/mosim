@@ -452,31 +452,19 @@ export function connect(m: MosimThree): Link | undefined {
   }
   // The Scene view of a Scenario (`edit=1`): the game runs the Scenario, is given a moment to
   // finish what it shows, then holds still so its objects can be selected and edited. Picking
-  // another Scenario runs it here, in place.
+  // another Scenario loads a fresh page on it (Scene view changes the page's `?scenario=`).
   if (m.runtime.mode.edit) {
-    const hold = (id: string) =>
-      new Promise<void>((r) => setTimeout(r, SETTLE_MS)).then(() => {
-        sendShot(m, link, id);
-        shown = id;
-        m.loop.pause();
-        sendStatus();
-        sendTree();
-      });
     const first = m.runtime.mode.scenario;
-    const booted = first ? m.runtime.ready.then(() => hold(first)) : Promise.resolve();
-    let picks = 0;
-    link.on("open-scenario", async ({ id }) => {
-      const pick = ++picks;
-      shown = undefined;
-      await booted;
-      if (pick !== picks) return;
-      m.loop.resume();
-      await Promise.race([
-        m.runtime.probes.run(id),
-        new Promise<void>((r) => setTimeout(r, SWITCH_MS)),
-      ]);
-      if (pick === picks) await hold(id);
-    });
+    if (first)
+      void m.runtime.ready
+        .then(() => new Promise<void>((r) => setTimeout(r, SETTLE_MS)))
+        .then(() => {
+          sendShot(m, link, first);
+          shown = first;
+          m.loop.pause();
+          sendStatus();
+          sendTree();
+        });
   }
   sendTree();
   return link;
@@ -484,8 +472,6 @@ export function connect(m: MosimThree): Link | undefined {
 
 /** How long a Scenario's game runs on before Scene view holds it still. */
 const SETTLE_MS = 600;
-/** Longest a Scenario may take to run before Scene view holds the game anyway. */
-const SWITCH_MS = 8000;
 
 /** A Scenario's picture from this open game (doc 29): drawn now, read in the same task. */
 function sendShot(m: MosimThree, link: Link, id: string): void {

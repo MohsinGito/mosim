@@ -1,14 +1,20 @@
 ---
 name: mosim-animation
-description: Load when rigging or animating a 2D character: the art agent makes the parts from the painting, you build the skeleton and animate it.
+description: Load for any work on a game character or how it moves, 2D or 3D. Making a character, its painting or parts, rigging it (skeleton, joints, meshes, dangles), posing and animating it (moves, idles, attacks, timing, polish, moves from video), outfits and looks, sprite-sheet and glTF characters with their clips and clip events, putting a character in the game, and this game's own animation style and move recipes.
 ---
 
 # Animation
 
-A character is a painting cut into parts, a skeleton that holds them, and moves that pose the skeleton. It lives
-in `.mosim/characters/<char>/`: `master.png` (the painting), `parts/`, `body.json`, `scene.json`, `moves/`.
+Every character in the game lives in `.mosim/characters/<char>/` and shows in the Animation tab. There are two
+kinds:
+
+- **Rigged 2D** (most of this skill): a painting cut into parts, a skeleton that holds them, and moves that pose
+  the skeleton. Files: `master.png` (the painting), `parts/`, `body.json`, `scene.json`, `moves/`.
+- **Sprite sheet (2D) or glTF (3D)**: frames or a model made elsewhere, with clips and clip events in
+  `character.json` (Sprite-sheet and 3D characters, near the end).
+
 `craft.md` beside this skill is about good motion; `rigging.md` is the rig kit's plan format. This game's own
-motion style and its move recipes are the `direction-animation` skill.
+motion style, its move recipes and the user's latest decisions are at the end of this skill.
 
 ## Parts from the art agent
 
@@ -167,6 +173,23 @@ an older copy): `import { characters } from "<loader>/characters"`, `await chara
 `signal` beats arrive on the scene as `mosim:signal`. It needs Phaser 4. A game on `@mosim/runtime` gets the file in
 `.mosim/content/characters/` instead, and actors play it with `{ "type": "sprite", "character": "<id>", "clip": "idle" }`.
 `mosim check` reports two characters with the same name and a character the game can't play.
+
+## Sprite-sheet and 3D characters
+
+`.mosim/characters/<id>/character.json` describes one: `id`, `dim` (`2d` sprite sheet, `3d` glTF, or `rig`), the
+source file, `clips`, and notes. The sheet or model file stays in the game's asset folder. (A rigged character
+can have one too; it only registers it.)
+
+- **Clips:** each has `name`, `loop`, `speed` and `events`. Usual names are `idle`, `walk`, `run`, `attack`,
+  `hit`, `die`, `celebrate`; code plays clips by name. A 2D clip is a range of the sheet's `frames`; a 3D clip
+  comes from the model file, so a new one is exported there.
+- **Events** fire Feel moments: `{ "frame": 12, "moment": "wren.step" }` for 2D, `{ "time": 0.4, "moment": "hit" }`
+  for 3D. The moment plays its feel and sound, so footsteps and impacts stay data. A new moment needs a feel file
+  and an audio event.
+- **Using:** "Use in game" registers the character so actors reference it: a `sprite` (2D) or `mesh` (3D) node
+  with `"character": "wren", "clip": "idle"`. Code switches clips through the node it grabbed by `bind`.
+- **3D fixes:** scale and forward axis are set in `character.json` (`scale`, `forward`), so the model file stays
+  as exported.
 
 ## For a task
 

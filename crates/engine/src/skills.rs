@@ -4,12 +4,16 @@
 //! Three kinds:
 //!
 //! - **Mosim's guides** (`mosim`, `mosim-content`…): how Mosim works, the same in every game.
-//! - **Tab skills** (`mosim-<section>`): each tab's formats and tools.
-//! - **Direction skills** (`direction-<card>`): this game's own decisions, one per direction
-//!   (Look, UI, Feel, VFX, Animation, and any the game adds). Built from the card, its recipes and
-//!   their dated decisions. Agents keep them current by changing those files (the card's
-//!   `skill:` line, its body, a recipe and its `log`), never the skill itself, so every later
-//!   session, a release task or a chat, starts with the user's latest decisions.
+//! - **Tab skills** (`mosim-<section>`): each tab's formats and tools. A tab with a direction of
+//!   its own id (Animation, UI, Feel, Sound) carries that direction inside, so an agent loads one
+//!   skill for the area and gets both how it works and what this game decided.
+//! - **Direction skills** (`direction-<card>`): the other directions (Look, VFX, Writing, and any
+//!   the game adds), one each.
+//!
+//! A direction's part is built from the card, its recipes and their dated decisions. Agents keep
+//! it current by changing those files (the card's `skill:` line, its body, a recipe and its
+//! `log`), never the skill itself, so every later session, a release task or a chat, starts with
+//! the user's latest decisions.
 
 use std::fmt::Write as _;
 
@@ -17,7 +21,7 @@ use mosim_project::Project;
 
 use crate::direction::{self, DirectionCard};
 use crate::recipes::{self, RecipeInfo};
-use crate::sections::Registry;
+use crate::sections::{Registry, Section};
 
 /// One skill: `<name>/SKILL.md` and the guides beside it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,7 +32,7 @@ pub struct Skill {
     pub extras: Vec<(String, String)>,
 }
 
-/// A direction skill's name prefix (`direction-feel`).
+/// A direction skill's name prefix (`direction-look`).
 pub const DIRECTION_PREFIX: &str = "direction-";
 
 /// How many of the latest decisions a direction skill lists; the recipes have the rest.
@@ -73,17 +77,25 @@ const GUIDES: &[(&str, &str)] = &[
     ),
 ];
 
-/// Every skill for this game: the tabs', Mosim's guides, then one per direction.
+/// Every skill for this game: the tabs', Mosim's guides, then one per direction no tab carries.
 #[must_use]
 pub fn all(project: &Project, registry: &Registry) -> Vec<Skill> {
+    let cards = cards(project);
+    let book = recipes::load_all(project, None);
     let mut out: Vec<Skill> = registry
         .all()
         .iter()
         .filter(|s| !s.skill.trim().is_empty())
-        .map(|s| Skill {
-            name: s.skill_name(),
-            text: s.skill.clone(),
-            extras: s.extras.clone(),
+        .map(|s| {
+            let card = cards.iter().find(|c| c.id == s.manifest.id);
+            Skill {
+                name: s.skill_name(),
+                text: card.map_or_else(
+                    || s.skill.clone(),
+                    |card| carry(&s.skill, card, &own(&book, card)),
+                ),
+                extras: s.extras.clone(),
+            }
         })
         .collect();
     out.extend(GUIDES.iter().map(|(name, text)| Skill {
@@ -91,43 +103,48 @@ pub fn all(project: &Project, registry: &Registry) -> Vec<Skill> {
         text: (*text).to_owned(),
         extras: Vec::new(),
     }));
-    out.extend(directions(project));
+    out.extend(
+        cards
+            .iter()
+            .filter(|c| home(registry, &c.id).is_none())
+            .map(|card| Skill {
+                name: skill_name(registry, &card.id),
+                text: direction_skill(card, &own(&book, card)),
+                extras: Vec::new(),
+            }),
+    );
     out
 }
 
-/// One skill per direction card (rules get none), with its recipes.
-#[must_use]
-pub fn directions(project: &Project) -> Vec<Skill> {
-    let cards = match direction::load_cards(project) {
-        Ok(cards) => cards,
+/// The direction cards that get a skill or a part of one (rules get none).
+fn cards(project: &Project) -> Vec<DirectionCard> {
+    match direction::load_cards(project) {
+        Ok(cards) => cards.into_iter().filter(|c| !c.rule).collect(),
         Err(err) => {
             tracing::warn!(%err, "could not read the Direction cards");
-            return Vec::new();
+            Vec::new()
         }
-    };
-    let book = recipes::load_all(project, None);
-    cards
+    }
+}
+
+fn own<'a>(book: &'a recipes::RecipeBook, card: &DirectionCard) -> Vec<&'a RecipeInfo> {
+    book.recipes
         .iter()
-        .filter(|c| !c.rule)
-        .map(|card| {
-            let own: Vec<&RecipeInfo> = book
-                .recipes
-                .iter()
-                .filter(|r| r.recipe.direction == card.id)
-                .collect();
-            Skill {
-                name: skill_name(&card.id),
-                text: direction_skill(card, &own),
-                extras: Vec::new(),
-            }
-        })
+        .filter(|r| r.recipe.direction == card.id)
         .collect()
 }
 
-/// `feel` → `direction-feel`.
+/// The tab whose skill carries a direction: the one with the card's id.
 #[must_use]
-pub fn skill_name(card: &str) -> String {
-    format!("{DIRECTION_PREFIX}{card}")
+pub fn home<'a>(registry: &'a Registry, card: &str) -> Option<&'a Section> {
+    registry.get(card).filter(|s| !s.skill.trim().is_empty())
+}
+
+/// The skill an agent loads for a direction: its tab's (`feel` → `mosim-feel`), or its own
+/// (`look` → `direction-look`).
+#[must_use]
+pub fn skill_name(registry: &Registry, card: &str) -> String {
+    home(registry, card).map_or_else(|| format!("{DIRECTION_PREFIX}{card}"), Section::skill_name)
 }
 
 /// The line that makes an agent load it: the card's own `skill:` line, or a plain one until the
@@ -143,20 +160,79 @@ pub fn description(card: &DirectionCard) -> String {
     })
 }
 
-/// A direction's skill: its description, the direction in a few lines, its recipes one line
-/// each, the latest decisions, and where the rest is. It points and never pastes a recipe.
+/// A direction's own skill: its description, then [`notes`].
 #[must_use]
 pub fn direction_skill(card: &DirectionCard, recipes: &[&RecipeInfo]) -> String {
-    let id = &card.id;
     // A JSON string is a valid YAML scalar, whatever the line holds (colons, quotes).
     let description = serde_json::to_string(&description(card)).unwrap_or_default();
-    let mut out = format!(
-        "---\nname: {}\ndescription: {description}\n---\n\n# {}: this game's direction\n\n\
-         What the user decided about this game's {}. Mosim writes this file at the start of every session from \
-         `{}` and the recipes in `.mosim/direction/recipes/{id}/`; change those, never this file.\n",
-        skill_name(id),
+    format!(
+        "---\nname: {DIRECTION_PREFIX}{}\ndescription: {description}\n---\n\n# {}: this game's direction\n\n{}",
+        card.id,
         card.title,
+        notes(card, recipes, false),
+    )
+}
+
+/// A tab's skill with its direction inside: the card's `skill:` line joins the description, and
+/// the direction's part comes last.
+#[must_use]
+pub fn carry(skill: &str, card: &DirectionCard, recipes: &[&RecipeInfo]) -> String {
+    let mut text = match card.skill.as_deref().map(str::trim) {
+        Some(more) if !more.is_empty() => add_to_description(skill, more),
+        _ => skill.to_owned(),
+    };
+    if !text.ends_with('\n') {
+        text.push('\n');
+    }
+    text.push('\n');
+    text.push_str(&tab_part(card, recipes));
+    text
+}
+
+/// The direction's part of its tab's skill, as the Direction page shows it.
+#[must_use]
+pub fn tab_part(card: &DirectionCard, recipes: &[&RecipeInfo]) -> String {
+    format!(
+        "## This game's {} direction\n\n{}",
         card.title.to_lowercase(),
+        notes(card, recipes, true)
+    )
+}
+
+/// `description:` in a skill's frontmatter with `more` after it.
+fn add_to_description(skill: &str, more: &str) -> String {
+    let mut done = false;
+    let mut out: Vec<String> = skill
+        .lines()
+        .map(|line| match line.strip_prefix("description:") {
+            Some(value) if !done => {
+                done = true;
+                let value = value.trim();
+                let value =
+                    serde_json::from_str::<String>(value).unwrap_or_else(|_| value.to_owned());
+                let joined = serde_json::to_string(&format!("{value} {more}")).unwrap_or_default();
+                format!("description: {joined}")
+            }
+            _ => line.to_owned(),
+        })
+        .collect();
+    if skill.ends_with('\n') {
+        out.push(String::new());
+    }
+    out.join("\n")
+}
+
+/// What the user decided: the direction in a few lines, its recipes one line each, the latest
+/// decisions, and where the rest is. It points and never pastes a recipe. `inside` a tab's skill
+/// its headings sit one level lower.
+fn notes(card: &DirectionCard, recipes: &[&RecipeInfo], inside: bool) -> String {
+    let id = &card.id;
+    let h = if inside { "###" } else { "##" };
+    let lower = card.title.to_lowercase();
+    let mut out = format!(
+        "What the user decided about this game's {lower}. Mosim writes this {} at the start of every session from \
+         `{}` and the recipes in `.mosim/direction/recipes/{id}/`; change those, never this file.\n",
+        if inside { "part" } else { "file" },
         card.path,
     );
     let body = card
@@ -166,7 +242,7 @@ pub fn direction_skill(card: &DirectionCard, recipes: &[&RecipeInfo]) -> String 
         .collect::<Vec<_>>()
         .join("\n");
     let body = body.trim();
-    out.push_str("\n## The direction\n\n");
+    let _ = write!(out, "\n{h} The direction\n\n");
     out.push_str(if body.is_empty() {
         "Not written yet."
     } else {
@@ -174,7 +250,7 @@ pub fn direction_skill(card: &DirectionCard, recipes: &[&RecipeInfo]) -> String 
     });
     out.push('\n');
 
-    out.push_str("\n## Recipes\n\n");
+    let _ = write!(out, "\n{h} Recipes\n\n");
     if recipes.is_empty() {
         out.push_str("None yet.\n");
     }
@@ -185,7 +261,7 @@ pub fn direction_skill(card: &DirectionCard, recipes: &[&RecipeInfo]) -> String 
 
     let latest = latest_decisions(card, recipes);
     if !latest.is_empty() {
-        out.push_str("\n## Latest decisions\n\n");
+        let _ = write!(out, "\n{h} Latest decisions\n\n");
         for line in latest {
             let _ = writeln!(out, "- {line}");
         }
@@ -193,7 +269,7 @@ pub fn direction_skill(card: &DirectionCard, recipes: &[&RecipeInfo]) -> String 
 
     let _ = write!(
         out,
-        "\n## Using it\n\n\
+        "\n{h} Using it\n\n\
          - `mosim recipe list {id}` shows each recipe with where the game uses it and what is older or not built yet; \
          `mosim recipe show {id}/<recipe>` prints one step by step.\n\
          - A recipe's board, `mosim board status recipe:{id}/<recipe>`, holds what the user brought and said for it: \
@@ -204,7 +280,6 @@ pub fn direction_skill(card: &DirectionCard, recipes: &[&RecipeInfo]) -> String 
          - When the user decides something new about the {lower}, write it where it lives (the recipe and a line in \
          its `log`, or this card), so the next agent starts from it. `recipes.md` in the `mosim-game` skill says how.\n\
          - The long background: `{full}`.\n",
-        lower = card.title.to_lowercase(),
         full = card.full_path,
     );
     out
@@ -329,34 +404,51 @@ mod tests {
         .unwrap();
         direction::learn(&project, "feel", "Hits always freeze", "user", true).unwrap();
 
-        let skills = directions(&project);
+        let registry = Registry::builtin();
+        let skills = all(&project, &registry);
         let names: Vec<&str> = skills.iter().map(|s| s.name.as_str()).collect();
-        // Rules (pitch, code, responsive, done) get none.
+        // Directions a tab carries get no skill of their own; rules (pitch, code, responsive,
+        // done) get none at all.
+        let own: Vec<&str> = names
+            .iter()
+            .copied()
+            .filter(|n| n.starts_with(DIRECTION_PREFIX))
+            .collect();
         assert_eq!(
-            names,
-            [
-                "direction-look",
-                "direction-ui",
-                "direction-feel",
-                "direction-vfx",
-                "direction-animation",
-                "direction-audio",
-                "direction-writing"
-            ]
+            own,
+            ["direction-look", "direction-vfx", "direction-writing"]
         );
-        let feel = &skills[2].text;
-        assert!(feel.contains(
-            "description: \"Claw x Crown's feel: hits, crits. Load before making any of them.\""
-        ));
+        assert!(!names.contains(&"mosim-characters"));
+        assert_eq!(skill_name(&registry, "feel"), "mosim-feel");
+        assert_eq!(skill_name(&registry, "look"), "direction-look");
+
+        let feel = &skills.iter().find(|s| s.name == "mosim-feel").unwrap().text;
+        let head = feel
+            .lines()
+            .find(|l| l.starts_with("description:"))
+            .unwrap();
+        assert!(head.contains("Claw x Crown's feel: hits, crits. Load before making any of them."));
+        assert!(feel.contains("## This game's feel direction"));
         assert!(feel.contains(
             "- **Run attack** (showpiece, 1 step; uses vfx/burst): The hero dashes in and hits. `recipe:feel/run-attack`"
         ));
         assert!(feel.contains("2026-12-06 · Run attack: No shake."));
         assert!(feel.contains("Hits always freeze"));
         assert!(!feel.contains("Measured the ring"));
-        assert!(skills[0].text.contains(
+        let animation = &skills
+            .iter()
+            .find(|s| s.name == "mosim-animation")
+            .unwrap()
+            .text;
+        assert!(animation.contains("## This game's animation direction"));
+        let look = &skills
+            .iter()
+            .find(|s| s.name == "direction-look")
+            .unwrap()
+            .text;
+        assert!(look.contains(
             "description: \"Look direction for this game. Load before making or changing its look.\""
         ));
-        assert!(skills[0].text.contains("None yet."));
+        assert!(look.contains("None yet."));
     }
 }

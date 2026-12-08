@@ -13,7 +13,7 @@ import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useProjectId } from "@/data/project";
 import { FloatBar, FloatDivider, Tooltip } from "@/kit";
-import { CrosshairIcon, Redo2, Undo2 } from "@/kit/icons";
+import { ArrowLeft, ArrowRight, CrosshairIcon, Play, Redo2, Undo2, X } from "@/kit/icons";
 import { useUndoKeys } from "@/lib/history";
 import { clamp, cn } from "@/lib/utils";
 import { LiveGame } from "../LiveGame";
@@ -37,6 +37,7 @@ import { boardRef, COPIED, type Copied, readCopied } from "./refer";
 import { Say } from "./Say";
 import { fileItem, type PlanBoardState, pictureFiles, useUi } from "./state";
 import { Tools } from "./Tools";
+import { Player } from "./Views";
 
 export const MIN_K = 0.1;
 export const MAX_K = 4;
@@ -333,6 +334,7 @@ export function BoardCanvas({
   const world = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const live = useUi(plan, (s) => s.live);
+  const presenting = useUi(plan, (s) => s.present !== null);
   const ctx = useMemo(() => ({ plan, canvas }), [plan, canvas]);
 
   // The view goes straight to the page, once a frame: no React render while panning or zooming.
@@ -541,6 +543,7 @@ export function BoardCanvas({
         className={cn(
           "relative min-h-0 flex-1 cursor-default touch-none overflow-hidden bg-bg-2 select-none",
           className,
+          presenting && "fixed inset-0 z-40",
         )}
         onPointerDownCapture={() => {
           if (board) claimBoard(key);
@@ -605,21 +608,25 @@ export function BoardCanvas({
           ) : null}
         </div>
 
-        {board ? (
+        {board && presenting ? <Present plan={plan} canvas={canvas} /> : null}
+        {board && !presenting ? (
           <>
             <Overlay />
             <Capture />
             {tools ? <Tools /> : null}
           </>
         ) : null}
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-end gap-3">
-          <ZoomBar plan={plan} canvas={canvas} refit={refit} undo={board} />
-          {tools ? (
-            <div className="flex min-w-0 flex-1 justify-center">
-              <Say />
-            </div>
-          ) : null}
-        </div>
+        {presenting ? null : (
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-end gap-3">
+            <ZoomBar plan={plan} canvas={canvas} refit={refit} undo={board} />
+            {tools ? (
+              <div className="flex min-w-0 flex-1 justify-center">
+                <Say />
+              </div>
+            ) : null}
+          </div>
+        )}
+        {board ? <Player plan={plan} /> : null}
         {live && board ? (
           <LiveGame plan={plan} {...(liveOwner ? { owner: liveOwner } : {})} />
         ) : null}
@@ -644,14 +651,104 @@ function zoomToPicks(canvas: CanvasView, plan: PlanBoardState) {
     x1 = Math.max(x1, p.x + p.w);
     y1 = Math.max(y1, p.y + p.h);
   }
+  zoomToBox(canvas, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, 1);
+}
+
+/** Glides the view onto a box on the board, as big as fits, `maxK` at most. */
+function zoomToBox(canvas: CanvasView, b: Box, maxK: number, pad = PAD) {
+  const el = canvas.box.current;
+  if (!el) return;
   const { width, height } = el.getBoundingClientRect();
   const k = clamp(
-    Math.min((width - PAD * 2) / Math.max(1, x1 - x0), (height - PAD * 2) / Math.max(1, y1 - y0)),
+    Math.min((width - pad * 2) / Math.max(1, b.w), (height - pad * 2) / Math.max(1, b.h)),
     MIN_K,
-    1,
+    maxK,
   );
   canvas.touched.current = true;
-  canvas.glideTo({ k, x: width / 2 - ((x0 + x1) / 2) * k, y: height / 2 - ((y0 + y1) / 2) * k });
+  canvas.glideTo({ k, x: width / 2 - (b.x + b.w / 2) * k, y: height / 2 - (b.y + b.h / 2) * k });
+}
+
+/** What Present walks through: each frame in reading order, else the whole board. */
+function presentSteps(plan: PlanBoardState): { title: string; box: Box }[] {
+  const s = plan.ui.getState();
+  const boxes = shownBoxes(plan.act.layout().items, s.preview, s.measured);
+  const frames = boxes
+    .filter((p) => p.item.type === "group")
+    .sort((a, b) => (Math.abs(a.y - b.y) > 80 ? a.y - b.y : a.x - b.x));
+  if (frames.length > 0) return frames.map((f) => ({ title: f.item.title || "Frame", box: f }));
+  if (boxes.length === 0) return [];
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const p of boxes) {
+    x0 = Math.min(x0, p.x);
+    y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x + p.w);
+    y1 = Math.max(y1, p.y + p.h);
+  }
+  return [{ title: "The board", box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } }];
+}
+
+/**
+ * Presenting: the board full screen, one frame at a time, in reading order. The arrow keys or
+ * space step, Esc ends.
+ */
+function Present({ plan, canvas }: { plan: PlanBoardState; canvas: CanvasView }) {
+  const at = useUi(plan, (s) => s.present ?? 0);
+  const steps = useMemo(() => presentSteps(plan), [plan]);
+  const step = steps[Math.min(at, steps.length - 1)];
+  const go = (i: number) =>
+    plan.ui.setState({ present: Math.max(0, Math.min(steps.length - 1, i)) });
+  const end = () => plan.ui.setState({ present: null });
+
+  // Once the board fills the screen, the view glides to the frame.
+  useLayoutEffect(() => {
+    if (!step) return;
+    const frame = requestAnimationFrame(() => zoomToBox(canvas, step.box, 2, 56));
+    return () => cancelAnimationFrame(frame);
+  }, [step, canvas]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (typing(e.target)) return;
+      if (e.key === "Escape") end();
+      else if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") go(at + 1);
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") go(at - 1);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  });
+
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
+      <div data-ui className="pointer-events-auto">
+        <FloatBar className="static bg-surface backdrop-blur-none">
+          <ZoomButton label="Back" shortcut="←" disabled={at === 0} onClick={() => go(at - 1)}>
+            <ArrowLeft className="size-3.5" />
+          </ZoomButton>
+          <span className="max-w-72 truncate px-2 text-xs text-fg">
+            <span className="text-faint tabular-nums">
+              {Math.min(at, steps.length - 1) + 1} / {steps.length}
+            </span>{" "}
+            · {step?.title}
+          </span>
+          <ZoomButton
+            label="Next"
+            shortcut="→"
+            disabled={at >= steps.length - 1}
+            onClick={() => go(at + 1)}
+          >
+            <ArrowRight className="size-3.5" />
+          </ZoomButton>
+          <FloatDivider />
+          <ZoomButton label="End" shortcut="Esc" onClick={end}>
+            <X className="size-3.5" />
+          </ZoomButton>
+        </FloatBar>
+      </div>
+    </div>
+  );
 }
 
 /** The release plan board's dashed frame. */
@@ -686,6 +783,14 @@ function ZoomBar({
         <ZoomButton label="Show everything on the board" shortcut="⇧1" onClick={refit}>
           <CrosshairIcon className="size-3.5" />
         </ZoomButton>
+        {undo ? (
+          <ZoomButton
+            label="Present: frame by frame, full screen"
+            onClick={() => plan.ui.setState({ present: 0, editing: null })}
+          >
+            <Play className="size-3.5" />
+          </ZoomButton>
+        ) : null}
         {undo ? (
           <>
             <FloatDivider />

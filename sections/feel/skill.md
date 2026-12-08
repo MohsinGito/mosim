@@ -1,6 +1,6 @@
 ---
 name: mosim-feel
-description: Load when adding or tuning the feedback (shake, flash, squash, particles, numbers) a moment plays.
+description: Load when adding or tuning the feedback (shake, flash, squash, particles, numbers) a moment plays. Also holds this game's own feel direction, recipes and the user's latest decisions.
 ---
 
 # Feel
@@ -42,7 +42,7 @@ its frames, numbered and on the same canvas so they line up. Two layers play it:
 
 ## Tuning
 
-This game's own feel is the `direction-feel` skill (and `direction-vfx` for its effects): the direction, its
+This game's own feel is at the end of this skill (and its effects are the `direction-vfx` skill): the direction, its
 recipes and the user's latest decisions. A moment with a recipe follows it: `mosim recipe show feel/<id>` has it
 step by step, its board (`mosim board status recipe:feel/<id>`) what the user brought, and
 `mosim show moment:<id> --beside clip:<file>` lays the reference beside your moment. The feel file names its

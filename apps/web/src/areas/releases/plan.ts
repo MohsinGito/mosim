@@ -38,6 +38,62 @@ export interface BoardLayout {
   h: number;
 }
 
+/**
+ * Storyboards and compares (the engine's `board::views`): pictures at the item's screen size
+ * (`size`, else a portrait phone) fitted in a box, panels or options side by side.
+ */
+export const VIEW = {
+  screen: [390, 844] as [number, number],
+  picW: 260,
+  picH: 300,
+  panelMinW: 200,
+  optionMinW: 240,
+  pad: 16,
+  gap: 12,
+  head: 44,
+  panelText: 132,
+  feel: 64,
+  optionText: 150,
+  /** A compare's scores: the map and the table beside it, and the narrowest that fits them. */
+  scores: 320,
+  scoresMinW: 600,
+};
+
+/** The box a storyboard's or compare's pictures fit in. */
+export function pictureBox(item: BoardItem): [number, number] {
+  const [sw, sh] = item.size ?? VIEW.screen;
+  const k = Math.min(VIEW.picW / Math.max(1, sw), VIEW.picH / Math.max(1, sh));
+  return [Math.round(sw * k), Math.round(sh * k)];
+}
+
+/** One panel's or option's width. */
+export function cellWidth(item: BoardItem): number {
+  return Math.max(pictureBox(item)[0], item.type === "compare" ? VIEW.optionMinW : VIEW.panelMinW);
+}
+
+/** Whether a compare shows pictures (one of its options has one). */
+export const comparePictures = (item: BoardItem) => (item.options ?? []).some((o) => !!o.picture);
+
+function viewSize(item: BoardItem): [number, number] {
+  const n = Math.max(
+    1,
+    item.type === "compare" ? (item.options ?? []).length : (item.panels ?? []).length,
+  );
+  const scored = item.type === "compare" && (item.measures ?? []).length > 0;
+  let w = 2 * VIEW.pad + n * cellWidth(item) + (n - 1) * VIEW.gap;
+  if (scored) w = Math.max(w, 2 * VIEW.pad + VIEW.scoresMinW);
+  const ph = pictureBox(item)[1];
+  const h =
+    item.type === "compare"
+      ? VIEW.head +
+        (comparePictures(item) ? ph : 0) +
+        VIEW.optionText +
+        (scored ? VIEW.gap + VIEW.scores : 0) +
+        VIEW.pad
+      : VIEW.head + ph + VIEW.panelText + VIEW.feel + VIEW.pad;
+  return [w, h];
+}
+
 /** An item's size on the board. */
 /** Each card kind's size on the board (the engine's `board::cards::all`). */
 export const CARD_SIZE: Record<string, [number, number]> = {
@@ -68,6 +124,9 @@ export function itemSize(item: BoardItem): [number, number] {
       return size ?? [320, 200];
     case "card":
       return size ?? CARD_SIZE[item.card ?? ""] ?? [360, 240];
+    case "storyboard":
+    case "compare":
+      return viewSize(item);
     case "question":
       return size ?? [250, 120];
     case "group":

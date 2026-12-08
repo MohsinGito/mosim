@@ -55,20 +55,9 @@ function useWorking(): (ask: TaskAsk) => boolean {
     );
 }
 
-/** The open tagged items of this tab (`mention` keeps the ones that name one thing). */
-function useOpen(area: AreaId, mention?: string): TaskAsk[] {
-  const releases = useReleases();
-  return useMemo(
-    () =>
-      taskAsks(releases).filter(
-        (a) =>
-          a.tab.area === area &&
-          !a.item.done &&
-          (!mention || names(a.item.text, mention) || names(a.item.doneWhen, mention)),
-      ),
-    [releases, area, mention],
-  );
-}
+/** Whether a request names one thing (`character:hero`); no `mention` keeps every one. */
+const namesThing = (a: TaskAsk, mention?: string) =>
+  !mention || names(a.item.text, mention) || names(a.item.doneWhen, mention);
 
 /** What a request's agents made for it, then what its tick names, once each. */
 function madeOf(ask: TaskAsk): string[] {
@@ -114,42 +103,6 @@ export function useAskBack(): (() => void) | undefined {
   if (!route.params.ask) return undefined;
   const { ask: _, ...params } = route.params;
   return () => navigate(route.area, route.path, params);
-}
-
-/**
- * The open items that name one thing (`character:hero`), as a strip on that thing's page, so
- * starting there knows the task. Renders nothing when there are none.
- */
-export function TaskAsksStrip({ area, mention }: { area: AreaId; mention: string }) {
-  const navigate = useApp((s) => s.navigate);
-  const working = useWorking();
-  const open = useOpen(area, mention);
-  if (open.length === 0) return null;
-  return (
-    <ul className="grid shrink-0 border-b border-line">
-      {open.map((ask) => (
-        <li
-          key={`${ask.task.id}-${ask.n}`}
-          {...askDrag(ask)}
-          className="flex min-w-0 items-center gap-2 px-4 py-1.5"
-        >
-          <ListChecks className="size-3.5 shrink-0 text-faint" />
-          <button
-            type="button"
-            onClick={() => navigate("releases", [], { task: ask.task.id })}
-            className="shrink-0 text-xs text-muted hover:text-accent-2"
-            title="Open the task"
-          >
-            {ask.task.title}
-          </button>
-          <span className="min-w-0 flex-1 truncate text-sm text-fg" title={ask.item.doneWhen ?? ""}>
-            {ask.item.text}
-          </span>
-          <MakeIt ask={ask} busy={working(ask)} />
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 /**
@@ -303,11 +256,14 @@ function goToRef(ref: string) {
 }
 
 /** Whether a tab has requests not approved yet: their cards stand in for its empty state. */
-export function useHasRequests(area: AreaId): boolean {
+export function useHasRequests(area: AreaId, mention?: string): boolean {
   const releases = useReleases();
   return useMemo(
-    () => taskAsks(releases).some((a) => a.tab.area === area && !a.item.approved),
-    [releases, area],
+    () =>
+      taskAsks(releases).some(
+        (a) => a.tab.area === area && !a.item.approved && namesThing(a, mention),
+      ),
+    [releases, area, mention],
   );
 }
 
@@ -321,12 +277,15 @@ export function RequestCards({
   art,
   query = "",
   row = false,
+  mention,
 }: {
   area: AreaId;
   art: IllustrationName;
   /** The bar's search: keeps the requests whose item or task names it. */
   query?: string;
   row?: boolean;
+  /** Keeps the requests that name one thing (`character:hero`). */
+  mention?: string | undefined;
 }) {
   const releases = useReleases();
   const route = useApp((s) => s.route);
@@ -340,9 +299,10 @@ export function RequestCards({
         (a) =>
           a.tab.area === area &&
           !a.item.approved &&
+          namesThing(a, mention) &&
           (!q || `${a.item.text} ${a.task.title}`.toLowerCase().includes(q)),
       ),
-    [releases, area, q],
+    [releases, area, q, mention],
   );
   if (open.length === 0) return null;
   const cards = open.map((ask) => (
@@ -373,11 +333,14 @@ export function RequestCards({
 }
 
 /** The label of a tab's Requests filter, with how many are open. */
-export function RequestsLabel({ area }: { area: AreaId }) {
+export function RequestsLabel({ area, mention }: { area: AreaId; mention?: string | undefined }) {
   const releases = useReleases();
   const open = useMemo(
-    () => taskAsks(releases).filter((a) => a.tab.area === area && !a.item.approved).length,
-    [releases, area],
+    () =>
+      taskAsks(releases).filter(
+        (a) => a.tab.area === area && !a.item.approved && namesThing(a, mention),
+      ).length,
+    [releases, area, mention],
   );
   return (
     <>
@@ -392,16 +355,19 @@ export function RequestsOnly({
   area,
   art,
   query = "",
+  mention,
 }: {
   area: AreaId;
   art: IllustrationName;
   query?: string;
+  /** Keeps the requests that name one thing (`character:hero`). */
+  mention?: string | undefined;
 }) {
-  const has = useHasRequests(area);
+  const has = useHasRequests(area, mention);
   return (
     <div className="grid min-h-0 flex-1 content-start overflow-auto px-6 pt-5 pb-10">
       {has ? (
-        <RequestCards area={area} art={art} query={query} />
+        <RequestCards area={area} art={art} query={query} mention={mention} />
       ) : (
         <EmptyState art={art} title="No requests here">
           A release's tasks ask this tab for things it makes; they show up here as cards.

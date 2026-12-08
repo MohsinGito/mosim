@@ -296,7 +296,11 @@ fn direction_block(cx: &BriefContext<'_>, cards: &[String]) -> Result<String> {
                 let _ = write!(out, " (full: `{}`)", card.full_path);
             }
             if !card.rule {
-                let _ = write!(out, "; skill `{}`", crate::skills::skill_name(&card.id));
+                let _ = write!(
+                    out,
+                    "; skill `{}`",
+                    crate::skills::skill_name(cx.registry, &card.id)
+                );
             }
             out.push('\n');
             any = true;

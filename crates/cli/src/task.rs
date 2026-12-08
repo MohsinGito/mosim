@@ -341,10 +341,16 @@ pub fn cmd_task(args: &ProjectArgs, command: TaskCommand) -> Result<bool> {
                 println!("touches: {}", task.touches.join(", "));
             }
             if !task.directions.is_empty() {
+                let registry = mosim_engine::sections::Registry::load(&project);
                 let skills: Vec<String> = task
                     .directions
                     .iter()
-                    .map(|d| format!("{d} (skill `{}`)", mosim_engine::skills::skill_name(d)))
+                    .map(|d| {
+                        format!(
+                            "{d} (skill `{}`)",
+                            mosim_engine::skills::skill_name(&registry, d)
+                        )
+                    })
                     .collect();
                 println!("directions: {}", skills.join(", "));
             }

@@ -146,10 +146,20 @@ fn pending() -> &'static Mutex<HashMap<String, u64>> {
     PENDING.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
+/// A character's `rig/` folder holds the agent's working files (film frames, cut-outs, asks):
+/// nothing the Animation tab or the game reads, and an agent writes hundreds of them, so they
+/// don't refresh the character.
+pub(crate) fn rig_work(rel: &str) -> bool {
+    rel.strip_prefix(".mosim/characters/")
+        .and_then(|r| r.split_once('/'))
+        .is_some_and(|(_, rest)| rest.starts_with("rig/"))
+}
+
 /// Characters whose authoring folder (`.mosim/characters/<id>/`) these paths touch.
 pub(crate) fn authored_ids(rels: &[String]) -> Vec<String> {
     let mut ids: Vec<String> = rels
         .iter()
+        .filter(|rel| !rig_work(rel))
         .filter_map(|rel| rel.strip_prefix(".mosim/characters/")?.split_once('/'))
         .map(|(id, _)| id.to_owned())
         .filter(|id| mosim_project::content::is_valid_id(id))
@@ -223,6 +233,7 @@ pub(crate) fn anim_parts(rels: &[String], content: &str) -> Vec<String> {
     let shipped = format!("{content}/characters/");
     let mut ids: Vec<String> = rels
         .iter()
+        .filter(|rel| !rig_work(rel))
         .filter_map(|rel| {
             if let Some(rest) = rel.strip_prefix(".mosim/characters/") {
                 rest.split_once('/').map(|(id, _)| id.to_owned())
@@ -553,5 +564,19 @@ impl Daemon {
         let out = blocking(move || Ok(demos::add(&h.project(), &params.demo)?)).await?;
         self.publish_parts(&handle, &["characters"]).await;
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rig_work_files_do_not_refresh_the_character() {
+        let rels = vec![".mosim/characters/seal/rig/film/idle/f0001.png".to_owned()];
+        assert_eq!(anim_parts(&rels, "src/content"), Vec::<String>::new());
+        assert_eq!(authored_ids(&rels), Vec::<String>::new());
+        let rels = vec![".mosim/characters/seal/parts/body.png".to_owned()];
+        assert_eq!(anim_parts(&rels, "src/content"), ["anim/seal"]);
     }
 }

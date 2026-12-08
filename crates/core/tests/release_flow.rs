@@ -243,7 +243,7 @@ async fn a_task_gets_its_directions_and_recipes() {
         .unwrap();
 
     let log = std::fs::read_to_string(root.join(".fake-log")).unwrap();
-    assert!(log.contains("skill `direction-feel`"), "{log}");
+    assert!(log.contains("skill `mosim-feel`"), "{log}");
     assert!(
         log.contains("`recipe:feel/run-attack` is Run attack, showpiece, 2 steps"),
         "{log}"
@@ -252,9 +252,10 @@ async fn a_task_gets_its_directions_and_recipes() {
         log.contains("mosim board status recipe:feel/run-attack"),
         "{log}"
     );
-    // Every session has the direction skills, made from the cards and recipes.
+    // Every session has the directions in their skills, made from the cards and recipes; Feel's
+    // is inside the Feel tab's skill.
     let skill =
-        std::fs::read_to_string(root.join(".mosim/local/agents/skills/direction-feel/SKILL.md"))
+        std::fs::read_to_string(root.join(".mosim/local/agents/skills/mosim-feel/SKILL.md"))
             .unwrap();
     assert!(skill.contains("`recipe:feel/run-attack`"), "{skill}");
     assert!(

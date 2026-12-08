@@ -116,6 +116,8 @@ pub(super) struct Live {
     nudged: AtomicBool,
     /// When [`Daemon::find_log`] last looked for the CLI's log.
     last_find: Mutex<Option<Instant>>,
+    /// Held while checking for the CLI and starting it again, so two asks at once start one.
+    waking: tokio::sync::Mutex<()>,
 }
 
 impl Live {
@@ -138,6 +140,7 @@ impl Live {
             notices: Mutex::new(Vec::new()),
             nudged: AtomicBool::new(false),
             last_find: Mutex::new(None),
+            waking: tokio::sync::Mutex::new(()),
         }
     }
 
@@ -1983,6 +1986,7 @@ impl Daemon {
             "queued" => {}
             _ => sessions::append_mosim(&project, &record.id, "nudge", text)?,
         }
+        let _waking = live.waking.lock().await;
         if live.running()
             && let Some(pty) = self.ptys.get(&pty_id(&record.id)).filter(|p| p.alive())
         {
@@ -2096,12 +2100,15 @@ impl Daemon {
         let harness = harness::get(&record.harness)
             .ok_or_else(|| invalid(format!("unknown harness {:?}", record.harness)))?;
         let live = Arc::new(Live::new(project, harness, record));
-        self.sessions
-            .live
-            .lock()
-            .expect("sessions lock poisoned")
-            .insert(id.to_owned(), Arc::clone(&live));
-        Ok(live)
+        // Two asks loading it at once share the first one's.
+        Ok(Arc::clone(
+            self.sessions
+                .live
+                .lock()
+                .expect("sessions lock poisoned")
+                .entry(id.to_owned())
+                .or_insert(live),
+        ))
     }
 
     /// A session reached a final or waiting state: drop the process entry and run the
@@ -2464,6 +2471,7 @@ impl Daemon {
             ));
         }
         let id = pty_id(&params.id);
+        let _waking = live.waking.lock().await;
         if !live.running() || !self.ptys.get(&id).is_some_and(|p| p.alive()) {
             if live.record().status == SessionStatus::Checking {
                 return Err(invalid(

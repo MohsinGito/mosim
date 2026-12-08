@@ -78,7 +78,7 @@ export function SharedScene() {
   const [last, setLast] = useState<SceneSlot | null>(null);
   if (slot && slot !== last) setLast(slot);
   // Once Play is open, a game with Scenarios gets its game ready here, hidden and on no Scenario
-  // yet, so the first one picked opens in place at once.
+  // yet, so the first one picked loads quicker.
   const area = useApp((s) => s.route.area);
   const scenarios = useTopic<ScenariosState>(
     projectId ? topics.part(projectId, "scenarios") : null,
@@ -147,21 +147,20 @@ export function SharedScene() {
   const phaser = project?.config.engine === "phaser";
   const framed = phaser ? device : undefined;
   const staged = layout ? framed : undefined;
-  // Scenarios share one open game (a pick runs the next one in it), so they don't reload it.
+  // Each Scenario loads a fresh page on it (`?scenario=`), so nothing from the last one stays.
   // Scenes, actors and screens draw on Mosim's own stage from their files (no game server); a
   // Scenario, and a scene written as code (`.scene.ts`), need the game running.
   const codeScene =
     target?.mode === "scene" &&
     /\.scene\.[cm]?[jt]sx?$/.test(items?.find((i) => i.ref === at?.target)?.path ?? "");
   const onStage = phaser && !!target && !scenario && !codeScene;
-  const key = `${onStage ? "stage" : "game"}|${scenario ? "scenario" : at?.target}|${layout || scenario || framed ? `${device?.id}~${device?.width}x${device?.height}` : ""}|${safe?.join(",") ?? ""}`;
-  const loaded = useRef<{ key: string; src: string; scenario?: string } | null>(null);
+  const key = `${onStage ? "stage" : "game"}|${at?.target}|${layout || scenario || framed ? `${device?.id}~${device?.width}x${device?.height}` : ""}|${safe?.join(",") ?? ""}`;
+  const loaded = useRef<{ key: string; src: string } | null>(null);
   if ((devUrl || onStage) && projectId && target && loaded.current?.key !== key) {
     const page = (p: Parameters<typeof gameUrl>[2]) =>
       onStage ? stageUrl(projectId, p) : gameUrl(devUrl ?? "", projectId, p);
     loaded.current = {
       key,
-      ...(scenario ? { scenario: target.id } : {}),
       src: page(
         target.mode === "scenario"
           ? {
@@ -184,18 +183,6 @@ export function SharedScene() {
       ),
     };
   }
-
-  // Another Scenario picked: the open game runs it in place. A game that settles on another one
-  // lost the pick (a page reloading for an earlier pick took it), so it is asked again.
-  const settledOn = session?.status?.paused ? session.status.scenario : undefined;
-  useEffect(() => {
-    const page = loaded.current;
-    if (!scenario || !projectId || !connected || !page) return;
-    const lost = !!settledOn && settledOn !== target.id;
-    if (page.scenario === target.id && !lost) return;
-    page.scenario = target.id;
-    void sendLink(projectId, "scene", { type: "open-scenario", id: target.id });
-  }, [scenario, projectId, connected, target?.id, settledOn]);
 
   const gameRun = useRunState(session, !!at && !!target);
   // The stage needs no server: it is running once it connects.

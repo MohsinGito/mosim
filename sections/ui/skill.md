@@ -1,6 +1,6 @@
 ---
 name: mosim-ui
-description: Load when creating or changing a screen, popup or HUD piece, or the game's look (colours, fonts, panels).
+description: Load when creating or changing a screen, popup or HUD piece, or the game's look (colours, fonts, panels). Also holds this game's own UI direction, recipes and the user's latest decisions.
 ---
 
 # UI
@@ -58,7 +58,7 @@ Panels and buttons use slices (`type: "slice", "slice": "panel-wood"`) and small
 row). Slices stretch like 9-slice sprites, so a piece cut from a mockup works at any size. Each slice is its own
 file, `kit/slices/<folder>/<id>.slice.json`, in a few folders by what it is (`panels`, `buttons`, `frames`,
 `bars`, `labels`), so the user finds them by sight. Touch targets stay tappable on small phones when they are at
-least the kit's `touch.min`. A change the user wants everywhere goes in the kit; record it with `mosim direction learn ui "<line>"`. This game's UI direction and recipes are the `direction-ui` skill.
+least the kit's `touch.min`. A change the user wants everywhere goes in the kit; record it with `mosim direction learn ui "<line>"`. This game's UI direction and recipes are at the end of this skill.
 
 ## Lint
 

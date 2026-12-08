@@ -187,7 +187,7 @@ export function PlayButton({
   const devUrl = useDevUrl();
   const game = useSession(session);
   const play = usePlay();
-  const { start, busy } = useStartServer();
+  const { start, stop, busy } = useStartServer();
   if (!devUrl || !projectId) return null;
   const send = (msg: Parameters<typeof sendLink>[2]) => void sendLink(projectId, session, msg);
   if (onPlay) {
@@ -215,6 +215,7 @@ export function PlayButton({
   const toggle = () => {
     if (on) {
       play.setPlaying(false);
+      stop();
       return;
     }
     play.setPlaying(true);

@@ -312,47 +312,20 @@ export function connect(g: MosimGame): DevLink | undefined {
     };
     link.on("edit", (m) => edit(m.on));
     // The Scene view of a Scenario (`edit=1`): editing once the Scenario has run and what it
-    // shows has finished coming in (a screen still sliding in would freeze halfway). Scene view
-    // keeps this one game open: picking another Scenario runs it here, in place.
+    // shows has finished coming in (a screen still sliding in would freeze halfway). Picking
+    // another Scenario loads a fresh page on it (Scene view changes the page's `?scenario=`).
     // With no Scenario yet, the page is Scene view getting the game ready ahead of the first
-    // pick: it keeps running (silent) so the game finishes loading, and pauses on the pick.
+    // pick: it keeps running (silent) so the game finishes loading.
     if (g.runtime.mode.edit) {
       const first = g.runtime.mode.scenario;
-      const booted = first
-        ? g.runtime.ready
-            .then(() => settled(game))
-            .then(() => sendShot(link, game, first))
-            .then(() => {
-              shown = first;
-              edit(true);
-            })
-        : Promise.resolve();
-      let picks = 0;
-      link.on("open-scenario", async ({ id }) => {
-        const pick = ++picks;
-        shown = undefined;
-        await booted;
-        if (pick !== picks) return;
-        // A Scenario that only works from a fresh start, and every so often any one (so whatever
-        // the game keeps around never piles up), opens in a fresh page instead.
-        if (freshOnly(id) || pick > FRESH_EVERY) return openFresh(id);
-        edit(false);
-        const ran = await Promise.race([
-          g.runtime.probes.run(id),
-          new Promise<false>((r) => setTimeout(() => r(false), SWITCH_MS)),
-        ]);
-        if (pick !== picks) return;
-        if (!ran) {
-          markFreshOnly(id);
-          return openFresh(id);
-        }
-        await settled(game);
-        if (pick !== picks) return;
-        await sendShot(link, game, id);
-        if (pick !== picks) return;
-        shown = id;
-        edit(true);
-      });
+      if (first)
+        void g.runtime.ready
+          .then(() => settled(game))
+          .then(() => sendShot(link, game, first))
+          .then(() => {
+            shown = first;
+            edit(true);
+          });
     }
   }
   return dev;
@@ -548,39 +521,6 @@ function codeParts(
 function memory(): { mem?: number } {
   const m = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
   return m ? { mem: Math.round(m.usedJSHeapSize / 1e6) } : {};
-}
-
-/** Longest a Scenario may take in the open game before it is opened in a fresh page instead. */
-const SWITCH_MS = 8000;
-/** Scenarios opened in one page before the next one gets a fresh page. */
-const FRESH_EVERY = 30;
-/** This tab's note of the Scenarios that need a fresh start (the others keep switching in place). */
-const FRESH_KEY = "mosim.scenarioFresh";
-
-const freshIds = (): string[] => {
-  try {
-    const ids: unknown = JSON.parse(sessionStorage.getItem(FRESH_KEY) ?? "[]");
-    return Array.isArray(ids) ? ids.filter((i): i is string => typeof i === "string") : [];
-  } catch {
-    return [];
-  }
-};
-
-const freshOnly = (id: string) => freshIds().includes(id);
-
-const markFreshOnly = (id: string) => {
-  try {
-    sessionStorage.setItem(FRESH_KEY, JSON.stringify([...new Set([...freshIds(), id])]));
-  } catch {
-    // No storage: the next pick tries in place again.
-  }
-};
-
-/** Reloads the page starting at Scenario `id` (the way Scene view first opens one). */
-function openFresh(id: string): void {
-  const url = new URL(location.href);
-  url.searchParams.set("scenario", id);
-  location.replace(url);
 }
 
 /** Longest a Scenario's screen may take to finish coming in before Scene view freezes it anyway. */

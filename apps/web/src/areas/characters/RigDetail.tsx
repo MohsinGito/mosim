@@ -5,31 +5,27 @@ import { AreaHeader, Badge, Button, IconButton, Segmented } from "@/kit";
 import { Redo2, Undo2 } from "@/kit/icons";
 import { useUndoTop } from "@/lib/history";
 import { useApp } from "@/stores/app";
+import { RequestsLabel, RequestsOnly } from "../shared/TaskAsks";
 import { AnimateTab } from "./animate/AnimateTab";
 import { BarSlot } from "./animate/slot";
 import { saveAll, useSaving, useUnsaved } from "./drafts";
 import { OutfitsTab } from "./outfits/OutfitsTab";
 import { SceneTab } from "./scene/SceneTab";
 
-type Tab = "scene" | "animate" | "outfits";
-
-const TABS: readonly { value: Tab; label: string }[] = [
-  { value: "scene", label: "Scene" },
-  { value: "animate", label: "Animate" },
-  { value: "outfits", label: "Outfits" },
-];
+type Tab = "scene" | "animate" | "outfits" | "requests";
 
 /** Animate is `moves`; old rig routes (`body`, `scene/<step>`) open Scene. */
 function tabOf(segment: string | undefined): Tab {
   if (segment === "moves" || segment === "animate") return "animate";
-  if (segment === "outfits") return "outfits";
+  if (segment === "outfits" || segment === "requests") return segment;
   return "scene";
 }
 
 /**
  * A rigged character (doc 19): one bar (Back, the character picker, its tabs, the open move's
  * transport in the middle, undo, save and more), then Scene (the pieces over the master, with
- * their joint dots), Animate (its moves, one workspace) and Outfits. Bending, sway and the
+ * their joint dots), Animate (its moves, one workspace), Outfits and Requests (the plan's jobs
+ * that name it). Bending, sway and the
  * stance are the agent's (and automatic); there is no separate rig screen.
  */
 export function RigDetail({ entry }: { entry: CharacterEntry }) {
@@ -50,7 +46,9 @@ export function RigDetail({ entry }: { entry: CharacterEntry }) {
       context:
         tab === "outfits"
           ? "the outfits"
-          : "the scene (its pieces placed over the master painting, and their joints)",
+          : tab === "requests"
+            ? "the plan's requests for it"
+            : "the scene (its pieces placed over the master painting, and their joints)",
     });
   }, [tab, entry.id, select]);
   return (
@@ -64,7 +62,15 @@ export function RigDetail({ entry }: { entry: CharacterEntry }) {
               label="Character view"
               value={tab}
               onChange={(t) => navigate("characters", [entry.id, t === "animate" ? "moves" : t])}
-              options={TABS}
+              options={[
+                { value: "scene", label: "Scene" },
+                { value: "animate", label: "Animate" },
+                { value: "outfits", label: "Outfits" },
+                {
+                  value: "requests",
+                  label: <RequestsLabel area="characters" mention={`character:${entry.id}`} />,
+                },
+              ]}
             />
           </span>
         }
@@ -78,6 +84,8 @@ export function RigDetail({ entry }: { entry: CharacterEntry }) {
           <SceneTab id={entry.id} />
         ) : tab === "outfits" ? (
           <OutfitsTab id={entry.id} />
+        ) : tab === "requests" ? (
+          <RequestsOnly area="characters" art="figure" mention={`character:${entry.id}`} />
         ) : (
           <AnimateTab id={entry.id} />
         )}

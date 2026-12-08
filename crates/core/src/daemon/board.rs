@@ -37,7 +37,7 @@ pub struct BoardCopyParams {
 pub struct BoardWriteParams {
     pub project: String,
     pub board: String,
-    pub item: Item,
+    pub item: Box<Item>,
 }
 
 /// `board.delete`: removes an item (and the arrows and questions pinned to it).
@@ -357,12 +357,18 @@ impl Daemon {
             .as_deref()
             .map(str::trim)
             .filter(|w| !w.is_empty());
-        // What the user picked, one line each (ids no longer on the board are dropped).
+        // What the user picked, one line each (ids no longer on the board are dropped); a
+        // storyboard's panel or a compare's option as `<id>#<n>`.
+        let root = self
+            .project(&params.project)?
+            .project()
+            .root()
+            .to_path_buf();
+        let dir = root.join(&board.dir);
         let pointed: Vec<String> = params
             .pointed
             .iter()
-            .filter_map(|id| board.items.iter().find(|i| &i.id == id))
-            .map(|i| board::describe(&board, i))
+            .filter_map(|p| board::describe_pointed(&board, &dir, p))
             .collect();
         let pointing = (!pointed.is_empty()).then(|| {
             format!(

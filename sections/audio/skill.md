@@ -1,6 +1,6 @@
 ---
 name: mosim-audio
-description: Load when adding or changing sounds, music or the mix.
+description: Load when adding or changing sounds, music or the mix. Also holds this game's own sound direction, recipes and the user's latest decisions.
 ---
 
 # Audio
@@ -43,7 +43,7 @@ Each call prints the files and what they cost. Prompts follow the Audio card's l
 
 ## Learning
 
-Record general taste from the user with `mosim direction learn audio "<line>"`. This game's sound direction and recipes are the `direction-audio` skill.
+Record general taste from the user with `mosim direction learn audio "<line>"`. This game's sound direction and recipes are at the end of this skill.
 
 ## For a task
 

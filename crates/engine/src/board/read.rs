@@ -53,6 +53,7 @@ pub fn size_of(item: &Item) -> [f64; 2] {
                 .and_then(super::cards::kind)
                 .map_or([360.0, 240.0], |k| k.size)
         }),
+        ItemType::Storyboard | ItemType::Compare => super::views::size(item),
         ItemType::Arrow => [0.0, 0.0],
     }
 }
@@ -187,29 +188,89 @@ struct Since {
     removed: Vec<String>,
 }
 
-/// Reads board `board` (in folder `dir`) for `reader` (a session id; one record of what it saw
-/// per reader): draws its picture (`picture` off skips it) and returns the text an agent reads.
-/// Records what the reader has now seen.
+/// Past this many items, `board status` lists each frame as one line instead of every item in it
+/// (the picture still shows them all); `--frame` reads one frame in full.
+const BIG: usize = 40;
+
+/// Reads board `board` (key `key`, in folder `dir`) for `reader` (a session id; one record of
+/// what it saw per reader): draws its picture (`picture` off skips it) and returns the text an
+/// agent reads. Records what the reader has now seen. With `frame` (a group's id or name), reads
+/// only what lies in that frame, with a picture of just it, and records nothing.
 pub fn read(
     project: &mosim_project::Project,
     dir: &Path,
     board: &Board,
+    key: &str,
     reader: &str,
     picture: bool,
+    frame: Option<&str>,
 ) -> Result<String> {
     let local = project.local_dir().join("board").join(local_key(board));
-    let placed = place(board);
-    let since = since(dir, board, &local, reader)?;
+    let all = place(board);
+    let group = match frame {
+        None => None,
+        Some(f) => Some(find_frame(&all, f).ok_or_else(|| {
+            let names: Vec<String> = all
+                .iter()
+                .filter(|p| p.is_group())
+                .map(|p| format!("`{}`", p.item.id))
+                .collect();
+            crate::error::Error::Invalid(if names.is_empty() {
+                format!("there's no frame {f:?}: the board has no frames")
+            } else {
+                format!("there's no frame {f:?} (frames: {})", names.join(", "))
+            })
+        })?),
+    };
+    let placed: Vec<&Placed<'_>> = match group {
+        Some(g) => all.iter().filter(|p| p.n == g.n || g.groups(p)).collect(),
+        None => all.iter().collect(),
+    };
+    let since = since(dir, board, &local, reader, group.is_none())?;
     let cards = card_words(project, board);
+    let views: BTreeMap<String, Vec<String>> = board
+        .items
+        .iter()
+        .filter(|i| matches!(i.kind, ItemType::Storyboard | ItemType::Compare))
+        .map(|i| (i.id.clone(), super::views::words(board, dir, i)))
+        .collect();
     let shot = if picture && !placed.is_empty() {
+        let name = group.map_or_else(|| "board".to_owned(), |g| format!("frame-{}", g.item.id));
         Some(
-            draw(dir, &placed, board, &cards, &local)
+            draw(dir, &placed, board, &cards, &local, &name)
                 .map(|p| fsutil::relative_slash(project.root(), &p).unwrap_or_default()),
         )
     } else {
         None
     };
-    Ok(text(board, &placed, &since, &cards, shot))
+    let words = Words {
+        cards: &cards,
+        views: &views,
+    };
+    Ok(match group {
+        Some(g) => frame_text(board, key, g, &all, &placed, &since, &words, shot),
+        None => text(board, key, &all, &since, &words, shot),
+    })
+}
+
+/// What Mosim adds to items' lines: each card's content, and each storyboard's panels or
+/// compare's options.
+struct Words<'a> {
+    cards: &'a BTreeMap<String, String>,
+    views: &'a BTreeMap<String, Vec<String>>,
+}
+
+/// The frame named `f`: a group's id, else its title (any case).
+fn find_frame<'a, 'b>(placed: &'a [Placed<'b>], f: &str) -> Option<&'a Placed<'b>> {
+    let groups = || placed.iter().filter(|p| p.is_group());
+    groups().find(|p| p.item.id == f).or_else(|| {
+        groups().find(|p| {
+            p.item
+                .title
+                .as_deref()
+                .is_some_and(|t| t.trim().eq_ignore_ascii_case(f.trim()))
+        })
+    })
 }
 
 /// Each card's content in words, by item id, read from what it shows just now.
@@ -263,7 +324,7 @@ pub fn changes(
     {
         return Ok(None);
     }
-    let since = since(dir, &board, &local, reader)?;
+    let since = since(dir, &board, &local, reader, true)?;
     let find = |id: &String| board.items.iter().find(|i| &i.id == id);
     let name = |id: &str| {
         let item = board.items.iter().find(|i| i.id == id);
@@ -374,7 +435,7 @@ fn place(board: &Board) -> Vec<Placed<'_>> {
 }
 
 /// Compares the board with what `reader` saw last time, then records what it sees now.
-fn since(dir: &Path, board: &Board, local: &Path, reader: &str) -> Result<Since> {
+fn since(dir: &Path, board: &Board, local: &Path, reader: &str, record: bool) -> Result<Since> {
     let file = local.join(format!("seen-{}.json", safe_name(reader)));
     let before: Option<BTreeMap<String, Seen>> = fsutil::read_json(&file).ok();
     let now: BTreeMap<String, Seen> = board
@@ -414,7 +475,9 @@ fn since(dir: &Path, board: &Board, local: &Path, reader: &str) -> Result<Since>
             .cloned()
             .collect();
     }
-    fsutil::write_json(&file, &now)?;
+    if record {
+        fsutil::write_json(&file, &now)?;
+    }
     Ok(out)
 }
 
@@ -442,13 +505,16 @@ fn round(v: f64) -> f64 {
 }
 
 /// The text an agent reads.
+#[allow(clippy::too_many_lines)]
 fn text(
     board: &Board,
-    placed: &[Placed<'_>],
+    key: &str,
+    all: &[Placed<'_>],
     since: &Since,
-    cards: &BTreeMap<String, String>,
+    words: &Words<'_>,
     shot: Option<Result<String>>,
 ) -> String {
+    let placed: Vec<&Placed<'_>> = all.iter().collect();
     let mut out = String::new();
     if board.items.is_empty() {
         let _ = writeln!(out, "The board `{}/` is empty.", board.dir);
@@ -468,7 +534,35 @@ fn text(
         }
         None => {}
     }
-    let tag = |id: &str| tag_of(board, placed, id);
+    let tag = |id: &str| tag_of(board, &placed, id);
+
+    // The frames, as a map of the board.
+    let frames: Vec<&&Placed<'_>> = placed.iter().filter(|p| p.is_group()).collect();
+    let big = placed.iter().filter(|p| !p.is_group()).count() > BIG;
+    if !frames.is_empty() {
+        let _ = writeln!(
+            out,
+            "\nFrames (`mosim board status {key} --frame <id>` reads one in full, with a sharp picture of it):"
+        );
+        for g in &frames {
+            let inside: Vec<&&Placed<'_>> = placed.iter().filter(|p| g.groups(p)).collect();
+            let changed = inside
+                .iter()
+                .filter(|p| since.new.contains(&p.item.id) || since.edited.contains(&p.item.id))
+                .count();
+            let n = inside.len();
+            let _ = write!(
+                out,
+                "- {} · {n} {}",
+                tag(&g.item.id),
+                if n == 1 { "item" } else { "items" }
+            );
+            if changed > 0 && !since.first {
+                let _ = write!(out, ", {changed} new or edited");
+            }
+            out.push('\n');
+        }
+    }
 
     // What changed for this reader.
     out.push('\n');
@@ -495,7 +589,24 @@ fn text(
         }
     }
 
-    write_items(&mut out, board, placed, since, cards);
+    // A big board: what's in frames is read a frame at a time.
+    let listed: Vec<&Placed<'_>> = if big {
+        placed
+            .iter()
+            .copied()
+            .filter(|p| p.is_group() || !frames.iter().any(|g| g.groups(p)))
+            .collect()
+    } else {
+        placed.clone()
+    };
+    if big && listed.len() < placed.len() {
+        let _ = writeln!(
+            out,
+            "\nA big board: below are the frames and what's outside them; what's inside a frame is \
+             in its own reading (`--frame <id>`)."
+        );
+    }
+    write_items(&mut out, board, &listed, &placed, since, words);
 
     let loose: Vec<&Item> = board
         .items
@@ -506,48 +617,128 @@ fn text(
         out.push_str("\nNot placed yet (Mosim puts these along the top of the board):\n");
         for item in loose {
             out.push_str(&describe(board, item));
-            if let Some(w) = cards.get(&item.id) {
+            if let Some(w) = words.cards.get(&item.id) {
                 let _ = write!(out, ": {w}");
             }
             out.push('\n');
+            write_view_lines(&mut out, words, &item.id);
         }
     }
 
-    let arrows: Vec<&Item> = board
-        .items
-        .iter()
-        .filter(|i| i.kind == ItemType::Arrow)
-        .collect();
-    if !arrows.is_empty() {
-        out.push_str(
-            "\nArrows (how things relate: the kind of link the user picked and their own words in \
-             quotes; a bare arrow is just \"this, then that\"):\n",
-        );
-        for a in arrows {
-            let (Some(f), Some(t)) = (&a.from, &a.to) else {
-                continue;
-            };
-            let _ = write!(out, "- {} →", tag(f));
-            if let Some(r) = a.relation.as_deref().filter(|r| !r.trim().is_empty()) {
-                let _ = write!(out, " {} →", r.trim());
-            }
-            if let Some(l) = a.label.as_deref().filter(|l| !l.trim().is_empty()) {
-                let _ = write!(out, " \"{}\" →", l.trim());
-            }
-            let _ = write!(out, " {}", tag(t));
-            if a.by.as_deref() == Some("user") {
-                out.push_str(" (user)");
-            }
-            let _ = writeln!(out, " · arrow `{}`", a.id);
-        }
-    }
+    let shown: Vec<&str> = listed.iter().map(|p| p.item.id.as_str()).collect();
+    write_arrows(&mut out, board, &placed, |a| {
+        !big || [&a.from, &a.to]
+            .iter()
+            .any(|e| e.as_deref().is_some_and(|e| shown.contains(&e)))
+    });
 
     out.push_str(&super::plan_and_problems(board));
     out
 }
 
+/// One frame as an agent reads it (`board status <key> --frame <id>`): what lies in it, in
+/// reading order, measured from the frame's corner, and the arrows between them.
+#[allow(clippy::too_many_arguments)]
+fn frame_text(
+    board: &Board,
+    key: &str,
+    g: &Placed<'_>,
+    all: &[Placed<'_>],
+    placed: &[&Placed<'_>],
+    since: &Since,
+    words: &Words<'_>,
+    shot: Option<Result<String>>,
+) -> String {
+    let all: Vec<&Placed<'_>> = all.iter().collect();
+    let mut out = String::new();
+    let _ = writeln!(
+        out,
+        "Frame {} on board `{}/`: {} items (the whole board: `mosim board status {key}`).",
+        tag_of(board, &all, &g.item.id),
+        board.dir,
+        placed.len() - 1
+    );
+    match shot {
+        Some(Ok(path)) => {
+            let _ = writeln!(
+                out,
+                "Picture of just this frame, each item tagged with its number below: `{path}`"
+            );
+        }
+        Some(Err(e)) => {
+            let _ = writeln!(out, "No picture of the frame this time: {e}");
+        }
+        None => {}
+    }
+    let changed: Vec<String> = placed
+        .iter()
+        .filter(|p| since.new.contains(&p.item.id) || since.edited.contains(&p.item.id))
+        .map(|p| tag_of(board, &all, &p.item.id))
+        .collect();
+    if !since.first && !changed.is_empty() {
+        let _ = writeln!(
+            out,
+            "\nNew or edited since you last read the board: {}",
+            changed.join(", ")
+        );
+    }
+    write_items(&mut out, board, placed, &all, since, words);
+    let ids: Vec<&str> = placed.iter().map(|p| p.item.id.as_str()).collect();
+    write_arrows(&mut out, board, &all, |a| {
+        [&a.from, &a.to]
+            .iter()
+            .all(|e| e.as_deref().is_some_and(|e| ids.contains(&e)))
+    });
+    out
+}
+
+/// A storyboard's panels or a compare's options, under its line.
+fn write_view_lines(out: &mut String, words: &Words<'_>, id: &str) {
+    for line in words.views.get(id).into_iter().flatten() {
+        let _ = writeln!(out, "     {line}");
+    }
+}
+
+/// The arrows `keep` keeps, by the numbers and names of their ends.
+fn write_arrows(
+    out: &mut String,
+    board: &Board,
+    placed: &[&Placed<'_>],
+    keep: impl Fn(&Item) -> bool,
+) {
+    let arrows: Vec<&Item> = board
+        .items
+        .iter()
+        .filter(|i| i.kind == ItemType::Arrow && keep(i))
+        .collect();
+    if arrows.is_empty() {
+        return;
+    }
+    out.push_str(
+        "\nArrows (how things relate: the kind of link the user picked and their own words in \
+         quotes; a bare arrow is just \"this, then that\"):\n",
+    );
+    for a in arrows {
+        let (Some(f), Some(t)) = (&a.from, &a.to) else {
+            continue;
+        };
+        let _ = write!(out, "- {} →", tag_of(board, placed, f));
+        if let Some(r) = a.relation.as_deref().filter(|r| !r.trim().is_empty()) {
+            let _ = write!(out, " {} →", r.trim());
+        }
+        if let Some(l) = a.label.as_deref().filter(|l| !l.trim().is_empty()) {
+            let _ = write!(out, " \"{}\" →", l.trim());
+        }
+        let _ = write!(out, " {}", tag_of(board, placed, t));
+        if a.by.as_deref() == Some("user") {
+            out.push_str(" (user)");
+        }
+        let _ = writeln!(out, " · arrow `{}`", a.id);
+    }
+}
+
 /// How a line names an item: its number on the picture, its id, and a few of its words.
-fn tag_of(board: &Board, placed: &[Placed<'_>], id: &str) -> String {
+fn tag_of(board: &Board, placed: &[&Placed<'_>], id: &str) -> String {
     let mut out = match placed.iter().find(|p| p.item.id == id) {
         Some(p) => format!("[{}] `{id}`", p.n),
         None => format!("`{id}`"),
@@ -562,12 +753,14 @@ fn tag_of(board: &Board, placed: &[Placed<'_>], id: &str) -> String {
 fn write_items(
     out: &mut String,
     board: &Board,
-    placed: &[Placed<'_>],
+    placed: &[&Placed<'_>],
+    all: &[&Placed<'_>],
     since: &Since,
-    cards: &BTreeMap<String, String>,
+    words: &Words<'_>,
 ) {
     if !placed.is_empty() {
-        let (ox, oy) = placed
+        // Measured from the whole board's corner, as `board place` takes them.
+        let (ox, oy) = all
             .iter()
             .fold((f64::INFINITY, f64::INFINITY), |(x, y), p| {
                 (x.min(p.x), y.min(p.y))
@@ -589,7 +782,7 @@ fn write_items(
                 round(p.h)
             );
             let id = &p.item.id;
-            if let Some(w) = cards.get(id) {
+            if let Some(w) = words.cards.get(id) {
                 let _ = write!(out, " · {w}");
             }
             for (what, ids) in [
@@ -604,7 +797,7 @@ fn write_items(
             out.push('\n');
             let mut facts: Vec<String> = Vec::new();
             if p.is_group() {
-                let members: Vec<String> = placed
+                let members: Vec<String> = all
                     .iter()
                     .filter(|o| p.groups(o))
                     .map(|o| format!("[{}]", o.n))
@@ -615,10 +808,10 @@ fn write_items(
                     format!("group holding {}", members.join(", "))
                 });
             }
-            for g in placed.iter().filter(|g| g.groups(p)) {
+            for g in all.iter().filter(|g| g.groups(p)) {
                 facts.push(format!("in group [{}]", g.n));
             }
-            for o in placed
+            for o in all
                 .iter()
                 .filter(|o| o.n != p.n && !o.is_group() && !p.is_group())
             {
@@ -633,18 +826,21 @@ fn write_items(
             if !facts.is_empty() {
                 let _ = writeln!(out, "   {}", facts.join(", "));
             }
+            write_view_lines(out, words, id);
         }
     }
 }
 
 /// Draws the board to `<local>/board.png` with headless Chrome: every placed item where it sits,
 /// the arrows, and each item's number in a tag on its corner.
+#[allow(clippy::too_many_lines)]
 fn draw(
     dir: &Path,
-    placed: &[Placed<'_>],
+    placed: &[&Placed<'_>],
     board: &Board,
     cards: &BTreeMap<String, String>,
     local: &Path,
+    name: &str,
 ) -> Result<PathBuf> {
     let (x0, y0, x1, y1) = placed.iter().fold(
         (
@@ -692,6 +888,7 @@ fn draw(
     for p in order {
         let (left, top) = (p.x - ox, p.y - oy);
         html.push_str(&item_html(
+            board,
             dir,
             p.item,
             cards.get(&p.item.id).map(String::as_str),
@@ -745,8 +942,8 @@ fn draw(
     }
     html.push_str("</svg></div>");
 
-    let page = local.join("board.html");
-    let out = local.join("board.png");
+    let page = local.join(format!("{name}.html"));
+    let out = local.join(format!("{name}.png"));
     fsutil::write_atomic(&page, html.as_bytes())?;
     crate::show::draw_file(&page, [pw, ph], &out)?;
     Ok(out)
@@ -755,6 +952,7 @@ fn draw(
 /// One item drawn where it sits; `[left, top, width, height]` in the picture's board units.
 #[allow(clippy::too_many_lines)]
 fn item_html(
+    board: &Board,
     dir: &Path,
     item: &Item,
     card: Option<&str>,
@@ -857,8 +1055,11 @@ fn item_html(
             let _ = write!(
                 out,
                 "<div class='i' style='{pos};overflow:visible;border:2px dashed #a1a1aa;background:#e4e4e71a'>\
-                 <div style='position:absolute;left:0;bottom:100%;padding:2px 4px;font-size:13px;font-weight:600;color:#52525b;white-space:nowrap'>{title}</div></div>"
+                 <div style='position:absolute;left:0;bottom:100%;padding:2px 4px;font-size:20px;font-weight:700;color:#18181b;white-space:nowrap'>{title}</div></div>"
             );
+        }
+        ItemType::Storyboard | ItemType::Compare => {
+            out.push_str(&super::views::html(board, dir, item, &pos, &file_url));
         }
         ItemType::Arrow => {}
     }
@@ -891,6 +1092,13 @@ fn escape(s: &str) -> String {
 mod tests {
     use super::*;
     use crate::board::{load, move_item, write_item};
+
+    static NO_CARDS: BTreeMap<String, String> = BTreeMap::new();
+    static NO_VIEWS: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    static NO_WORDS: Words<'static> = Words {
+        cards: &NO_CARDS,
+        views: &NO_VIEWS,
+    };
 
     fn item(id: &str, kind: ItemType, text: Option<&str>, size: Option<[f64; 2]>) -> Item {
         Item {
@@ -932,8 +1140,8 @@ mod tests {
 
         let board = load(tmp.path(), &dir);
         let placed = place(&board);
-        let first = since(&dir, &board, &local, "s1").unwrap();
-        let out = text(&board, &placed, &first, &BTreeMap::new(), None);
+        let first = since(&dir, &board, &local, "s1", true).unwrap();
+        let out = text(&board, "s1", &placed, &first, &NO_WORDS, None);
         assert!(out.contains("First look"), "{out}");
         assert!(
             out.contains("1. `pic` image (user) · at 0,0 size 200×300"),
@@ -948,9 +1156,9 @@ mod tests {
         assert!(!out.contains("tasks"), "{out}");
 
         // Unchanged, then edited and moved.
-        let again = since(&dir, &board, &local, "s1").unwrap();
+        let again = since(&dir, &board, &local, "s1", true).unwrap();
         assert!(
-            text(&board, &placed, &again, &BTreeMap::new(), None)
+            text(&board, "s1", &placed, &again, &NO_WORDS, None)
                 .contains("Nothing changed since you last looked")
         );
         write_item(
@@ -962,13 +1170,53 @@ mod tests {
         write_item(&dir, &item("new", ItemType::Text, Some("hi"), None)).unwrap();
         let board = load(tmp.path(), &dir);
         let placed = place(&board);
-        let later = since(&dir, &board, &local, "s1").unwrap();
-        let out = text(&board, &placed, &later, &BTreeMap::new(), None);
+        let later = since(&dir, &board, &local, "s1", true).unwrap();
+        let out = text(&board, "s1", &placed, &later, &NO_WORDS, None);
         assert!(out.contains("- new: `new`"), "{out}");
         assert!(out.contains("- edited: [2] `idea`"), "{out}");
         assert!(out.contains("- moved: [1] `pic`"), "{out}");
         assert!(out.contains("Not placed yet"), "{out}");
         // Each reader keeps its own record.
-        assert!(since(&dir, &board, &local, "s2").unwrap().first);
+        assert!(since(&dir, &board, &local, "s2", true).unwrap().first);
+    }
+
+    #[test]
+    fn big_boards_read_a_frame_at_a_time() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join(".mosim/boards/s1");
+        let local = tmp.path().join("local");
+        let mut frame = item("fights", ItemType::Group, None, Some([2000.0, 2000.0]));
+        frame.title = Some("Fights".into());
+        write_item(&dir, &frame).unwrap();
+        move_item(&dir, "fights", Some([0.0, 0.0])).unwrap();
+        for n in 0..BIG {
+            let id = format!("idea-{n}");
+            write_item(&dir, &item(&id, ItemType::Note, Some("an idea"), None)).unwrap();
+            let (col, row) = (u32::try_from(n % 8).unwrap(), u32::try_from(n / 8).unwrap());
+            let at = [f64::from(col) * 200.0 + 10.0, f64::from(row) * 150.0 + 10.0];
+            move_item(&dir, &id, Some(at)).unwrap();
+        }
+        write_item(&dir, &item("aside", ItemType::Note, Some("outside"), None)).unwrap();
+        move_item(&dir, "aside", Some([2500.0, 0.0])).unwrap();
+        write_item(&dir, &item("more", ItemType::Note, Some("one more"), None)).unwrap();
+        move_item(&dir, "more", Some([1800.0, 1800.0])).unwrap();
+
+        let board = load(tmp.path(), &dir);
+        let all = place(&board);
+        let first = since(&dir, &board, &local, "s1", true).unwrap();
+        let out = text(&board, "s1", &all, &first, &NO_WORDS, None);
+        assert!(out.contains("`fights` \"Fights\" · 41 items"), "{out}");
+        assert!(out.contains("A big board"), "{out}");
+        assert!(out.contains("`aside` note"), "{out}");
+        assert!(!out.contains("`idea-3` note"), "{out}");
+
+        // One frame, found by its name, in full; nothing recorded as seen.
+        let g = find_frame(&all, "fights").unwrap();
+        let inside: Vec<&Placed<'_>> = all.iter().filter(|p| p.n == g.n || g.groups(p)).collect();
+        let later = since(&dir, &board, &local, "s1", false).unwrap();
+        let out = frame_text(&board, "s1", g, &all, &inside, &later, &NO_WORDS, None);
+        assert!(out.contains("41 items"), "{out}");
+        assert!(out.contains("`idea-3` note"), "{out}");
+        assert!(!out.contains("`aside`"), "{out}");
     }
 }

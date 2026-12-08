@@ -19,9 +19,18 @@ is written into the release's folder:
 6. The plan on the plan board (the `mosim-board` skill), so the user reviews it by seeing it, not by reading: each task's
    sub-plan (Task sub-plans), the idea behind each feature, and a `question` for each choice that's theirs to
    make. Show work the way it's usually shown before it's built: a screen as a mockup (or a wireframe when only
-   its layout is settled), a flow as a storyboard (screens or moments joined by arrows in play order), a level or
+   its layout is settled), a flow as a storyboard (a `storyboard` item: its moments in play order), a choice as a `compare`, a level or
    world as a map or sketch, a system as a diagram (notes joined by arrows), art and feel as pictures. Build on
    what's already there; add only what the board doesn't show yet.
+
+## Read the skills the plan touches
+
+Before writing tasks, load the skill of every area the plan touches: the tabs' (`mosim-animation` for characters,
+rigs and moves, `mosim-ui`, `mosim-feel`, `mosim-audio`, `mosim-art`, `mosim-play`…) and the directions' own
+(`direction-look`, `direction-vfx`, `direction-writing`). The Animation, UI, Feel and Sound skills end with this
+game's direction, its recipes and the user's latest decisions. Then the plan splits the work the way each part is
+really made, names its real files and refs, and carries what the user already decided, so every agent that builds
+a task starts from the same picture.
 
 Groundwork several features stand on (the save, the server, shared rules, the HUD) goes in the `foundation`
 feature, built first. If `release.md` has none, `### foundation · Foundation` is added first under `## Features`

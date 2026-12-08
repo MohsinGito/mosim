@@ -2,8 +2,8 @@
   "$schema": "https://mosim.dev/schema/section.json",
   "id": "animation",
   "name": "Animation",
-  "description": "Rigged 2D characters: paintings broken into pieces (cut along their lines, then drawn whole and clean by the art agent), joints, weighted meshes, wave idles, moves as key poses with spacing, feel, curves and beats, outfits and looks.",
-  "makes": "rigged 2D characters (heroes, enemies, NPCs that move): body, parts, outfits and moves",
+  "description": "Every game character and its motion. Sprite-sheet (2D) and glTF (3D) characters with their clips and clip events; rigged 2D characters: paintings broken into pieces (cut along their lines, then drawn whole and clean by the art agent), joints, weighted meshes, wave idles, moves as key poses with spacing, feel, curves and beats, outfits and looks.",
+  "makes": "characters (heroes, enemies, NPCs that move): rigged 2D (body, parts, outfits, moves), sprite-sheet 2D or glTF 3D (clips and clip events)",
   "shows": "Animation tab",
   "icon": "person-standing",
   "group": "make",
@@ -18,10 +18,16 @@
     ".mosim/characters/*/style.json",
     ".mosim/characters/*/takes/**",
     ".mosim/characters/*/rig/**",
-    ".mosim/characters/profile.json"
+    ".mosim/characters/profile.json",
+    ".mosim/characters/*/character.json"
   ],
-  "direction": ["look", "feel"],
+  "direction": ["animation", "look", "feel"],
   "jobs": {
+    "clips": {
+      "name": "Sprite or 3D character",
+      "description": "Set up a sprite-sheet (2D) or glTF (3D) character, change its clips or clip events, and register it for actors.",
+      "brief": ["target", "goldens", "usages"]
+    },
     "character": {
       "name": "New character",
       "description": "A whole character from words: a master painting the user approves, then its rig (parts cut, then drawn whole and clean by the art agent, with the rig kit), then the moves the game needs, every step checked at 1:1.",

@@ -20,7 +20,7 @@ const COL_GAP: f64 = 160.0;
 /// Room inside a group, around what it holds.
 const PAD: f64 = 32.0;
 /// Room for a group's name, drawn just above its box.
-const TITLE: f64 = 32.0;
+const TITLE: f64 = 44.0;
 /// How close an unlinked item must sit to a linked one to come along with it.
 const NEAR: f64 = 80.0;
 /// Rounds of reordering a flow's columns to untangle its lines.

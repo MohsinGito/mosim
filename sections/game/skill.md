@@ -22,7 +22,7 @@ description: Load when writing the game's docs, Direction cards, recipes or gold
 
 Each card has two parts. The **card** goes whole into every brief that lists it, so it stays under 100 words:
 frontmatter `card`, `skill` (a direction's: the line that makes agents load its skill), `goldens`, `updated`,
-then the basic idea in a few bullets. Each direction is also a skill, `direction-<card>`, made from its card and
+then the basic idea in a few bullets. Each direction is also in a skill (its tab's skill, `mosim-animation`…, or its own, `direction-<card>`), made from its card and
 recipes at the start of every session (`recipes.md` beside this skill says how to keep it true). The brief adds where the full direction is. The **full direction** holds everything:
 sections per topic, exact colours, sizes and timings, examples, what to avoid and why. Agents read it when their
 task is about that area. The card is a true summary of it. Cards and goldens hold taste, not rule lists; hard

@@ -3,12 +3,14 @@ import { toast } from "sonner";
 import { IconButton, Menu, Spinner } from "@/kit";
 import {
   ArrowUpRight,
+  ClapperboardIcon,
   EraserIcon,
   Film,
   Gamepad2,
   Hand,
   type IconType,
   ImageIcon,
+  ListChecksIcon,
   Mic,
   Pencil,
   Plus,
@@ -264,6 +266,12 @@ export function Tools() {
               onSelect: () => act.setLive(!live),
             },
             "separator",
+            {
+              label: "Storyboard",
+              icon: ClapperboardIcon,
+              onSelect: () => act.addView("storyboard"),
+            },
+            { label: "Compare", icon: ListChecksIcon, onSelect: () => act.addView("compare") },
             ...Object.entries(CARDS).map(([card, kind]) => ({
               label: `${kind.label} card`,
               icon: Film,

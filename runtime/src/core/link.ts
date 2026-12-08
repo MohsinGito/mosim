@@ -266,8 +266,6 @@ export type MosimMessage =
   | { type: "scenario"; id: string; inputs?: Record<string, unknown> }
   /** Run one of the game's actions (Play › Actions) with what the user filled in. */
   | { type: "action"; id: string; inputs?: Record<string, unknown> }
-  /** Scene view (`edit=1`): run another Scenario in the open game and pause once it has settled. */
-  | { type: "open-scenario"; id: string }
   /** Send the take so far (doc 18, side by side). */
   | { type: "take" }
   /**

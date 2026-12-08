@@ -111,12 +111,18 @@ export function useStartServer() {
       ),
     );
   };
-  return { start, free, busy };
+  /** Stops every process the game runs (its dev server and any game server beside it). */
+  const stop = () => {
+    if (!project || !procs) return;
+    for (const p of procs.filter((p) => p.status === "running"))
+      void rpc("proc.stop", { project, name: p.name }).catch((e: Error) => toast.error(e.message));
+  };
+  return { start, free, stop, busy };
 }
 
 /**
  * The one way the game's server starts on its own, for the shared game and the Scene view alike:
- * when a game opens, and each time a view that needs it comes on screen, if Mosim's server isn't
+ * each time a view that needs it is on screen, if Mosim's server isn't
  * running (never started, stopped, exited or failed), start it; one try each time, so a failing server
  * doesn't loop (the view's progress card offers Try again). A copy Mosim didn't start that holds
  * its port is stopped first, so Mosim's own takes the port.
@@ -134,7 +140,7 @@ export function useAutoServer(shown: boolean) {
   }, [shown]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per game opened or shown while off
   useEffect(() => {
-    if (!project || !off || tried.current === project) return;
+    if (!shown || !project || !off || tried.current === project) return;
     tried.current = project;
     if (taken) free();
     else start();

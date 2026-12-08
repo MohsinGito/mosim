@@ -95,6 +95,12 @@ export interface BoardUi {
   /** The user's own copies of files just put on the board: blob URLs, and drawings' SVG. */
   local: Record<string, { url?: string; svg?: string }>;
   uploads: Upload[];
+  /** One panel or option the user is talking about (`n` from 1): their words go to the agent about it. */
+  part: { id: string; n: number } | null;
+  /** The storyboard playing, full size. */
+  playing: string | null;
+  /** Presenting: which frame shows, full screen. */
+  present: number | null;
 }
 
 function newUi(): StoreApi<BoardUi> {
@@ -118,6 +124,9 @@ function newUi(): StoreApi<BoardUi> {
     measured: {},
     local: {},
     uploads: [],
+    part: null,
+    playing: null,
+    present: null,
   }));
 }
 
@@ -539,6 +548,28 @@ export function usePlanBoard(
       /** A card (`card` kind, showing `of`) in the middle of the view, picked. */
       addCard: (card: string, of: string) => {
         const item: BoardItem = { id: newItemId("card"), type: "card", card, of, by: "user" };
+        item.at = dropAt(viewCenterRef.current(), itemSize(item));
+        write(item);
+        setPicked(item.id);
+      },
+      /** A new storyboard or compare in the middle of the view, with a few empty panels or options to fill. */
+      addView: (type: "storyboard" | "compare") => {
+        const item: BoardItem =
+          type === "storyboard"
+            ? {
+                id: newItemId("story"),
+                type,
+                title: "",
+                by: "user",
+                panels: [1, 2, 3].map((n) => ({ title: `Moment ${n}` })),
+              }
+            : {
+                id: newItemId("compare"),
+                type,
+                title: "",
+                by: "user",
+                options: [{ title: "Option A" }, { title: "Option B" }],
+              };
         item.at = dropAt(viewCenterRef.current(), itemSize(item));
         write(item);
         setPicked(item.id);

@@ -6,11 +6,12 @@ bring into recipes, ask what you can't tell, and keep each decision in one place
 ## A direction is a skill
 
 Each direction card (Look, UI, Feel, VFX, Animation, and any the game adds; not Pitch, Code, Responsive or Done)
-becomes a skill, `direction-<card>`, that every session can load. Mosim writes it at the start of every session
+becomes part of a skill that every session can load: the end of its tab's skill for Animation, UI, Feel and
+Sound (`mosim-animation`…), its own skill `direction-<card>` for the others. Mosim writes it at the start of every session
 from three things you keep current:
 
 1. **The card's `skill:` line** (frontmatter of `.mosim/direction/<card>.md`): the line that makes an agent load
-   it. Name the real things this game has: `skill: "Claw x Crown's feel: hits, crits, skill casts, the chest
+   it (in a tab's skill it joins that skill's description). Name the real things this game has: `skill: "Claw x Crown's feel: hits, crits, skill casts, the chest
    opening, the level-up. Load before making or changing any of them."` Each time a direction changes, keep the
    line true to what it now covers.
 2. **The card's body**: the direction in a few lines, under 100 words.

@@ -6,7 +6,7 @@ import type { GameDetail } from "@/generated/GameDetail";
 import type { Source } from "@/generated/Source";
 import { Button, Dialog, Skeleton } from "@/kit";
 import { Sparkles } from "@/kit/icons";
-import { fileUrl } from "@/lib/core";
+import { fileUrl, previewUrl } from "@/lib/core";
 import { cn } from "@/lib/utils";
 import { mockupDoc } from "../releases/plan";
 import { clock, secs } from "./model";
@@ -117,7 +117,16 @@ export function Screens({ game, detail }: { game: Source; detail: GameDetail }) 
                 className="grid gap-1 text-left"
               >
                 <span className="block aspect-[390/844] overflow-hidden rounded-[var(--radius-card)] border border-line hover:border-line-2">
-                  <MockupFrame path={f} width={160} />
+                  {project ? (
+                    // A picture of the page: the live page only runs when opened big.
+                    <img
+                      src={previewUrl(project, f)}
+                      alt=""
+                      loading="lazy"
+                      draggable={false}
+                      className="size-full object-cover object-top"
+                    />
+                  ) : null}
                 </span>
                 <span className="truncate text-xs text-muted capitalize">{title(f)}</span>
               </button>

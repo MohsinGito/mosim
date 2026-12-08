@@ -6,7 +6,7 @@ import { useRpc } from "@/data/queries";
 import { NoteInput } from "@/feedback/NoteInput";
 import type { BoardItem } from "@/generated/BoardItem";
 import { Spinner } from "@/kit";
-import { fileUrl } from "@/lib/core";
+import { fileUrl, previewUrl } from "@/lib/core";
 import { cn } from "@/lib/utils";
 import { mockupDoc } from "../plan";
 import { useBoard, useView } from "./Canvas";
@@ -49,6 +49,9 @@ export function Mockup({
   const [width, setWidth] = useState(0);
   const [onScreen, setOnScreen] = useState(false);
   const [touched, setTouched] = useState<Touched | null>(null);
+  const [noPicture, setNoPicture] = useState(false);
+  /** The live page has drawn (its picture steps aside). */
+  const [loaded, setLoaded] = useState(false);
   const bigEnough = useView(canvas, (v) => v.k >= 0.35);
   const size = item.size ?? [390, 844];
   const path = `${plan.board.dir}/${item.src ?? ""}`;
@@ -64,6 +67,9 @@ export function Mockup({
     () => (text === undefined ? null : mockupDoc(text, kitScript(pickedRef.current))),
     [text],
   );
+  // A page that stops, or changes, draws again: its picture shows until it has.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the page running and its words.
+  useEffect(() => setLoaded(false), [run, text]);
 
   useEffect(() => {
     const el = box.current;
@@ -166,11 +172,24 @@ export function Mockup({
       ref={box}
       className={cn("relative size-full overflow-hidden bg-bg-2", open && "ring-2 ring-iris")}
     >
+      {/* Mosim's picture of the page: what shows zoomed out, and while the page loads. */}
+      {html && onScreen && projectId && !noPicture && !(run && loaded) ? (
+        <img
+          src={previewUrl(projectId, path)}
+          alt=""
+          draggable={false}
+          decoding="async"
+          onError={() => setNoPicture(true)}
+          className="absolute inset-0 size-full object-cover object-top"
+        />
+      ) : null}
       {html ? (
         !run ? (
-          <div className="grid size-full place-items-center p-3 text-center text-xs text-faint">
-            {item.title ?? "Mockup"}
-          </div>
+          noPicture ? (
+            <div className="grid size-full place-items-center p-3 text-center text-xs text-faint">
+              {item.title ?? "Mockup"}
+            </div>
+          ) : null
         ) : doc && k > 0 ? (
           <iframe
             ref={frame}
@@ -179,6 +198,7 @@ export function Mockup({
             referrerPolicy="no-referrer"
             srcDoc={doc}
             onLoad={() => {
+              setLoaded(true);
               tell({ kind: "open", open });
               tell({ kind: "picked", picked: pickedRef.current });
             }}
@@ -189,10 +209,10 @@ export function Mockup({
             style={{ width: size[0], height: size[1], transform: `scale(${k})` }}
           />
         ) : file.error ? (
-          <span className="p-2 text-xs text-bad">{file.error.message}</span>
-        ) : (
+          <span className="relative p-2 text-xs text-bad">{file.error.message}</span>
+        ) : noPicture ? (
           <Spinner className="m-auto" />
-        )
+        ) : null
       ) : projectId ? (
         <img
           src={fileUrl(projectId, path)}

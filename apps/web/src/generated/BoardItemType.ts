@@ -3,4 +3,4 @@
 /**
  * What a board item is.
  */
-export type BoardItemType = "note" | "text" | "mockup" | "image" | "sketch" | "voice" | "clip" | "card" | "question" | "arrow" | "group";
+export type BoardItemType = "note" | "text" | "mockup" | "image" | "sketch" | "voice" | "clip" | "card" | "storyboard" | "compare" | "question" | "arrow" | "group";

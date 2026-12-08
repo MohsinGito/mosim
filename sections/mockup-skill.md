@@ -6,10 +6,22 @@ description: Load to make a mockup or a storyboard: a screen or a moment of the 
 # Mockups and storyboards
 
 A mockup shows the user one screen or one moment of their game, so they can see the idea and change it before
-anyone builds it. It's for looking at and talking about, never shipped. A **storyboard** is mockups in the order
-the player lives through them, joined by arrows: each one a moment ("the boss blocks the bridge").
+anyone builds it. It's for looking at and talking about, never shipped. A **storyboard** is a moment told as panels
+in the order the player lives through them: a `storyboard` board item (the `mosim-board` skill), with a mockup,
+picture or nothing yet as each panel's picture.
 
-## Pick what fits
+## The art agent paints most mockups
+
+When the game has an art agent set up, it makes most mockups: it paints the whole screen or moment as one
+finished picture that looks like the game, which is what the user needs to react to. Write the request with the
+game's art and Look as references (the `mosim-art` skill), put what comes back on the board, and wrap it in an
+HTML mockup only when it needs to move or carry a choice (paint the picture, then lay the clickable parts over it).
+If `mosim art start` says no art agent is set up, or it fails, make the mockup yourself with the ways below.
+
+Wireframes and diagrams are the exception: they show structure, so plain shapes in the game's colours are
+the right look. They suit a session's board, where an idea is still being thought through.
+
+## Pick what fits (when you make it yourself)
 
 | Game or mockup | Best starting point |
 |---|---|
@@ -17,6 +29,7 @@ the player lives through them, joined by arrows: each one a moment ("the boss bl
 | Cards, chess, quizzes, simple puzzles | HTML + CSS + JavaScript; optional SVG artwork |
 | A flat illustration of a game screen | SVG |
 | Moving characters, platformers, arcade games | HTML Canvas + JavaScript |
+| A wireframe, a flow or loop diagram, a map of screens, a small chart | SVG, plain shapes and few words |
 
 ## How Mosim shows it
 
@@ -30,19 +43,18 @@ the player lives through them, joined by arrows: each one a moment ("the boss bl
 
 ## The look
 
-A mockup should look like the user's game, so they react to the idea and not to placeholder boxes. Decide the
-look in this order, and only move on when the step before truly has nothing:
+A mockup should look like the user's game, so they react to the idea and not to placeholder boxes. Use the first
+of these that works:
 
-1. **The game's real art**: its assets, the art the art agent made (Art tab), the Look in `.mosim/direction/look/`.
-2. **Art from the art agent**: when the game has none yet for what you show, ask for it (the `mosim-art` skill),
-   then use it.
+1. **The art agent**: a finished picture of the screen or moment, as above.
+2. **The game's real art**: its assets, the art the art agent made (Art tab), the Look in `.mosim/direction/look/`.
 3. **Drawn stand-ins**: shapes, colour and type in the game's palette and fonts when even those are open.
 
-When you hand the board over, say in a line which of the three you used and why.
+When you hand the board over, say in a line which you used, and why if it wasn't the art agent.
 
 ## Start from the game's Look and UI
 
-The game's look lives in its Look and UI directions: load the `direction-look` and `direction-ui` skills before
+The game's look lives in its Look and UI directions: load the `direction-look` skill and the UI direction at the end of `mosim-ui` before
 a mockup, so every mockup looks like the game and like each other (their recipes say how buttons, panels,
 monsters and places look, with pictures marked "this is it").
 

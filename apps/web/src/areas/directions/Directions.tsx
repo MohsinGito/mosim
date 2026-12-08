@@ -23,7 +23,7 @@ import { fileUrl } from "@/lib/core";
 import { cn, plural } from "@/lib/utils";
 import { useApp } from "@/stores/app";
 import { DirectionDoc } from "./DirectionDoc";
-import { directionCards, effortLabel, needs, olderCount, recipePicture } from "./recipes";
+import { CLIP, directionCards, effortLabel, needs, olderCount, recipePicture } from "./recipes";
 import { BringBar, DirectionsTop } from "./Top";
 
 /** Tiles each direction shows on All. */
@@ -419,7 +419,15 @@ function RecipeTile({ recipe, brought }: { recipe: RecipeState; brought: Brought
       className="flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface text-left transition-colors duration-[var(--dur-fast)] hover:border-line-2"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-bg-2">
-        {picture && project ? (
+        {picture && project && CLIP.test(picture) ? (
+          <video
+            src={`${fileUrl(project, picture)}#t=0.05`}
+            preload="metadata"
+            muted
+            playsInline
+            className="size-full object-cover"
+          />
+        ) : picture && project ? (
           <img
             src={fileUrl(project, picture)}
             alt=""

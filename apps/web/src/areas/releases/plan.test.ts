@@ -6,6 +6,7 @@ import {
   boardLayout,
   bridgeState,
   hasDoc,
+  itemSize,
   MOCKUP_CSP,
   marksSvg,
   mockupDoc,
@@ -116,5 +117,30 @@ describe("resizing an item", () => {
     const out = resized(m, [220, 504], [220, 0]);
     expect(out.scale).toBe(2);
     expect(out.size).toEqual([390, 844]);
+  });
+});
+
+describe("storyboards and compares", () => {
+  const panels = (n: number) => Array.from({ length: n }, (_, i) => ({ title: `p${i}` }));
+  it("are sized as the engine sizes them (board::views)", () => {
+    // A portrait phone: pictures 139×300, panels at their narrowest (the engine's test).
+    expect(itemSize({ id: "s", type: "storyboard", panels: panels(3) })).toEqual([656, 556]);
+    // A wide screen: pictures as wide as their box.
+    expect(itemSize({ id: "s", type: "storyboard", panels: panels(2), size: [1280, 720] })[0]).toBe(
+      2 * 16 + 2 * 260 + 12,
+    );
+    // A compare without pictures has no room for them.
+    expect(
+      itemSize({ id: "c", type: "compare", options: [{ title: "A" }, { title: "B" }] }),
+    ).toEqual([2 * 16 + 2 * 240 + 12, 44 + 150 + 16]);
+    // With scores: the map and table under the options, at least wide enough for both.
+    expect(
+      itemSize({
+        id: "c",
+        type: "compare",
+        options: [{ title: "A" }, { title: "B" }],
+        measures: [{ name: "Cost" }],
+      }),
+    ).toEqual([2 * 16 + 600, 44 + 150 + 12 + 320 + 16]);
   });
 });

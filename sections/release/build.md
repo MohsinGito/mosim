@@ -10,7 +10,7 @@ evidence (what was made), so build on that. `mosim task requests [<tab>]` lists 
 A task that changes a mechanic, a number or a screen flow updates the docs it changed, in the same task. A `decided` doc it changes shows in the task's review as a
 doc diff; accepting the task accepts it.
 
-The brief names the skills of the directions the task touches (`direction-feel`…): this game's own look and
+The brief names the skills of the directions the task touches (`mosim-feel`, `direction-look`…): this game's own look and
 feel, its recipes and the user's latest decisions; load each when you work on its part. A task's recipes are
 listed in the brief and by `mosim task show`; start from each recipe's board (`mosim board status
 recipe:<card>/<id>`), build next to the reference with `mosim show … --beside`, and name the recipe in the file

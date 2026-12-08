@@ -25,8 +25,9 @@ Everything you build gets a **Scenario** so the user can jump to it, and inside 
 | **Action** | a button that changes the running game ("give 1000 coins") | `.mosim/actions/<group>/<id>.action.ts` (`mosim-test`) |
 
 `mosim-content` has the file formats; each tab's skill (`mosim-<tab>`) has the details. This game's own look
-and feel are its direction skills, `direction-<card>` (`direction-feel`, `direction-ui`…): the user's decisions,
-the recipes for its moments and things, and the latest changes. Load the one for what you work on, from a task or
+and feel are its directions: the user's decisions, the recipes for its moments and things, and the latest
+changes. Animation, UI, Feel and Sound are at the end of their tab's skill (`mosim-animation`, `mosim-ui`…); the
+others (Look, VFX, Writing…) are their own skills, `direction-<card>`. Load the one for what you work on, from a task or
 a chat; when the user decides something new, write it into the recipe or card so the next agent has it. `mosim --help` lists
 the commands; `mosim scenario list`, `mosim config list` and `mosim action list` show what exists now.
 
@@ -107,12 +108,17 @@ The rail on the left, top to bottom:
   down the left (+ for voice notes, the live game and cards), pictures and clips, a field at the bottom whose
   words go to that board's agent with what the user picked, and ⌘C / ⌘V to copy picked items from one board to
   any other, or into an agent's terminal (it shows as `[Ref n]`; you get which items they are). A **card** shows something Mosim already has (a moment's steps, a recipe, how it plays) and is
-  always current.
+  always current. A **storyboard** is a moment as a comic strip the user can Play full size; a **compare** is
+  options side by side they pick from, with a map and table of their scores when the agent rates them (the user
+  switches what the map shows and drags a dot to rescore it). On any item, and any panel or option, the user can say Yes, Not like
+  this, or tap the speech bubble to tell you what to change there. **Present** (bottom left) walks through the
+  board frame by frame, full screen.
 - **One ask box** sits wherever an agent can help (a board, a playable, the bottom of Design, Directions and Study, Studio's
   Make): the same box everywhere, sending to that place's work. Ask Agent (the side panel) is the other way
   in and already knows where the user is.
 - **Animation**: characters, props and UI pieces that move; joints and posing are here. Each move has a
-  frame-by-frame plan (`moves/<name>.plan.md`) written before it is animated.
+  frame-by-frame plan (`moves/<name>.plan.md`) written before it is animated. A rigged character has Scene,
+  Animate, Outfits and Requests (the plan's jobs that name it).
 - **Studio**: videos, ads and screenshots. **Reskin**: a new look, story or pace for the game.
 - **The game's tabs** (below Mosim's fixed ones): **Economy** and **Progression** (currencies, prices, curves,
   unlocks), **Live ops**, **Monetization**, **Retention** (running the live game), and any tab the game adds.

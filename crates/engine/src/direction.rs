@@ -193,7 +193,8 @@ pub struct DirectionState {
     pub skills: Vec<DirectionSkill>,
 }
 
-/// One direction's skill (`direction-<card>`), written the way Mosim writes it each session.
+/// One direction's skill (`direction-<card>`, or its part of its tab's skill), written the way
+/// Mosim writes it each session.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct DirectionSkill {
@@ -704,6 +705,7 @@ pub fn state(project: &Project, index: &mosim_index::Index) -> Result<DirectionS
         .flat_map(|r| open_questions(project, &r.info.key))
         .collect();
     let cards = load_cards(project)?;
+    let registry = crate::sections::Registry::load(project);
     let skills = cards
         .iter()
         .filter(|c| !c.rule)
@@ -713,10 +715,16 @@ pub fn state(project: &Project, index: &mosim_index::Index) -> Result<DirectionS
                 .map(|r| &r.info)
                 .filter(|i| i.recipe.direction == card.id)
                 .collect();
+            // A direction its tab carries shows only its own part of that skill.
+            let text = if crate::skills::home(&registry, &card.id).is_some() {
+                crate::skills::tab_part(card, &own)
+            } else {
+                crate::skills::direction_skill(card, &own)
+            };
             DirectionSkill {
                 card: card.id.clone(),
-                name: crate::skills::skill_name(&card.id),
-                text: crate::skills::direction_skill(card, &own),
+                name: crate::skills::skill_name(&registry, &card.id),
+                text,
             }
         })
         .collect();

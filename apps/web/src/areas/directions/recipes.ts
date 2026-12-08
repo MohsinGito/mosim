@@ -42,14 +42,15 @@ export function directionCards(state: DirectionState | undefined) {
 }
 
 const PICTURE = /\.(png|jpe?g|webp|gif)$/i;
+export const CLIP = /\.(mp4|webm|mov)$/i;
 
-/** A picture for a recipe's tile: its first example that is a picture file. */
+/** A picture for a recipe's tile: its first example that is a picture file, else its first clip. */
 export function recipePicture(r: RecipeState, brought: Brought[]): string | null {
-  for (const e of r.info.recipe.examples) {
-    if (e.mark === "not") continue;
-    const id = e.ref.startsWith("brought:") ? e.ref.slice("brought:".length) : null;
-    const file = id ? brought.find((b) => b.id === id)?.file : e.ref.replace(/^file:/, "");
-    if (file && PICTURE.test(file)) return file;
-  }
-  return null;
+  const files = r.info.recipe.examples
+    .filter((e) => e.mark !== "not")
+    .map((e) => {
+      const id = e.ref.startsWith("brought:") ? e.ref.slice("brought:".length) : null;
+      return id ? brought.find((b) => b.id === id)?.file : e.ref.replace(/^file:/, "");
+    });
+  return files.find((f) => f && PICTURE.test(f)) ?? files.find((f) => f && CLIP.test(f)) ?? null;
 }

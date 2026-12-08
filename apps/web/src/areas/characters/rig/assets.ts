@@ -106,6 +106,28 @@ export function forgetImages(prefix: string): void {
   for (const k of done.keys()) if (k.includes(prefix)) done.delete(k);
 }
 
+/** Views showing each character's pictures. */
+const holders = new Map<string, number>();
+
+/**
+ * Keeps a character's pictures while something shows it; a little after the last view closes they
+ * go (each is a full-size bitmap), so opening many characters doesn't pile them up.
+ */
+function holdImages(id: string): () => void {
+  holders.set(id, (holders.get(id) ?? 0) + 1);
+  return () => {
+    const left = (holders.get(id) ?? 1) - 1;
+    if (left > 0) {
+      holders.set(id, left);
+      return;
+    }
+    holders.delete(id);
+    setTimeout(() => {
+      if (!holders.has(id)) forgetImages(`/characters/${id}/`);
+    }, 15_000);
+  };
+}
+
 /** A region covering an image's opaque box (whitespace stripped, same placement). */
 export function boxRegion(
   name: string,
@@ -192,6 +214,7 @@ export function useCharacterImages(
 ): ImageSet & { ready: boolean } {
   const open = useOpenProjectId();
   const files = useTopic<FileVersions>(open ? topics.part(open, "files") : null);
+  useEffect(() => holdImages(id), [id]);
   const key = paths
     .map((rel) => `${rel}@${files?.versions[characterPath(id, rel)] ?? 0}`)
     .join("|");

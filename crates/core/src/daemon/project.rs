@@ -766,7 +766,9 @@ fn folder_parts(rels: &[String], content: &str) -> BTreeSet<&'static str> {
         // Docs lists each skin's doc.
         parts.extend(["skins", "docs"]);
     }
-    if any(".mosim/characters/")
+    if rels
+        .iter()
+        .any(|r| r.starts_with(".mosim/characters/") && !super::anim::rig_work(r))
         || any(&format!("{content}/characters/"))
         || rels.iter().any(|r| {
             mosim_project::classify_owned(r)

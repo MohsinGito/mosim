@@ -21,7 +21,8 @@ section numbers, ids or long lists). They can ask for more.
 - Anything that makes or changes pictures (new art, restyling, rig parts, new paintings for a character) goes
   through `mosim-art`: load it before choosing how, since the art agent usually does it better than scripts.
 - Working on a direction (Look, UI, Feel, VFX, Animation, Sound, Writing or one the game added) or its
-  recipes: load its `direction-<card>` skill for what is decided, `mosim-game` (its `recipes.md`) for how
+  recipes: load its skill for what is decided (Animation, UI, Feel and Sound are at the end of their tab's
+  skill, `mosim-animation`, `mosim-ui`…; the others are `direction-<card>`), `mosim-game` (its `recipes.md`) for how
   recipes and their boards work, and the skills for what you'll show (`mosim-board`, `mosim-mockups`,
   `mosim-art`), before you start.
 - Mosim has three boards: the design board (Design tab, `mosim-design`; key `design`), a release's plan board

@@ -24,10 +24,13 @@ pub mod cards;
 pub mod check;
 pub mod read;
 pub mod tidy;
+pub mod views;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
+use std::time::SystemTime;
 
 use mosim_project::fsutil;
 use serde::{Deserialize, Serialize};
@@ -59,6 +62,10 @@ pub enum ItemType {
     /// Something Mosim already knows, drawn from its own file each time ([`cards`]): `card` says
     /// which kind, `of` what it shows.
     Card,
+    /// Moments in order, as a comic strip ([`views`]): `panels`, each a picture and a few words.
+    Storyboard,
+    /// Options side by side, one to pick ([`views`]): `options`; the pick is `answer`.
+    Compare,
     /// The agent's question, pinned next to the item it's about, with answers to tap.
     Question,
     /// A line from one item to another, with a word on it that says how they relate.
@@ -96,9 +103,25 @@ pub struct Item {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub answers: Vec<String>,
-    /// Questions: what the user answered.
+    /// Questions: what the user answered. Compares: the option they picked (its title).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<String>,
+    /// Storyboards: the panels, in order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<views::Panel>>")]
+    pub panels: Vec<views::Panel>,
+    /// Compares: the options, side by side.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<views::Choice>>")]
+    pub options: Vec<views::Choice>,
+    /// Compares: what the options are scored on (each option's `scores`), drawn as a map and a table.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<views::Measure>>")]
+    pub measures: Vec<views::Measure>,
+    /// Compares: the two measures the map shows, across and up (the user picks them; unset: the
+    /// first two).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub axes: Option<[String; 2]>,
     /// Mockups: what the user picked in its choices (`data-mosim-ask` → its picked answers).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(optional, as = "Option<BTreeMap<String, Vec<String>>>")]
@@ -117,7 +140,8 @@ pub struct Item {
     /// Notes: `yellow`, `pink`, `blue` or `green`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
-    /// Width and height on the board; unset: the type's size (a mockup: its design size, scaled).
+    /// Width and height on the board; unset: the type's size. Mockups, storyboards and compares:
+    /// the screen size their pictures are drawn at (unset: a portrait phone), scaled on the board.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<[f64; 2]>,
     /// Mockups: how much bigger or smaller the user made it on the board (unset: 1, its usual
@@ -321,20 +345,54 @@ fn raw_items(dir: &Path) -> (BTreeMap<String, Item>, Vec<String>) {
     (items, issues)
 }
 
+/// An item's words and the size and time of the file it points to: while they stay the same, so
+/// does its hash.
+type HashKey = (Vec<u8>, PathBuf, u64, SystemTime);
+
+/// Hashes of items with a file, worked out once: every board read used to read every picture and
+/// clip on the board in full, which made big boards slow.
+static HASHES: LazyLock<Mutex<HashMap<HashKey, String>>> = LazyLock::new(Mutex::default);
+/// Past this many, the kept hashes start over.
+const HASHES_KEEP: usize = 20_000;
+
 /// The hash of what an item says (its file, and the file it points to).
 fn item_hash(dir: &Path, item: &Item) -> String {
-    let mut h = Sha256::new();
     let mut clean = item.clone();
     clean.at = None;
-    h.update(serde_json::to_vec(&clean).unwrap_or_default());
-    if let Some(src) = &item.src {
-        if let Ok(path) = fsutil::join_inside(dir, src) {
-            if let Ok(bytes) = std::fs::read(path) {
-                h.update(&bytes);
-            }
-        }
+    let json = serde_json::to_vec(&clean).unwrap_or_default();
+    let file = item
+        .src
+        .as_ref()
+        .and_then(|src| fsutil::join_inside(dir, src).ok());
+    let key = file.as_ref().and_then(|path| {
+        let meta = std::fs::metadata(path).ok()?;
+        Some((
+            json.clone(),
+            path.clone(),
+            meta.len(),
+            meta.modified().ok()?,
+        ))
+    });
+    if let Some(hit) = key
+        .as_ref()
+        .and_then(|k| HASHES.lock().expect("hashes lock poisoned").get(k).cloned())
+    {
+        return hit;
     }
-    format!("{:x}", h.finalize())[..16].to_owned()
+    let mut h = Sha256::new();
+    h.update(&json);
+    if let Some(bytes) = file.and_then(|path| std::fs::read(path).ok()) {
+        h.update(&bytes);
+    }
+    let out = format!("{:x}", h.finalize())[..16].to_owned();
+    if let Some(key) = key {
+        let mut kept = HASHES.lock().expect("hashes lock poisoned");
+        if kept.len() >= HASHES_KEEP {
+            kept.clear();
+        }
+        kept.insert(key, out.clone());
+    }
+    out
 }
 
 /// Reads a board (an empty one when the folder doesn't exist yet).
@@ -611,6 +669,7 @@ fn free_id(id: &str, taken: &std::collections::BTreeSet<String>) -> String {
 /// items themselves aren't written: the caller puts them on the board (so the copy is one step
 /// the user can undo). Ids no longer on `from` are skipped.
 pub fn copy_items(from: &Path, to: &Path, ids: &[String]) -> Result<Vec<Item>> {
+    let from_board = load(from, from);
     let (mut items, _) = raw_items(from);
     items.retain(|id, _| ids.contains(id));
     let positions: BTreeMap<String, [f64; 2]> =
@@ -667,6 +726,7 @@ pub fn copy_items(from: &Path, to: &Path, ids: &[String]) -> Result<Vec<Item>> {
                 copy.src = Some(new_src);
             }
         }
+        views::copy_pictures(&from_board, from, to, &mut copy);
         copy.at = positions.get(id).copied();
         out.push(copy);
     }
@@ -724,6 +784,9 @@ pub fn describe(board: &Board, item: &Item) -> String {
             );
         }
     }
+    if let Some(s) = views::summary(item) {
+        let _ = write!(line, " · {s}");
+    }
     if let Some(kind) = &item.card {
         let _ = write!(line, " · {kind}");
         if let Some(of) = &item.of {
@@ -766,6 +829,29 @@ pub fn describe(board: &Board, item: &Item) -> String {
         });
     }
     line
+}
+
+/// What the user pointed at, as a line for the agent: an item (`boss`), or one panel or option of
+/// a storyboard or compare (`story#3`, counted from 1). None when it isn't on the board.
+#[must_use]
+pub fn describe_pointed(board: &Board, dir: &Path, pointed: &str) -> Option<String> {
+    let (id, part) = match pointed.split_once('#') {
+        Some((id, n)) => (id, n.parse::<usize>().ok()),
+        None => (pointed, None),
+    };
+    let item = board.items.iter().find(|i| i.id == id)?;
+    let mut line = describe(board, item);
+    if let Some(n) = part.filter(|n| *n > 0) {
+        if let Some(words) = views::words(board, dir, item).get(n - 1) {
+            let what = if item.kind == ItemType::Compare {
+                "option"
+            } else {
+                "panel"
+            };
+            let _ = write!(line, "\n  only its {what} {words}");
+        }
+    }
+    Some(line)
 }
 
 /// Whether the board is a session's own (`.mosim/boards/<session>/`): ideas, never tasks.
@@ -863,15 +949,42 @@ pub fn item_file(
         .iter()
         .find(|i| i.id == id)
         .ok_or_else(|| Error::NotFound(format!("board item {id}")))?;
-    let src = item
-        .src
-        .as_deref()
-        .ok_or_else(|| Error::Invalid(format!("`{id}` has no file to draw")))?;
+    let src = item.src.as_deref().ok_or_else(|| {
+        Error::Invalid(format!(
+            "`{id}` has no file to draw (Mosim draws it: `mosim board status <board> --frame <its frame>` shows it sharp)"
+        ))
+    })?;
     let file = fsutil::join_inside(dir, src)?;
     if !file.is_file() {
         return Err(Error::NotFound(src.to_owned()));
     }
     Ok((file, item.size.unwrap_or([390.0, 844.0])))
+}
+
+/// The screen size a page in a board's folder is made at (`<board>/mockups/shop.html`): its
+/// mockup's `size`, else that of a storyboard or compare showing it, else a portrait phone.
+#[must_use]
+pub fn page_size(file: &Path) -> [f64; 2] {
+    let found = (|| {
+        let dir = file.parent()?.parent()?;
+        let src = fsutil::relative_slash(dir, file)?;
+        let (items, _) = raw_items(dir);
+        let by_src = items
+            .values()
+            .find(|i| i.src.as_deref() == Some(src.as_str()));
+        if let Some(item) = by_src {
+            return Some(item.size.unwrap_or(views::SCREEN));
+        }
+        let shows = |p: &Option<String>| p.as_deref() == Some(src.as_str());
+        items
+            .values()
+            .find(|i| {
+                i.panels.iter().any(|p| shows(&p.picture))
+                    || i.options.iter().any(|o| shows(&o.picture))
+            })
+            .map(|i| i.size.unwrap_or(views::SCREEN))
+    })();
+    found.unwrap_or(views::SCREEN)
 }
 
 /// Adds a picture or clip file (a game grab, an art result, a reference) to the board as an

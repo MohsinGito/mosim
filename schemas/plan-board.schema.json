@@ -37,6 +37,8 @@
             "voice",
             "clip",
             "card",
+            "storyboard",
+            "compare",
             "question",
             "arrow",
             "group"
@@ -74,7 +76,99 @@
           "items": { "type": "string", "minLength": 1 },
           "description": "Questions: answers to tap."
         },
-        "answer": { "type": "string", "description": "Questions: what the user answered." },
+        "answer": {
+          "type": "string",
+          "description": "Questions: what the user answered. Compares: the title of the option they picked (written by Mosim)."
+        },
+        "panels": {
+          "type": "array",
+          "description": "Storyboards: the moments in order, each a panel. Mosim lays them out and draws them.",
+          "items": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string", "description": "A few words for the moment." },
+              "picture": {
+                "type": "string",
+                "description": "A board item's id (a mockup, picture or drawing), or a file in the board folder (media/boss.png, mockups/dodge.html). Unset: a grey box with the panel's words."
+              },
+              "does": {
+                "type": "string",
+                "description": "What the player does: tap, swipe, hold, drag, choose, wait (these get an icon), or a few words."
+              },
+              "sees": { "type": "string", "description": "What they see and hear, in a line." },
+              "secs": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "How long it lasts, in seconds."
+              },
+              "feel": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5,
+                "description": "How it feels, 0 calm to 5 most intense."
+              },
+              "mark": {
+                "enum": ["this", "not"],
+                "description": "The user's verdict on this panel (written by Mosim)."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "measures": {
+          "type": "array",
+          "description": "Compares: what the options are scored on, 0 to 10 (each option's scores names them). Shown as a map of two at a time and a table of all.",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "low": { "type": "string", "description": "Words for the low end (small)." },
+              "high": { "type": "string", "description": "Words for the high end (big)." },
+              "better": {
+                "enum": ["high", "low"],
+                "description": "Which end is better: the map shades where both are."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "axes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Compares: the two measures the map shows, across and up (the user switches them; unset: the first two)."
+        },
+        "options": {
+          "type": "array",
+          "description": "Compares: the options side by side; the user picks one (its title goes in answer).",
+          "items": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "picture": { "type": "string", "description": "As a storyboard panel's picture." },
+              "lines": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Two or three short lines."
+              },
+              "scores": {
+                "type": "object",
+                "description": "Its score on each of the compare's measures, by name, 0 to 10.",
+                "additionalProperties": { "type": "number", "minimum": 0, "maximum": 10 }
+              },
+              "theirs": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "The measures whose score the user set on the map (written by Mosim)."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
         "picked": {
           "type": "object",
           "additionalProperties": { "type": "array", "items": { "type": "string" } },
@@ -96,7 +190,7 @@
           "items": { "type": "number", "exclusiveMinimum": 0 },
           "minItems": 2,
           "maxItems": 2,
-          "description": "Width and height on the board; unset: the type's size (a mockup: its design size)."
+          "description": "Width and height on the board; unset: the type's size. Mockups, storyboards and compares: the screen size their pictures are made at (unset: 390x844)."
         },
         "scale": {
           "type": "number",
@@ -114,6 +208,14 @@
         {
           "if": { "properties": { "type": { "const": "card" } } },
           "then": { "required": ["card", "of"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "storyboard" } } },
+          "then": { "required": ["panels"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "compare" } } },
+          "then": { "required": ["options"] }
         },
         {
           "if": { "properties": { "type": { "const": "arrow" } } },

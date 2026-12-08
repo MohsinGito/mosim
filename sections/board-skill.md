@@ -42,18 +42,39 @@ Either way, a few strong items beat many weak ones. Once tasks are made from a r
 is a named `group` on it (the `mosim-release` skill's `plan.md`, Task sub-plans): the user sees that group when
 they open the task.
 
+## Show it, don't write it
+
+A board the user has to read is a document in disguise. Aim for one they get by looking: for each idea, ask
+what picture would explain it fastest, and make that. Words are the labels on the pictures, not the content.
+Load the `mosim-mockups` skill whenever you add to a board: it says how to draw these.
+
+- A screen or a layout: a wireframe or mockup. A place in the game: a game shot with the new thing marked.
+- A loop, a flow, a path through screens, how systems feed each other: a diagram (an SVG mockup) or pictures
+  joined by arrows.
+- What the player lives through in order (a fight, a tutorial, a first session): a storyboard.
+- Options: a compare, or pictures side by side with a question to tap.
+- Numbers (costs, timings, a curve): a small chart or table in an SVG, not a sentence.
+- A note says one thing in a few words. Your reasoning and the long version go in your reply or a doc.
+
+On a session's board, while you're thinking an idea through together, quick and rough is right: grey
+wireframes and plain diagrams in the game's colours are fine. Mix forms so the board tells the story at a
+glance, and keep each item small enough to take in without reading closely.
+
 ## What to put on it
 
 | Want to show | Use |
 |---|---|
+| A layout, a flow, a loop, a map of screens, a chart | a mockup (`.svg` or `.html`), drawn plainly |
 | How the game looks now, or where something new goes | `mosim show scenario:<id> --board <board>` (`mosim scenario list` names them; any `mosim show` picture goes on a board with `--board`) |
 | A new screen or moment | a mockup (the `mosim-mockups` skill), or a painted picture |
 | A look that doesn't exist yet (a character, a place, a mood) | an image from the art agent (the `mosim-art` skill), then `mosim board add <board> <file> --title "…"` |
 | Any other picture, drawing or clip | `mosim board add <board> <file>` (a clip is an `.mp4`) |
+| A moment, a flow, a fight, a tutorial: what the player lives through in order | a `storyboard`: its panels in order (Mosim lays them out) |
+| Two to four options the user picks between | a `compare` (their pick comes back as its `answer`) |
 | A moment's steps, a recipe, how something plays | a `card` (Mosim draws it from the file, always current) |
 | A rule, a number, a doubt | a `note` |
 | A choice only the user can make | a `question` with `about` and `answers` |
-| An order (a storyboard), or how two things relate | `arrow` items between them, with a `relation` and `label` words when it's more than "then" |
+| How two things relate | `arrow` items between them, with a `relation` and `label` words when it's more than "then" |
 
 Each item is its own file, `<board dir>/items/<item-id>.json` (lowercase id, dashes), so you and the user never
 overwrite each other. Mark yours `"by": "agent"`, and change or move the user's only when they ask.
@@ -68,9 +89,23 @@ overwrite each other. Mark yours `"by": "agent"`, and change or move the user's 
 | `voice` | The user's voice note | `src` (`media/<id>.webm`), `text` (its transcript, when there is one) |
 | `clip` | A video, played muted | `src` (`media/<id>.mp4`), `title`; look inside with `mosim show clip:<board dir>/<src>` |
 | `card` | Something Mosim already has, drawn from its file | `card` (`show`, `steps`, `made`), `of` (`moment:<id>`, `recipe:<card>/<id>`, anything `mosim show` takes), `beside` (Show: `clip:<file>@<s>`) |
+| `storyboard` | Moments in order, as a comic strip with Play | `title`, `panels`, `size` (its pictures' screen, like a mockup's) |
+| `compare` | Options side by side, one to pick | `title` (the question), `options`, `measures`, `size`; `answer` (their pick) |
 | `question` | Your question, pinned beside what it's about | `text`, `about` (an item id), `answers` (taps), `answer` (theirs) |
 | `arrow` | How one item relates to another | `from`, `to`, `relation` (leads to, becomes, part of, like this), `label` (own words) |
 | `group` | A named frame: what lies inside it belongs together | `title`, `size` |
+
+A storyboard's panel is `{ "title", "picture", "does", "sees", "secs", "feel" }`: a few words for the moment;
+its picture (a board item's id, or a file in the board folder such as `mockups/dodge.html` or `media/boss.png`;
+none yet shows a grey box with its words, so lay out the whole story first and fill pictures in after); what
+the player does (`tap`, `swipe`, `hold`, `drag`, `choose`, `wait` get an icon); what they see and hear; how
+long it lasts; how intense it feels, 0 to 5 (the line under the panels). A compare's option is `{ "title",
+"picture", "lines", "scores" }`. To weigh options on what matters (cost, fun, risk, how well it answers the
+feedback), give the compare `measures` (`{ "name", "low", "high", "better": "low" | "high" }`) and each option
+`scores` by measure name, 0 to 10: Mosim draws a map of two measures at a time (the user switches which, the
+corner where both are better shaded) and a table of all. A score the user dragged on the map is theirs, marked
+`(the user's)` in `board status`; take it over your guess. Mosim sizes both from what they hold; the user marks panels Yes or Not like this
+(`mark`), and what they say about one panel reaches you naming it (`only its panel 3. …`).
 
 `shows` names the screen or thing a picture is of (`ui:dialogue`): tasks naming that ref show the picture.
 A card holds no content of its own: change the moment or the recipe and the card follows. `board status` reads
@@ -99,16 +134,17 @@ The user says a lot without words:
 - **Groups** are named frames (theirs or yours): everything inside one belongs together, under its name.
 - **Pointing**: when they pick items on the board as they talk to you, Mosim tells you which; their words
   are about those ("make this one darker").
-- **Marks**: a picture, sketch or mockup marked **This is it** is the target: make the game like it. One
+- **Marks**: an item (or a storyboard's panel) marked **This is it** is the target: make the game like it. One
   marked **Not like this** shows what to stay away from. `mosim board status` shows both.
 
 Take these as what the user means, and ask when a link or a group could mean two things.
 
 ## Check
 
-`mosim board status <board>` gives a picture of the whole board with each item numbered, the items in
+`mosim board status <board>` gives a picture of the whole board with each item numbered, its frames as a map, the items in
 reading order with where they sit, what overlaps what and which group each is in, the arrows with their
-words, and what changed since you last looked.
+words, and what changed since you last looked. On a big board it lists each frame as one line; `--frame <id or name>`
+reads one frame in full with a sharp picture of just it (a storyboard's panels show there at a readable size).
 `mosim show board:<board>/<item>` draws a mockup so you can look at it, and `mosim board check <board>` says
 what's broken.
 

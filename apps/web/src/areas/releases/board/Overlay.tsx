@@ -51,7 +51,7 @@ const RELATIONS = [
 ] as const;
 type Relation = (typeof RELATIONS)[number]["value"];
 
-/** The user's verdict on a picture or mockup (the engine's `mark`); the agent reads it. */
+/** The user's verdict on an item (the engine's `mark`); the agent reads it. */
 const MARKS = [
   { value: "this", label: "This is it", icon: Check },
   { value: "not", label: "Not like this", icon: X },
@@ -116,7 +116,12 @@ export function Overlay() {
             className="absolute rounded-[var(--radius-small)] border border-accent"
             style={boxStyle(sel)}
           />
-          {editing && picked.length === 1 && editing === one?.item.id && one.item.type !== "group"
+          {(editing &&
+            picked.length === 1 &&
+            editing === one?.item.id &&
+            one.item.type !== "group") ||
+          // Storyboards and compares size themselves from what they hold.
+          (picked.length === 1 && (one?.item.type === "storyboard" || one?.item.type === "compare"))
             ? null
             : HANDLES.filter((h) => h.length === 2).map((h) => (
                 <ResizeHandle key={h} handle={h} sel={sel} board={board} picked={picked} />
@@ -299,7 +304,7 @@ function ItemBar({ item, board }: { item: BoardItem; board: BoardContext }) {
           <FloatDivider />
         </>
       ) : null}
-      {item.type === "mockup" || item.type === "image" || item.type === "sketch" ? (
+      {item.type !== "arrow" && item.type !== "group" && item.type !== "question" ? (
         <>
           {MARKS.map((m) => (
             <IconButton
