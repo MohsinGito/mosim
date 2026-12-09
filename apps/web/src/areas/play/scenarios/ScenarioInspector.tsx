@@ -835,7 +835,7 @@ function WholeGameKnobs() {
 
 /**
  * The moment frame by frame: Mosim plays the moment's own Scenario with the game's clock held and
- * shoots it at exact times (the same pictures `mosim show moment:<id>` gives an agent), with what
+ * shoots it at exact times (`show.render`), with what
  * was read from the game.
  */
 function MomentFrames({ moment }: { moment: string }) {

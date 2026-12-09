@@ -541,8 +541,8 @@ pub fn build_task(state: &RecipeState) -> String {
     let mut out = format!(
         "Build the recipe `{key}` ({}) into the game. `mosim recipe show {key}` has it step by \
          step; its board is the place to start (`mosim board status {PREFIX}{key}`): the user's \
-         clips, notes and answers are there. Look at the reference beside the game with \
-         `mosim show <moment> --beside <clip>`. Name the recipe in each file you make from it \
+         clips, notes and answers are there. Compare with the reference clip \
+         (`mosim show <clip>` has its frames). Name the recipe in each file you make from it \
          (`\"recipe\": \"{key}\"`, a layer's `\"step\"`), and keep its `made` true.\n",
         r.name.trim()
     );

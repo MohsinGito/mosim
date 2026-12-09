@@ -114,9 +114,8 @@ caption") is made by the first of these that works:
 If a way says it is not set up or fails to start, move to the next one. Tell the user which way you used, and
 why if it wasn't the art agent.
 
-Shots of the game come from `mosim show` (`scenario:<id> --at <s>` for the game at a Scenario, `ui:<screen>`,
-`device:<id>` for a real phone; `mosim scenario list` names the Scenarios), or playing the game any way you're
-good at. Use the moments that sell the game best.
+Shots of the game come from playing it any way you're good at (`?mosim=game&scenario=<id>` starts it at a
+Scenario; `mosim scenario list` names them), or `mosim show device:<id>` for a real phone. Use the moments that sell the game best.
 
 Then put what came back into the Studio work: `mosim pic new <format>` (more screens with `--into <work>`),
 `add-picture` for each result, and check it with `mosim pic save`. When it's ready, ask the user if they want

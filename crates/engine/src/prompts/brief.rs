@@ -495,7 +495,7 @@ fn recipes_block(
         };
         let _ = writeln!(
             out,
-            "`recipe:{key}` is {}{facts}: `{}` (`mosim recipe show {key}`). Start from its board, `mosim board status recipe:{key}`: what the user brought and said for it. `mosim show <what> --beside clip:<file>` lays the reference beside the game.",
+            "`recipe:{key}` is {}{facts}: `{}` (`mosim recipe show {key}`). Start from its board, `mosim board status recipe:{key}`: what the user brought and said for it. `mosim show clip:<file>` has a reference clip's frames.",
             r.name.trim(),
             info.path,
         );
@@ -576,7 +576,7 @@ fn scenarios_block(
     if n <= MAX_SCENARIOS {
         let _ = writeln!(
             out,
-            "{} {} through this code: {} (`mosim scenario check <id>` plays one).",
+            "{} {} through this code: {} (`?mosim=game&scenario=<id>` starts the game at one).",
             plural(n, "Scenario"),
             if n == 1 { "plays" } else { "play" },
             and_list(&few),
@@ -584,7 +584,7 @@ fn scenarios_block(
     } else {
         let _ = writeln!(
             out,
-            "{n} Scenarios play through this code, like {} (`mosim scenario list` has them all, `mosim scenario check <id>` plays one).",
+            "{n} Scenarios play through this code, like {} (`mosim scenario list` has them all, `?mosim=game&scenario=<id>` starts the game at one).",
             and_list(&few)
         );
     }

@@ -160,7 +160,7 @@ impl Daemon {
         Ok(Ack { ok: true })
     }
 
-    /// Pictures of anything in the game, as `mosim show` makes them (Play's Moments, the board's
+    /// Pictures of anything in the game (Play's Moments, the board's
     /// Show card).
     pub(crate) async fn show_render(
         self: &Arc<Self>,

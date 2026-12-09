@@ -524,24 +524,22 @@ fn pump<R: AsyncRead + Unpin + Send + 'static>(
     tokio::spawn(async move {
         let mut lines = BufReader::new(reader).lines();
         let mut last_publish = std::time::Instant::now();
+        let mut unsent = false;
         loop {
             // A quiet stream still flushes its last lines (Vite goes silent after "ready").
             let next = tokio::time::timeout(Duration::from_millis(300), lines.next_line()).await;
             match next {
                 Ok(Ok(Some(line))) => {
                     daemon.procs.push_line(&key, generation, strip_ansi(&line));
-                    if last_publish.elapsed() > Duration::from_millis(250) {
-                        last_publish = std::time::Instant::now();
-                        daemon.publish_procs(&key.0).await;
-                    }
+                    unsent = true;
                 }
                 Ok(_) => break,
-                Err(_) => {
-                    if last_publish.elapsed() > Duration::from_millis(250) {
-                        last_publish = std::time::Instant::now();
-                        daemon.publish_procs(&key.0).await;
-                    }
-                }
+                Err(_) => {}
+            }
+            if unsent && last_publish.elapsed() > Duration::from_millis(250) {
+                unsent = false;
+                last_publish = std::time::Instant::now();
+                daemon.publish_procs(&key.0).await;
             }
         }
         daemon.publish_procs(&key.0).await;

@@ -65,7 +65,7 @@ glance, and keep each item small enough to take in without reading closely.
 | Want to show | Use |
 |---|---|
 | A layout, a flow, a loop, a map of screens, a chart | a mockup (`.svg` or `.html`), drawn plainly |
-| How the game looks now, or where something new goes | `mosim show scenario:<id> --board <board>` (`mosim scenario list` names them; any `mosim show` picture goes on a board with `--board`) |
+| How the game looks now, or where something new goes | a shot you take of the running game, then `mosim board add <board> <file>`; or a `card` (`show`) of the Scenario or moment, which the user plays on the board |
 | A new screen or moment | a mockup (the `mosim-mockups` skill), or a painted picture |
 | A look that doesn't exist yet (a character, a place, a mood) | an image from the art agent (the `mosim-art` skill), then `mosim board add <board> <file> --title "…"` |
 | Any other picture, drawing or clip | `mosim board add <board> <file>` (a clip is an `.mp4`) |
@@ -88,7 +88,7 @@ overwrite each other. Mark yours `"by": "agent"`, and change or move the user's 
 | `sketch` | The user's freehand drawing | `src` (`sketches/<id>.svg`) |
 | `voice` | The user's voice note | `src` (`media/<id>.webm`), `text` (its transcript, when there is one) |
 | `clip` | A video, played muted | `src` (`media/<id>.mp4`), `title`; look inside with `mosim show clip:<board dir>/<src>` |
-| `card` | Something Mosim already has, drawn from its file | `card` (`show`, `steps`, `made`), `of` (`moment:<id>`, `recipe:<card>/<id>`, anything `mosim show` takes), `beside` (Show: `clip:<file>@<s>`) |
+| `card` | Something Mosim already has, drawn from its file | `card` (`show`, `steps`, `made`), `of` (`moment:<id>`, `scenario:<id>`, `ui:<screen>`, `move:<char>/<move>`, `recipe:<card>/<id>`), `beside` (Show: `clip:<file>@<s>`) |
 | `storyboard` | Moments in order, as a comic strip with Play | `title`, `panels`, `size` (its pictures' screen, like a mockup's) |
 | `compare` | Options side by side, one to pick | `title` (the question), `options`, `measures`, `size`; `answer` (their pick) |
 | `question` | Your question, pinned beside what it's about | `text`, `about` (an item id), `answers` (taps), `answer` (theirs) |

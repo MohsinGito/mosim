@@ -86,9 +86,8 @@ enum Command {
         project: ProjectArgs,
     },
 
-    /// Show anything as pictures: a screen, an actor, the game at a Scenario, a moment as a strip
-    /// of frames over time, a character's move, a board item, a clip, a device. Prints the
-    /// picture's path and the numbers read from the game.
+    /// Show things as pictures: a character's move, a board item, a clip, a device. The game
+    /// itself you run and look at your own way. Prints the picture's path.
     Show {
         #[command(flatten)]
         args: show::ShowArgs,
@@ -245,7 +244,7 @@ enum Command {
         project: ProjectArgs,
     },
 
-    /// Scenarios (doc 29): `.mosim/scenarios/**/<id>.scenario.ts` files, their link check and play check.
+    /// Scenarios (doc 29): `.mosim/scenarios/**/<id>.scenario.ts` files and their link check.
     Scenario {
         #[command(subcommand)]
         command: scenario::ScenarioCommand,
@@ -492,7 +491,7 @@ fn main() -> Result<()> {
         Command::Anim { command, project } => anim::cmd_anim(&project, command)?,
         Command::Rig { command, project } => rig::cmd_rig(&project, command).map(|()| true)?,
         Command::Config { command, project } => configs::cmd_config(&project, command)?,
-        Command::Scenario { command, project } => scenario::cmd_scenario(&project, command)?,
+        Command::Scenario { command, project } => scenario::cmd_scenario(&project, &command)?,
         Command::Run { command, project } => run::cmd_run(&project, command)?,
         Command::Action { command, project } => run::cmd_action(&project, command)?,
         Command::Board { command, project } => board::cmd_board(&project, &command)?,

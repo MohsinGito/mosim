@@ -26,8 +26,8 @@ under them.
 - What the user decides on a part's board (a mark, an answer, a picked choice, their words) goes into that
   part's doc in the same turn, in the doc's own words. Nothing decided lives only on a board.
 - When the doc changes, the board follows where a picture would help the user see the change.
-- Once a part is built, its board can show the real game: `mosim show scenario:<id> --board design:<doc id>`
-  puts a picture of that screen there. The tile in Design shows the board's top-left picture (or the one
+- Once a part is built, its board can show the real game: take a shot of that screen and
+  `mosim board add design:<doc id> <file>`. The tile in Design shows the board's top-left picture (or the one
   marked "This is it").
 - "Draw this part" means: read the doc, then show it on the part's board (mockups in the game's look,
   the screens and moments it describes, references the user gave, questions where the doc is unsure).

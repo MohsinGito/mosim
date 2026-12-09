@@ -35,7 +35,7 @@ pub fn all() -> &'static [CardKind] {
         CardKind {
             name: "show",
             label: "Show",
-            of: "anything `mosim show` takes",
+            of: "a Scenario, moment, screen or move (`scenario:<id>`, `moment:<id>`, `ui:<id>`, `move:<char>/<move>`)",
             size: [520.0, 300.0],
         },
         CardKind {
@@ -224,11 +224,10 @@ pub fn words(view: &CardView) -> String {
     }
     match view.card.as_str() {
         "show" => {
-            let _ = write!(out, "see it with `mosim show {}", view.of);
+            let _ = write!(out, "{} for the user to play", view.of);
             if let Some(b) = &view.beside {
-                let _ = write!(out, " --beside {b}");
+                let _ = write!(out, ", beside {b}");
             }
-            out.push('`');
         }
         "made" => match &view.made {
             None => out.push_str("not written yet (the recipe's `made`)"),

@@ -51,12 +51,12 @@ Checklist lines:
 
 ```markdown
 - [ ] Calendar screen with 7 days · done when: `ui:daily` renders `default`, `claimed`, `long`
-- [ ] Claim burst from `recipe:feel/claim-burst` · done when: its strip from `mosim show moment:daily.claim` is on the task's corner of the board
+- [ ] Claim burst from `recipe:feel/claim-burst` · done when: a Show card of `moment:daily.claim` beside its clip is on the task's corner of the board
 ```
 
 Checkable evidence: a layout renders its states, a test passes, a catalog entry exists, a file exists. A feel
-line is ticked with the strip from `mosim show`, put on the task's corner of the board, so the user reviews a
-picture and not a claim.
+line is ticked with a Show card of the moment (beside its reference clip) on the task's corner of the board,
+so the user plays it there and reviews a picture, not a claim.
 
 ## Directions and recipes
 
@@ -75,7 +75,7 @@ goes. Where there is no recipe yet, the direction's skill is the reference.
 |---|---|
 | **light** | Rides along in the task that builds the mechanic. |
 | **solid** | Its own checklist lines in that task, naming the recipe. |
-| **showpiece** | Its own task, `after:` the one that makes the mechanic work: a fresh session whose only job is that moment, built next to the reference with `mosim show --beside`. |
+| **showpiece** | Its own task, `after:` the one that makes the mechanic work: a fresh session whose only job is that moment, built next to the reference clip. |
 
 What another tab makes for a task (its images, a character's moves, feel, screens) goes in the same
 checklist, tagged with that tab: `[art]`, `[animation]`, `[feel]`, `[ui]`. Each tab lists the task's open

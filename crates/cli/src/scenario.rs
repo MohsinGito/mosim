@@ -1,5 +1,5 @@
-//! `mosim scenario list|check|approve` (doc 29): the game's Scenario files with the link check
-//! (instant, reading only) and the play check (the real game in headless Chrome).
+//! `mosim scenario list` (doc 29): the game's Scenario files with the link check (instant, reading
+//! only) and the last play check the app ran. Agents play the game their own way.
 
 use anyhow::Result;
 use clap::Subcommand;
@@ -11,11 +11,6 @@ use crate::agent::{ProjectArgs, open_index, open_project, print_json};
 pub enum ScenarioCommand {
     /// Every Scenario with its link check and last play check.
     List,
-    /// Play Scenarios in the real game (headless; the game's dev server must be running from
-    /// Mosim). All of them when none are named.
-    Check { ids: Vec<String> },
-    /// Make a Scenario's last play check shot its approved look.
-    Approve { id: String },
 }
 
 fn play_word(s: PlayStatus) -> &'static str {
@@ -65,7 +60,7 @@ fn print(s: &Scenario) {
     }
 }
 
-pub fn cmd_scenario(args: &ProjectArgs, command: ScenarioCommand) -> Result<bool> {
+pub fn cmd_scenario(args: &ProjectArgs, command: &ScenarioCommand) -> Result<bool> {
     let project = open_project(args)?;
     let index = open_index(&project)?;
     match command {
@@ -85,26 +80,6 @@ pub fn cmd_scenario(args: &ProjectArgs, command: ScenarioCommand) -> Result<bool
                 println!("take {}: {}", t.id, t.broken.as_deref().unwrap_or_default());
             }
             Ok(state.scenarios.iter().all(|s| s.link == LinkStatus::Ok))
-        }
-        ScenarioCommand::Check { ids } => {
-            let done = scenarios::play_check(&project, &index, &ids)?;
-            let state = scenarios::state(&project, &index, &[])?;
-            let checked: Vec<&Scenario> = state
-                .scenarios
-                .iter()
-                .filter(|s| done.contains(&s.id))
-                .collect();
-            if args.json {
-                print_json(&checked)?;
-            } else {
-                checked.iter().copied().for_each(print);
-            }
-            Ok(checked.iter().all(|s| s.play != PlayStatus::Broken))
-        }
-        ScenarioCommand::Approve { id } => {
-            scenarios::approve(&project, &index, &id)?;
-            println!("approved the look of {id}");
-            Ok(true)
         }
     }
 }

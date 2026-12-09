@@ -45,7 +45,7 @@ its frames, numbered and on the same canvas so they line up. Two layers play it:
 This game's own feel is at the end of this skill (and its effects are the `direction-vfx` skill): the direction, its
 recipes and the user's latest decisions. A moment with a recipe follows it: `mosim recipe show feel/<id>` has it
 step by step, its board (`mosim board status recipe:feel/<id>`) what the user brought, and
-`mosim show moment:<id> --beside clip:<file>` lays the reference beside your moment. The feel file names its
+`mosim show clip:<file>` the reference's frames to compare with your moment, played your own way. The feel file names its
 recipe (`"recipe": "feel/run-attack"`) and each layer the step it plays (`"step": "cast-ring"`); steps done in
 plain code go in `"steps"`. A general change from the user is recorded in the recipe (`recipes.md` in the
 `mosim-game` skill) or with `mosim direction learn feel "<line>"`.

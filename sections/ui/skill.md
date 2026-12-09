@@ -62,7 +62,7 @@ least the kit's `touch.min`. A change the user wants everywhere goes in the kit;
 
 ## Lint
 
-Mosim lists what would break on some device: items running past a stack, styles and slices that don't exist. `mosim lint ui:<id>` prints the same list, `mosim show ui:<id>` pictures the result, and `mosim check` covers the file's format.
+Mosim lists what would break on some device: items running past a stack, styles and slices that don't exist. `mosim lint ui:<id>` prints the same list, and `mosim check` covers the file's format.
 
 ## For a task
 

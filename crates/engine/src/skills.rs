@@ -274,7 +274,7 @@ fn notes(card: &DirectionCard, recipes: &[&RecipeInfo], inside: bool) -> String 
          `mosim recipe show {id}/<recipe>` prints one step by step.\n\
          - A recipe's board, `mosim board status recipe:{id}/<recipe>`, holds what the user brought and said for it: \
          the place to start.\n\
-         - `mosim show <what> --beside clip:<file>@<s>` lays the reference beside the game at the same times.\n\
+         - `mosim show clip:<file>` has a reference clip's frames to compare with the game.\n\
          - A file built from a recipe names it (`\"recipe\": \"{id}/<recipe>\"`, a layer made for a step \
          `\"step\": \"<step id>\"`, steps done in plain code in `\"steps\"`), so Mosim can tell what was made from what.\n\
          - When the user decides something new about the {lower}, write it where it lives (the recipe and a line in \

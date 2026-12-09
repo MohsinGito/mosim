@@ -80,7 +80,7 @@ they see and shape it. When you write or change a recipe, lay its board out so t
 glance, the way a release board shows a release: the file is for agents, the board is for the user.
 
 Bring whatever shows it best, from anywhere: the game's own art, screens and mockups (copy them from a
-release or design board, or `mosim show … --board`), shots, clips and frames from a studied game, the study's
+release or design board, or your own shots of the game), shots, clips and frames from a studied game, the study's
 measured numbers and code or data snippets, a wireframe or a mockup you make (`mosim-mockups`), a picture from
 the art agent (`mosim-art`), palettes and the kit's styles. Mark the target pictures `This is it` and the
 ones to avoid `Not like this`, the same pictures the recipe's `examples` name. Group what belongs together,

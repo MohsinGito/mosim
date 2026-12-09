@@ -43,11 +43,10 @@ its own is out of Mosim's sight and goes stale. Mosim sets `PORT` for each one.
   or config (a stray copy holding its port is stopped first).
 - `mosim action run <id> [--input key=value]`: press an action's button in the game Play shows and see what it
   said back, as the user would.
-- `mosim show <what>`: pictures of anything, the easy way to look first. `ui:<screen>`, `actor:<id>`,
-  `scenario:<id> --at <s>`, `moment:<id>` (a strip of frames across it at exact times, with what played when,
-  how the camera moved and any freeze), `move:<char>/<move>`, `board:<board>/<item>`, `clip:<file>`,
-  `device:<id>`; `--beside clip:<file>@<s>` puts a reference clip above at the same times, `--board <board>`
-  puts the picture on a board. A moment is shown in the Scenario its feel file names in `"see"`.
+- The game itself you run and look at your own way (a browser tool, a short Playwright script in
+  `$MOSIM_SCRATCH`); `mosim run list` has its port. Mosim doesn't play it for you.
+- `mosim show <what>`: pictures of `move:<char>/<move>`, `board:<board>/<item>`, `clip:<file>` and
+  `device:<id>` (a real phone); `--board <board>` puts the picture on a board.
 
 ## What a user expects after you build something
 
@@ -71,8 +70,8 @@ The rail on the left, top to bottom:
     numbers live), **Actions** (buttons that change the game), **Devices** (the game on several screen
     sizes side by side; Add device picks a phone, tablet or own size). Bottom: Content, Console, Problems.
     A picked Scenario's right side: Jump to (its chapters), **Start with** (values it starts from),
-    **Events** (buttons that fire while it runs), Moments (each opens its effects and **Frame by frame**, the
-    same strip `mosim show moment:<id>` gives) and its Settings.
+    **Events** (buttons that fire while it runs), Moments (each opens its effects and **Frame by frame**, a
+    strip of the moment the user can step through) and its Settings.
   - **Scene view**: opens a Scene, Actor or Screen on its own, Photoshop-like: Outliner, move/rotate/scale
     tools, Inspector on the right (its **Moments** section previews effects). The library at the bottom lists
     **Scenes, Actors, Screens, Kits** (colours, text styles, fonts).

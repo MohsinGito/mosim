@@ -6,6 +6,7 @@ description: Load to play the running game (real input, pictures, its state) or 
 # Test
 
 Ways to see the running game: real input, pictures, its state, and Scenarios that jump straight to a situation.
+You play and check the game your own way; Mosim doesn't play it for you.
 
 ## The running game
 
@@ -18,13 +19,10 @@ Mosim serves the game from its dev server: `.mosim/project.json` `run.client` ha
   game can expose any value you want to read.
 - `globalThis.__mosimIssues()` lists problems the runtime noticed; read the console too.
 - `?mosim=game&scenario=<id>` starts at a Scenario, so a deep state is reached fast and the same way each time.
-  Mosim's link (and with it Scenarios) is in the game when Mosim started its dev server.
-- `mosim show <what>` is the easy way to look at anything, so try it first: `ui:<screen> --state <state>`,
-  `scenario:<id> --at 2.4` (the game 2.4 s into a Scenario), `moment:<id>` (a strip of frames across a moment,
-  shot at exact times on the game's held clock; `--from/--to/--frames` zoom in), `device:<id>` (a real phone),
-  `--device <id>` for a size. It prints the picture, then numbers read from the game (what played when, how far
-  the camera moved, any freeze); what it couldn't measure it says. When it can't show what you need, look your
-  own way. `mosim device list` shows phones, emulators and browsers; `mosim device log <device>` a device's log.
+  Mosim's link (and with it Scenarios) is in the game when Mosim started its dev server (`mosim run list`,
+  `mosim run restart <name>`).
+- `mosim show device:<id>` pictures a real phone; `mosim device list` shows phones, emulators and browsers,
+  `mosim device log <device>` a device's log.
 
 ## Scenarios
 
@@ -135,10 +133,7 @@ up from scratch (positions, health, timers, score) works the same every time. Mo
 
 - `mosim scenario list`: every Scenario, ok or broken by reading the code (a missing `run`, a scene, sound or
   image key no code has any more, code that doesn't parse), with `file:line`.
-- `mosim scenario check [id…]`: plays them in the real game, headless: works, broken (an error, or something its
-  take had didn't happen), or looks different (measured % of pixels against the approved look). To just look at
-  one, `mosim show scenario:<id>`.
-- `mosim scenario approve <id>`: makes its last play check's shot the approved look.
+- To see one play, open the game at `?mosim=game&scenario=<id>` your own way.
 
 ## Actions
 

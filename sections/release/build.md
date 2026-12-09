@@ -13,7 +13,7 @@ doc diff; accepting the task accepts it.
 The brief names the skills of the directions the task touches (`mosim-feel`, `direction-look`…): this game's own look and
 feel, its recipes and the user's latest decisions; load each when you work on its part. A task's recipes are
 listed in the brief and by `mosim task show`; start from each recipe's board (`mosim board status
-recipe:<card>/<id>`), build next to the reference with `mosim show … --beside`, and name the recipe in the file
+recipe:<card>/<id>`), build next to the reference (`mosim show clip:<file>` has its frames), and name the recipe in the file
 you build (`"recipe": "feel/run-attack"`, a layer's `"step"`), so Mosim knows what was made from what. Keep the
 recipe's `made` (how it's built) true to what you built.
 
