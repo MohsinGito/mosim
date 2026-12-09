@@ -66,7 +66,7 @@ export function TaskPictures({ task }: { task: Task }) {
     <section className="grid min-w-0 gap-2">
       <div className="flex items-center gap-2">
         <h3 className="flex items-baseline gap-2 text-xs font-medium text-faint">
-          Pictures
+          Images
           <span className="tabular-nums">
             {waiting.length > 0 ? `${waiting.length} waiting` : "all approved"}
           </span>

@@ -299,7 +299,7 @@ fn poses_line(m: &Value) -> String {
                 .as_object()
                 .map(|o| {
                     o.keys()
-                        .filter(|k| !matches!(k.as_str(), "at" | "role" | "spacing" | "label"))
+                        .filter(|k| !matches!(k.as_str(), "at" | "role" | "spacing" | "label" | "note"))
                         .map(String::as_str)
                         .collect()
                 })

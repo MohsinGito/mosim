@@ -144,7 +144,7 @@ export function TaskSheet({
         ) : tab === "checklist" ? (
           <TaskChecklist card={card} pictures={visuals.items} />
         ) : (
-          <TaskMade task={card} release={release} />
+          <TaskMade task={card} />
         )}
       </div>
     </>

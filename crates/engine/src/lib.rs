@@ -18,6 +18,7 @@
 
 pub mod actions;
 pub mod anim;
+pub mod anim_bones;
 pub mod anim_build;
 pub mod anim_text;
 pub mod anim_tool;

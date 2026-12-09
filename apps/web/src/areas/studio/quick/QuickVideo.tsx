@@ -8,10 +8,9 @@ import type { EditSummary } from "@/generated/EditSummary";
 import type { StudioMedia } from "@/generated/StudioMedia";
 import { EmptyState, Skeleton } from "@/kit";
 import { fileUrl } from "@/lib/core";
-import { useApp } from "@/stores/app";
 import type { QuickMark } from "../editor/QuickBar";
-import { saveVideo } from "../engine/exports";
-import { displayName, useStudioTabs } from "../items";
+import { openInStudio } from "../formats";
+import { displayName } from "../items";
 import { SaveButtons } from "./parts";
 
 const VideoEditor = lazy(() => import("../editor/VideoEditor"));
@@ -20,13 +19,17 @@ const VideoEditor = lazy(() => import("../editor/VideoEditor"));
  * A video from Studio's files opens straight in the quick video editor. It works on an edit
  * holding just that video, so the file itself never changes: the one the quick editor used for it
  * before (its changes are still there), else one opened and never changed, else a new one. So
- * opening a video doesn't pile up edits (an edit nobody changed isn't listed anywhere).
+ * opening a video doesn't pile up edits (an edit nobody changed isn't listed anywhere). Save keeps
+ * the edit (no render); Export makes a video file from it.
  */
 
 interface QuickEditsState {
   /** Per project, the edit the quick editor uses for each video (file → edit id). */
   by: Record<string, Record<string, string>>;
+  /** Edit id → its `modified` when last saved. */
+  saved: Record<string, number>;
   set: (project: string, path: string, id: string) => void;
+  markSaved: (id: string, modified: number) => void;
   forget: (project: string, path: string) => void;
 }
 
@@ -34,8 +37,10 @@ const useQuickEdits = create<QuickEditsState>()(
   persist(
     (set) => ({
       by: {},
+      saved: {},
       set: (project, path, id) =>
         set((s) => ({ by: { ...s.by, [project]: { ...s.by[project], [path]: id } } })),
+      markSaved: (id, modified) => set((s) => ({ saved: { ...s.saved, [id]: modified } })),
       forget: (project, path) =>
         set((s) => {
           const { [path]: _, ...rest } = s.by[project] ?? {};
@@ -91,12 +96,13 @@ export function QuickVideo({
   head: HTMLElement | null;
 }) {
   const edits = useStudioEdits();
-  const navigate = useApp((s) => s.navigate);
   const [id, setId] = useState<string | null>(null);
-  /** Counts saves over the file: each starts a fresh edit of what was saved. */
+  /** Counts Save as: each starts a fresh edit of the video. */
   const [gen, setGen] = useState(0);
   const [saving, setSaving] = useState(false);
-  const changed = Boolean(edits?.find((e) => e.id === id)?.changed);
+  const edit = edits?.find((e) => e.id === id);
+  const savedAt = useQuickEdits((s) => (id ? s.saved[id] : undefined));
+  const changed = Boolean(edit?.changed && edit.modified !== savedAt);
   const [failed, setFailed] = useState<string | null>(null);
   const [marks, setMarks] = useState<QuickMark[]>([]);
   const loaded = edits !== undefined;
@@ -131,28 +137,27 @@ export function QuickVideo({
   }, [project, media.path, media.marks]);
 
   /**
-   * Saves the edit as a video: over the file (Save) or as a new one (Save as). Its changes are in
-   * the file now, so the edit goes; the file opens again, fresh.
+   * Save keeps the edit as it is (its changes are already in its file; nothing is rendered).
+   * Save as makes it work of its own under that name and opens it; the video starts fresh.
    */
   const save = async (name?: string): Promise<boolean> => {
-    if (!id) return false;
+    if (!id || !edit) return false;
+    if (!name) {
+      useQuickEdits.getState().markSaved(id, edit.modified);
+      toast.success("Saved");
+      return true;
+    }
     setSaving(true);
-    const note = toast.loading(name ? "Saving a new video…" : "Saving the video…");
     try {
-      const path = await saveVideo(project, id, media.path, name);
+      await rpc("studio.editApply", { project, id, ops: [{ op: "rename", name }] });
       useQuickEdits.getState().forget(project, media.path);
-      await rpc("studio.editDelete", { project, id }).catch(() => {});
-      toast.success(name ? `Saved as ${displayName(path)}` : "Saved", { id: note });
-      if (path !== media.path) {
-        useStudioTabs.getState().replace(project, media.path, path);
-        navigate("studio", ["video", path]);
-      } else {
-        setId(null);
-        setGen((g) => g + 1);
-      }
+      setId(null);
+      setGen((g) => g + 1);
+      openInStudio(project, { kind: "edit", path: id });
+      toast.success(`Saved as ${name}`);
       return true;
     } catch (e) {
-      toast.error((e as Error).message, { id: note });
+      toast.error((e as Error).message);
       return false;
     } finally {
       setSaving(false);

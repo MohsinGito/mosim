@@ -1451,11 +1451,82 @@ fn scene_key(
     Some(json!([image, stamp[0], stamp[1], t, size]).to_string())
 }
 
-/// Makes `parts/<piece>.png` (redrawn in place) the scene's picture for piece `i`, placed over the
-/// whole canvas. Returns its new apply key.
-fn adopt_part(w: &mut SceneWork, i: usize, part: &Path) -> Result<Option<String>> {
-    let name = w.scene.pieces[i].name.clone();
-    let rel = w.next_piece_file(&name);
+/// A piece's picture and placement: its own (`outfit` none) or its look in outfit `o`.
+fn scene_picture(
+    w: &SceneWork,
+    name: &str,
+    o: Option<usize>,
+) -> Option<(String, crate::rig::scene::Placement)> {
+    match o {
+        None => {
+            let p = w.scene.pieces.iter().find(|p| p.name == name)?;
+            Some((p.image.clone()?, crate::rig::scene::placement_of(p)?))
+        }
+        Some(o) => {
+            let l = w.scene.outfits.get(o)?.looks.get(name)?;
+            let t = crate::rig::scene::Placement {
+                x: l.x,
+                y: l.y,
+                scale: l.scale.unwrap_or(1.0),
+                rotate: l.rotate.unwrap_or(0.0),
+                flip: l.flip.unwrap_or(false),
+            };
+            Some((l.image.clone(), t))
+        }
+    }
+}
+
+/// Points a piece (or its look in outfit `o`) at picture `rel`, placed at `t` when given.
+fn set_scene_picture(
+    w: &mut SceneWork,
+    name: &str,
+    o: Option<usize>,
+    rel: String,
+    t: Option<&crate::rig::scene::Placement>,
+) {
+    match o {
+        None => {
+            if let Some(p) = w.scene.pieces.iter_mut().find(|p| p.name == name) {
+                if let Some(t) = t {
+                    set_placement(p, t);
+                }
+                p.previous = p.image.replace(rel);
+            }
+        }
+        Some(o) => {
+            if let Some(l) = w
+                .scene
+                .outfits
+                .get_mut(o)
+                .and_then(|x| x.looks.get_mut(name))
+            {
+                l.image = rel;
+                if let Some(t) = t {
+                    l.x = t.x;
+                    l.y = t.y;
+                    l.scale = Some(t.scale);
+                    l.rotate = Some(t.rotate);
+                    l.flip = Some(t.flip);
+                }
+            }
+        }
+    }
+}
+
+/// Copies `part` into `scene/pieces/` as the picture of a piece (or its look in outfit `o`);
+/// `full` places it over the whole canvas (a part redrawn in place). Returns its new picture.
+fn adopt_part(
+    w: &mut SceneWork,
+    name: &str,
+    o: Option<usize>,
+    part: &Path,
+    full: bool,
+) -> Result<String> {
+    let stem = match o {
+        None => name.to_owned(),
+        Some(o) => format!("{name}-{}", w.scene.outfits[o].name),
+    };
+    let rel = w.next_piece_file(&stem);
     let img = read_png(part)?;
     write_picture(&w.dir.join(&rel), &img)?;
     let t = crate::rig::scene::Placement {
@@ -1465,17 +1536,22 @@ fn adopt_part(w: &mut SceneWork, i: usize, part: &Path) -> Result<Option<String>
         rotate: 0.0,
         flip: false,
     };
-    let p = &mut w.scene.pieces[i];
-    set_placement(p, &t);
-    p.previous = p.image.replace(rel.clone());
-    Ok(scene_key(&w.dir, &rel, &t, w.size))
+    set_scene_picture(w, name, o, rel.clone(), full.then_some(&t));
+    Ok(rel)
 }
 
 /// Writes the scene's placed pieces into `parts/` (only the ones that changed) and makes them the
-/// body's pieces in the scene's order, then meshes the bendy ones. A `parts/<piece>.png` written
-/// by someone else since (an agent's redraw) wins: it becomes the scene's picture for that piece
-/// instead of being drawn over. Runs in the Rust builder.
+/// body's pieces in the scene's order, then meshes the bendy ones. Each outfit's looks go to
+/// `parts/<outfit>/<piece>.png` and into the body's outfit. A part written by someone else since
+/// (an agent's redraw) wins: it becomes the scene's picture for that piece instead of being drawn
+/// over. Runs in the Rust builder.
+#[allow(clippy::too_many_lines)]
 pub fn scene_apply(project: &Project, id: &str) -> Result<SceneApplied> {
+    // One apply at a time: two at once each take the other's part writes for redraws.
+    static APPLYING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = APPLYING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     if !crate::scene::path(project, id).is_file() {
         return Ok(SceneApplied::default());
     }
@@ -1491,19 +1567,41 @@ pub fn scene_apply(project: &Project, id: &str) -> Result<SceneApplied> {
     let mut next = Map::new();
     let mut changed = Vec::new();
     let mut adopted = false;
-    for i in 0..w.scene.pieces.len() {
-        let piece = &w.scene.pieces[i];
-        let (Some(image), Some(t)) = (piece.image.clone(), crate::rig::scene::placement_of(piece))
-        else {
+    // Every piece, then every outfit look (`<outfit>/<piece>` in the cache and under `parts/`).
+    let mut jobs: Vec<(String, Option<usize>)> = w
+        .scene
+        .pieces
+        .iter()
+        .map(|p| (p.name.clone(), None))
+        .collect();
+    for (o, outfit) in w.scene.outfits.iter().enumerate() {
+        for piece in outfit.looks.keys() {
+            if w.scene.pieces.iter().any(|p| &p.name == piece) {
+                jobs.push((piece.clone(), Some(o)));
+            }
+        }
+    }
+    for (name, o) in jobs {
+        let key_name = match o {
+            None => name.clone(),
+            Some(o) => format!("{}/{name}", w.scene.outfits[o].name),
+        };
+        let out_rel = format!("parts/{key_name}.png");
+        let out = w.dir.join(&out_rel);
+        // A look still on its part file (an outfit registered from drawn parts) is copied into
+        // the scene first, so writing the part never draws over its own picture.
+        if o.is_some() && scene_picture(&w, &name, o).is_some_and(|(i, _)| i == out_rel) {
+            adopt_part(&mut w, &name, o, &out, false)?;
+            adopted = true;
+        }
+        let Some((image, t)) = scene_picture(&w, &name, o) else {
             continue;
         };
-        let name = piece.name.clone();
         let Some(key) = scene_key(&w.dir, &image, &t, w.size) else {
             continue;
         };
-        let out = w.dir.join("parts").join(format!("{name}.png"));
         // Old caches hold just the key; newer ones also the part file as last written.
-        let (was_key, was_part) = match cache.get(&name) {
+        let (was_key, was_part) = match cache.get(&key_name) {
             Some(Value::String(k)) => (Some(k.as_str()), None),
             Some(v) => (v.get("key").and_then(Value::as_str), v.get("part")),
             None => (None, None),
@@ -1512,24 +1610,29 @@ pub fn scene_apply(project: &Project, id: &str) -> Result<SceneApplied> {
         if let (Some(was), Some(now)) = (was_part, &part_now) {
             if was != now {
                 // The part was redrawn in place: take it into the scene, full canvas.
-                if let Some(key) = adopt_part(&mut w, i, &out)? {
-                    next.insert(name, json!({ "key": key, "part": now }));
+                let rel = adopt_part(&mut w, &name, o, &out, true)?;
+                if let Some((_, t)) = scene_picture(&w, &name, o) {
+                    if let Some(key) = scene_key(&w.dir, &rel, &t, w.size) {
+                        next.insert(key_name, json!({ "key": key, "part": now }));
+                    }
                 }
                 adopted = true;
                 continue;
             }
         }
         if was_key == Some(key.as_str()) && part_now.is_some() {
-            next.insert(name, json!({ "key": key, "part": part_now }));
+            next.insert(key_name, json!({ "key": key, "part": part_now }));
             continue;
         }
         let img = read_png(&w.dir.join(&image))?;
         write_picture(&out, &crate::rig::scene::render_piece(w.size, &img, &t))?;
         next.insert(
-            name.clone(),
+            key_name.clone(),
             json!({ "key": key, "part": file_stamp(&out) }),
         );
-        changed.push(name);
+        if o.is_none() {
+            changed.push(name);
+        }
     }
     if adopted {
         crate::scene::save(project, id, &w.scene)?;
@@ -1551,6 +1654,7 @@ pub fn scene_apply(project: &Project, id: &str) -> Result<SceneApplied> {
         &managed,
         &changed,
     );
+    let body = crate::rig::scene::outfits_to_body(&body, &w.scene.outfits, &managed, &next);
     let body = crate::rig::mesh::remesh_dir(&w.dir, &body);
     // Unchanged bodies aren't written, so a watcher-run apply doesn't re-bake for nothing.
     if w.body.as_ref() != Some(&body) {

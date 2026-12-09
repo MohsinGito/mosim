@@ -897,6 +897,14 @@ pub fn apply_to_body(
             Value::from(format!("parts/{}.png", sp.name)),
         );
         base.insert("joint".into(), Value::from(joint.clone()));
+        match &sp.outfit {
+            Some(o) => {
+                base.insert("outfit".into(), Value::from(o.clone()));
+            }
+            None => {
+                base.shift_remove("outfit");
+            }
+        }
         match to {
             Some(t) => {
                 base.insert("to".into(), Value::from(t));
@@ -944,9 +952,89 @@ pub fn apply_to_body(
     (Value::Object(next), skipped)
 }
 
+/// The body with the scene's outfits in it: each one listed, its looks written this apply
+/// (`written`, keyed `<outfit>/<piece>`) pointing at `parts/<outfit>/<piece>.png`, and looks an
+/// earlier apply wrote (`managed`) that the scene dropped taken out. Outfits and looks the scene
+/// never made stay as they are.
+#[must_use]
+pub fn outfits_to_body(
+    body: &Value,
+    outfits: &[crate::scene::SceneOutfit],
+    managed: &[String],
+    written: &serde_json::Map<String, Value>,
+) -> Value {
+    let mut list: Vec<Value> = body
+        .get("outfits")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let had = body.get("outfits").is_some();
+    let name_of = |v: &Value| v.get("name").and_then(Value::as_str).map(str::to_owned);
+    for o in outfits {
+        if !list
+            .iter()
+            .any(|v| name_of(v).as_deref() == Some(o.name.as_str()))
+        {
+            list.push(serde_json::json!({ "name": o.name }));
+        }
+    }
+    for key in managed.iter().chain(written.keys()) {
+        let Some((outfit, piece)) = key.split_once('/') else {
+            continue;
+        };
+        let Some(entry) = list
+            .iter_mut()
+            .find(|v| name_of(v).as_deref() == Some(outfit))
+            .and_then(Value::as_object_mut)
+        else {
+            continue;
+        };
+        let path = format!("parts/{key}.png");
+        let looks = entry
+            .entry("looks")
+            .or_insert_with(|| Value::Object(serde_json::Map::new()));
+        let Some(looks) = looks.as_object_mut() else {
+            continue;
+        };
+        if written.contains_key(key) {
+            looks.insert(piece.to_owned(), Value::from(path));
+        } else if looks.get(piece).and_then(Value::as_str) == Some(path.as_str()) {
+            looks.shift_remove(piece);
+        }
+        if looks.is_empty() {
+            entry.shift_remove("looks");
+        }
+    }
+    let mut next = body.as_object().cloned().unwrap_or_default();
+    if had || !list.is_empty() {
+        next.insert("outfits".into(), Value::Array(list));
+    }
+    Value::Object(next)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn outfits_reach_the_body() {
+        let body = serde_json::json!({
+            "pieces": [],
+            "outfits": [{ "name": "old", "looks": { "arm": "parts/old/arm.png" } }]
+        });
+        let outfits = vec![crate::scene::SceneOutfit {
+            name: "knight".into(),
+            ..Default::default()
+        }];
+        let mut written = serde_json::Map::new();
+        written.insert("knight/body".into(), Value::Null);
+        let managed = vec!["knight/head".to_owned(), "body".to_owned()];
+        let out = outfits_to_body(&body, &outfits, &managed, &written);
+        assert_eq!(out["outfits"][0]["looks"]["arm"], "parts/old/arm.png");
+        assert_eq!(out["outfits"][1]["name"], "knight");
+        assert_eq!(out["outfits"][1]["looks"]["body"], "parts/knight/body.png");
+        assert!(out["outfits"][1]["looks"].get("head").is_none());
+    }
 
     fn square(w: u32, h: u32, rgba: [u8; 4]) -> Bitmap {
         let mut img = Bitmap::blank(w, h);

@@ -672,36 +672,50 @@ impl Index {
     /// through), and the files defining the scenes it starts by key (`scene.start("Level")`).
     /// This is how Mosim knows which Scenarios a change can affect.
     pub fn reach(&self, from: &str) -> Result<BTreeSet<String>> {
+        Ok(self.code_graph()?.reach(from))
+    }
+
+    /// How the game's code links up, read in a few queries, for asking [`CodeGraph::reach`]
+    /// of many files at once.
+    pub fn code_graph(&self) -> Result<CodeGraph> {
+        let pairs = |sql: &str| {
+            self.collect(sql, [], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })
+        };
         let code: HashSet<String> = self.code_files()?.into_iter().collect();
-        let scenes: HashMap<String, String> = self
+        let scenes: HashMap<String, String> = pairs(
+            "SELECT i.id, i.path FROM items i JOIN files f ON f.path = i.path
+             WHERE i.kind = 'scene' AND f.class = 'code'",
+        )?
+        .into_iter()
+        .collect();
+        let mut links: HashMap<String, Vec<String>> = HashMap::new();
+        for (path, spec) in pairs("SELECT path, spec FROM imports")? {
+            if let Some(to) = resolve_import(&path, &spec, &code) {
+                links.entry(path).or_default().push(to);
+            }
+        }
+        for (path, key) in
+            pairs("SELECT from_path, id FROM refs WHERE kind = 'scene' AND source = 'key'")?
+        {
+            if let Some(to) = scenes.get(&key) {
+                links.entry(path).or_default().push(to.clone());
+            }
+        }
+        let errors = self
             .collect(
-                "SELECT i.id, i.path FROM items i JOIN files f ON f.path = i.path
-                 WHERE i.kind = 'scene' AND f.class = 'code'",
+                "SELECT path, error_line FROM files WHERE error_line IS NOT NULL",
                 [],
-                |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?)),
             )?
             .into_iter()
             .collect();
-        let mut seen = BTreeSet::new();
-        let mut todo = vec![from.to_owned()];
-        while let Some(path) = todo.pop() {
-            if !code.contains(&path) || !seen.insert(path.clone()) {
-                continue;
-            }
-            let specs: Vec<String> = self.collect(
-                "SELECT spec FROM imports WHERE path = ?1",
-                params![path],
-                |r| r.get(0),
-            )?;
-            todo.extend(specs.iter().filter_map(|s| resolve_import(&path, s, &code)));
-            let keys: Vec<String> = self.collect(
-                "SELECT id FROM refs WHERE from_path = ?1 AND kind = 'scene' AND source = 'key'",
-                params![path],
-                |r| r.get(0),
-            )?;
-            todo.extend(keys.iter().filter_map(|k| scenes.get(k).cloned()));
-        }
-        Ok(seen)
+        Ok(CodeGraph {
+            code,
+            links,
+            errors,
+        })
     }
 
     /// Every indexed game source file (project-relative), for checks that read code.
@@ -799,6 +813,43 @@ impl Index {
         let mut stmt = self.conn.prepare_cached(sql)?;
         let rows = stmt.query_map(params, map)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+}
+
+/// The game's code files and how they link (imports and scenes started by key), plus the
+/// files that don't parse. From [`Index::code_graph`].
+pub struct CodeGraph {
+    code: HashSet<String>,
+    /// The code files each file imports or starts a scene in.
+    links: HashMap<String, Vec<String>>,
+    errors: HashMap<String, u32>,
+}
+
+impl CodeGraph {
+    /// See [`Index::reach`].
+    #[must_use]
+    pub fn reach(&self, from: &str) -> BTreeSet<String> {
+        let mut seen = BTreeSet::new();
+        let mut todo = vec![from];
+        while let Some(path) = todo.pop() {
+            if !self.code.contains(path) || !seen.insert(path.to_owned()) {
+                continue;
+            }
+            todo.extend(
+                self.links
+                    .get(path)
+                    .into_iter()
+                    .flatten()
+                    .map(String::as_str),
+            );
+        }
+        seen
+    }
+
+    /// The line of the first syntax error in a code file, when it doesn't parse.
+    #[must_use]
+    pub fn parse_error(&self, path: &str) -> Option<u32> {
+        self.errors.get(path).copied()
     }
 }
 

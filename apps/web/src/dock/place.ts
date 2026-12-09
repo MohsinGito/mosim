@@ -12,7 +12,7 @@ import { cardForArea } from "./taste";
 const SECTION_FOR_AREA: Record<string, string> = {
   play: "play",
   retention: "retention",
-  characters: "characters",
+  characters: "animation",
   studio: "studio",
   study: "intake",
 };
@@ -56,8 +56,6 @@ export interface PlaceInput {
   preset?: Preset | null;
   /** The game section open (`#/section/<id>`). */
   gameSection?: string | undefined;
-  /** In Characters, on a rigged character's Scene, Animate or Outfits tab. */
-  rigTab?: boolean;
   build?: BuildView;
   artImage?: string | undefined;
 }
@@ -65,8 +63,6 @@ export interface PlaceInput {
 /** The place from what is open; pure, so the dock and its tests agree. */
 export function placeOf(p: PlaceInput): Place {
   const { area, selection, game, preset, build } = p;
-  const animating =
-    area === "characters" && (p.rigTab === true || Boolean(selection?.ref.startsWith("move:")));
   // A screen open in Play is the UI section's.
   const screen = area === "play" && Boolean(selection?.ref.startsWith("ui:"));
   // So is a sound open in Play's Audio tab, the Audio section's.
@@ -76,7 +72,7 @@ export function placeOf(p: PlaceInput): Place {
     game?.section ??
     selection?.section ??
     p.gameSection ??
-    (animating ? "animation" : screen ? "ui" : sound ? "audio" : SECTION_FOR_AREA[area]) ??
+    (screen ? "ui" : sound ? "audio" : SECTION_FOR_AREA[area]) ??
     "play";
   const tail = game?.where ?? p.where?.label ?? (selection ? selection.label : undefined);
   const label = [areaDef(area).label, tail].filter(Boolean).join(" › ");

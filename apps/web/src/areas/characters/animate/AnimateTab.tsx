@@ -25,7 +25,9 @@ export function AnimateTab({ id }: { id: string }) {
   // The open move stays in mind, so coming back to Animate shows the same one.
   const lastMove = useRef<string | null>(null);
   if (path[1] === "moves" && path[2]) lastMove.current = path[2];
-  const name = path[2] ?? lastMove.current ?? moves[0]?.name ?? null;
+  // A remembered move that was since deleted falls back to the first one.
+  const kept = moves.some((m) => m.name === lastMove.current) ? lastMove.current : null;
+  const name = path[2] ?? kept ?? moves[0]?.name ?? null;
   const entry = moves.find((m) => m.name === name) ?? null;
 
   if (!anim || !template)

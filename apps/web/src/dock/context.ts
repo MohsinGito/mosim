@@ -57,8 +57,6 @@ export function usePlace(): Place {
     game,
     preset,
     gameSection: area === "section" ? routePath[0] : undefined,
-    rigTab:
-      area === "characters" && ["scene", "moves", "body", "outfits"].includes(routePath[1] ?? ""),
     build: area === "build" && build ? platformView(build, routePath[0]).current : undefined,
     artImage,
   });

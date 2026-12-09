@@ -1,6 +1,8 @@
 import type { MoveFile } from "@mosim/runtime/rig";
 import { memo, type ReactNode, useMemo, useState } from "react";
 import { dragRef } from "@/data/attach";
+import { rpc } from "@/data/core";
+import { useProjectId } from "@/data/project";
 import { useDock } from "@/dock/store";
 import type { MoveEntry } from "@/generated/MoveEntry";
 import { IconButton, PanelHead, Resizable, SearchInput, TreeRow } from "@/kit";
@@ -11,10 +13,13 @@ import {
   Plus,
   RefreshIcon,
   SparklesIcon,
+  Trash2,
   ZapIcon,
 } from "@/kit/icons";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/stores/app";
+import { DeleteDialog } from "../DeleteDialog";
+import { dropDraft } from "../drafts";
 import type { BodyKit } from "../rig/useBody";
 import { KIND_WORDS, partName, title } from "./words";
 
@@ -52,6 +57,9 @@ export function CharacterPanel({
   keyed?: Set<string>;
 }) {
   const [find, setFind] = useState("");
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const project = useProjectId();
+  const navigate = useApp((s) => s.navigate);
   const q = find.trim().toLowerCase();
   const select = useApp((s) => s.select);
   const toggleDock = useApp((s) => s.toggleDock);
@@ -129,6 +137,7 @@ export function CharacterPanel({
                   icon={g.icon}
                   selected={m.name === move}
                   onClick={() => onMove(m.name)}
+                  onDelete={() => setDeleting(m.name)}
                 />
               ))}
             </div>
@@ -153,6 +162,20 @@ export function CharacterPanel({
           )}
         </Group>
       </div>
+      {deleting ? (
+        <DeleteDialog
+          id={kit.id}
+          move={deleting}
+          open
+          onClose={() => setDeleting(null)}
+          onDelete={async () => {
+            if (!project) return;
+            await rpc("anim.move.delete", { project, id: kit.id, name: deleting });
+            dropDraft(`${project}/${kit.id}/move/${deleting}`);
+            if (deleting === move) navigate("characters", [kit.id, "moves"]);
+          }}
+        />
+      ) : null}
     </Resizable>
   );
 }
@@ -243,19 +266,21 @@ function Group({
   );
 }
 
-/** A move: its kind's icon, name and length; drag it into Ask Mosim. */
+/** A move: its kind's icon, name and length, and a delete button on hover; drag it into Ask Agent. */
 function MoveRow({
   id,
   entry,
   icon,
   selected,
   onClick,
+  onDelete,
 }: {
   id: string;
   entry: MoveEntry;
   icon: IconType;
   selected: boolean;
   onClick: () => void;
+  onDelete: () => void;
 }) {
   const data = entry.error ? null : (entry.data as unknown as MoveFile | null);
   const seconds = data ? data.length / (data.fps ?? 30) : null;
@@ -275,6 +300,17 @@ function MoveRow({
             {seconds.toFixed(1)}s
           </span>
         ) : null
+      }
+      actions={
+        <IconButton
+          size="sm"
+          icon={Trash2}
+          label="Delete move"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+        />
       }
     />
   );

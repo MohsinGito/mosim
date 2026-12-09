@@ -83,6 +83,11 @@ pub struct ScenePiece {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub locked: Option<bool>,
+    /// The outfit it belongs to (a hat the knight outfit adds): it only shows while that outfit
+    /// is worn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub outfit: Option<String>,
 }
 
 impl ScenePiece {
@@ -176,6 +181,42 @@ pub struct SceneMaster {
     pub pieces: std::collections::BTreeMap<String, ScenePlacement>,
 }
 
+/// A piece's picture and place in an outfit.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SceneLook {
+    /// Character-relative picture (`scene/pieces/torso-e2.png`).
+    pub image: String,
+    pub x: f64,
+    pub y: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub scale: Option<f64>,
+    /// Degrees, clockwise on screen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub rotate: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub flip: Option<bool>,
+}
+
+/// An outfit, worn over the base look: the pieces it redraws (`looks`) and the pieces only it has
+/// (`outfit` on the piece). Applying the scene writes each look to `parts/<outfit>/<piece>.png`
+/// and the outfit into `body.json`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SceneOutfit {
+    /// Lowercase `snake_case`, unique in the scene (`knight`).
+    pub name: String,
+    /// Piece name → its picture and place in this outfit; pieces it doesn't list look as they do
+    /// without it.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub looks: std::collections::BTreeMap<String, SceneLook>,
+}
+
 /// `scene.json`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -192,6 +233,9 @@ pub struct Scene {
     /// More masters to animate from, beside the main one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub masters: Vec<SceneMaster>,
+    /// Outfits, edited in the Scene tab like the base look.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub outfits: Vec<SceneOutfit>,
     /// Back to front.
     #[serde(default)]
     pub pieces: Vec<ScenePiece>,
@@ -290,6 +334,26 @@ pub fn problems(scene: &Scene) -> Vec<String> {
             }
         }
     }
+    let mut outfits = std::collections::HashSet::new();
+    for o in &scene.outfits {
+        if !valid_piece_name(&o.name) {
+            out.push(format!("outfit {:?}: use lowercase snake_case", o.name));
+        }
+        if !outfits.insert(o.name.as_str()) {
+            out.push(format!("outfit {} is listed twice", o.name));
+        }
+        for (piece, look) in &o.looks {
+            if look.scale.is_some_and(|s| !(s.is_finite() && s > 0.0)) {
+                out.push(format!("outfit {}: {piece} scale must be above 0", o.name));
+            }
+            if look.image.is_empty() || look.image.contains("..") || look.image.starts_with('/') {
+                out.push(format!(
+                    "outfit {}: {piece} image is a character-relative path",
+                    o.name
+                ));
+            }
+        }
+    }
     let mut ids = std::collections::HashSet::new();
     for c in &scene.comments {
         if !ids.insert(c.id.as_str()) {
@@ -313,6 +377,9 @@ pub fn save(project: &Project, id: &str, scene: &Scene) -> Result<()> {
         scene.pieces.iter().map(|p| p.name.clone()).collect();
     for m in &mut scene.masters {
         m.pieces.retain(|k, _| names.contains(k));
+    }
+    for o in &mut scene.outfits {
+        o.looks.retain(|k, _| names.contains(k));
     }
     let v = serde_json::to_value(&scene).map_err(|e| Error::Invalid(e.to_string()))?;
     fsutil::write_atomic(&path(project, id), fsutil::format_json(&v).as_bytes())?;
@@ -477,6 +544,7 @@ fn fmt(v: f64) -> String {
 }
 
 /// `mosim anim scene <char>`: the scene in short lines, back to front, then the open comments.
+#[allow(clippy::too_many_lines)]
 pub fn text(project: &Project, id: &str) -> Result<String> {
     let scene = need(project, id)?;
     let mut out = Vec::new();
@@ -505,6 +573,29 @@ pub fn text(project: &Project, id: &str) -> Result<String> {
             m.image,
             m.pieces.len(),
             scene.pieces.len()
+        ));
+    }
+    for o in &scene.outfits {
+        let own: Vec<&str> = scene
+            .pieces
+            .iter()
+            .filter(|p| p.outfit.as_deref() == Some(o.name.as_str()))
+            .map(|p| p.name.as_str())
+            .collect();
+        let looks: Vec<&str> = o.looks.keys().map(String::as_str).collect();
+        out.push(format!(
+            "outfit {}: redraws {}; adds {}",
+            o.name,
+            if looks.is_empty() {
+                "-".to_owned()
+            } else {
+                looks.join(", ")
+            },
+            if own.is_empty() {
+                "-".to_owned()
+            } else {
+                own.join(", ")
+            },
         ));
     }
     let refs = reference_sizes(project);
@@ -545,6 +636,9 @@ pub fn text(project: &Project, id: &str) -> Result<String> {
         }
         if p.locked == Some(true) {
             line.push_str(" locked");
+        }
+        if let Some(o) = &p.outfit {
+            let _ = write!(line, " (outfit {o})");
         }
         out.push(line);
     }

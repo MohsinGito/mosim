@@ -72,6 +72,19 @@ pub enum AnimCommand {
         #[arg(long)]
         add: bool,
     },
+    /// Another rig's bones as a tree (a demo's, say): how much each moves over its moves and how
+    /// many pieces hang on it. `--keep a,b,… --to <new>` makes a new character on just those bones,
+    /// scaled up, with that rig's moves trimmed to them, its pictures as placeholders in `parts/`
+    /// and its rest pose in `pose.png` to paint the new character over.
+    Bones {
+        from: String,
+        /// Bones to keep (roots always stay; a dropped bone's children hang on the nearest kept one above).
+        #[arg(long, value_delimiter = ',', requires = "to")]
+        keep: Vec<String>,
+        /// The new character's id.
+        #[arg(long, requires = "keep")]
+        to: Option<String>,
+    },
     /// Bakes the shipped rig the game plays (`<content>/characters/<id>.rig.json`). Use in game
     /// does this too.
     Bake { character: String },
@@ -740,6 +753,10 @@ pub fn cmd_anim(args: &ProjectArgs, command: AnimCommand) -> Result<bool> {
             }
             Ok(true)
         }
+        AnimCommand::Bones { from, keep, to } => {
+            bones_cmd(args, &project, &from, &keep, to.as_deref())?;
+            Ok(true)
+        }
         AnimCommand::Demos { ids, add: true } => {
             if ids.is_empty() {
                 bail!("--add needs demo ids");
@@ -1403,6 +1420,74 @@ fn expand_pngs(paths: &[std::path::PathBuf]) -> Result<Vec<std::path::PathBuf>> 
         }
     }
     Ok(out)
+}
+
+/// `mosim anim bones <from> [--keep … --to <new>]`: the bone tree, or a new character on some of it.
+fn bones_cmd(
+    args: &ProjectArgs,
+    project: &mosim_project::Project,
+    from: &str,
+    keep: &[String],
+    to: Option<&str>,
+) -> Result<()> {
+    use mosim_engine::anim_bones;
+    if let Some(to) = to {
+        let t = anim_bones::take(project, from, keep, to)?;
+        crate::task::made_for_request(project, &format!("character:{to}"));
+        if args.json {
+            return print_json(&t);
+        }
+        println!(
+            "made .mosim/characters/{to}: {} of {from}'s {} bones, its {} pieces and {} moves, {}x larger ({}x{} canvas)",
+            t.bones, t.of, t.pieces, t.moves, t.scale, t.canvas[0], t.canvas[1]
+        );
+        println!(
+            "pose.png is {from}'s rest pose at this size: paint {to} over it so each part lands on its bone"
+        );
+        println!(
+            "parts/ holds {from}'s pictures until {to}'s own replace them (same names; meshes and weights stay)"
+        );
+        if !t.dropped.is_empty() {
+            println!("left out: {}", t.dropped.join(", "));
+        }
+        println!(
+            "next: mosim rig film {to} <move> (plays on {from}'s pictures until yours are in)"
+        );
+        return Ok(());
+    }
+    let (list, moves) = anim_bones::bones(project, from)?;
+    if args.json {
+        return print_json(&json!({ "moves": moves, "bones": list }));
+    }
+    println!(
+        "{from}: {} bones, moved over its {moves} moves. Indent = parent. Per bone: pieces on it, the most it turns, moves and stretches",
+        list.len()
+    );
+    for b in &list {
+        let mut facts = Vec::new();
+        if b.pieces > 0 {
+            facts.push(format!("{} pieces", b.pieces));
+        }
+        if b.turn >= 0.5 {
+            facts.push(format!("turns {:.0}°", b.turn));
+        }
+        if b.travel >= 0.5 {
+            facts.push(format!("moves {:.0} px", b.travel));
+        }
+        if b.stretch >= 0.01 {
+            facts.push(format!("stretches {:.0}%", b.stretch * 100.0));
+        }
+        let facts = if facts.is_empty() {
+            "still".to_owned()
+        } else {
+            facts.join(", ")
+        };
+        println!("{}{} · {facts}", "  ".repeat(b.depth), b.name);
+    }
+    println!(
+        "next: mosim anim bones {from} --keep <bones> --to <new id> (the ones that move the body; pieces and moves of the rest go to the nearest kept bone above)"
+    );
+    Ok(())
 }
 
 /// `mosim anim demos [ids]`: the card list's path, or a picture sheet of the ids.

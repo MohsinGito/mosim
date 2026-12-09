@@ -9,23 +9,22 @@ import { RequestsLabel, RequestsOnly } from "../shared/TaskAsks";
 import { AnimateTab } from "./animate/AnimateTab";
 import { BarSlot } from "./animate/slot";
 import { saveAll, useSaving, useUnsaved } from "./drafts";
-import { OutfitsTab } from "./outfits/OutfitsTab";
 import { SceneTab } from "./scene/SceneTab";
 
-type Tab = "scene" | "animate" | "outfits" | "requests";
+type Tab = "scene" | "animate" | "requests";
 
-/** Animate is `moves`; old rig routes (`body`, `scene/<step>`) open Scene. */
+/** Animate is `moves`; old rig routes (`body`, `scene/<step>`, `outfits`) open Scene. */
 function tabOf(segment: string | undefined): Tab {
   if (segment === "moves" || segment === "animate") return "animate";
-  if (segment === "outfits" || segment === "requests") return segment;
+  if (segment === "requests") return segment;
   return "scene";
 }
 
 /**
  * A rigged character (doc 19): one bar (Back, the character picker, its tabs, the open move's
  * transport in the middle, undo, save and more), then Scene (the pieces over the master, with
- * their joint dots), Animate (its moves, one workspace), Outfits and Requests (the plan's jobs
- * that name it). Bending, sway and the
+ * their joint dots, and its outfits), Animate (its moves, one workspace) and Requests (the
+ * plan's jobs that name it). Bending, sway and the
  * stance are the agent's (and automatic); there is no separate rig screen.
  */
 export function RigDetail({ entry }: { entry: CharacterEntry }) {
@@ -44,11 +43,9 @@ export function RigDetail({ entry }: { entry: CharacterEntry }) {
       // Every tab of a rigged character is the animation section's, Scene included.
       section: "animation",
       context:
-        tab === "outfits"
-          ? "the outfits"
-          : tab === "requests"
-            ? "the plan's requests for it"
-            : "the scene (its pieces placed over the master painting, and their joints)",
+        tab === "requests"
+          ? "the plan's requests for it"
+          : "the scene (its pieces placed over the master painting, their joints and its outfits)",
     });
   }, [tab, entry.id, select]);
   return (
@@ -65,7 +62,6 @@ export function RigDetail({ entry }: { entry: CharacterEntry }) {
               options={[
                 { value: "scene", label: "Scene" },
                 { value: "animate", label: "Animate" },
-                { value: "outfits", label: "Outfits" },
                 {
                   value: "requests",
                   label: <RequestsLabel area="characters" mention={`character:${entry.id}`} />,
@@ -82,8 +78,6 @@ export function RigDetail({ entry }: { entry: CharacterEntry }) {
       <BarSlot.Provider value={tab === "animate" ? slot : null}>
         {tab === "scene" ? (
           <SceneTab id={entry.id} />
-        ) : tab === "outfits" ? (
-          <OutfitsTab id={entry.id} />
         ) : tab === "requests" ? (
           <RequestsOnly area="characters" art="figure" mention={`character:${entry.id}`} />
         ) : (

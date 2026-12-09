@@ -4,7 +4,7 @@
 //! respecting `after:`, side by side only when `touches` don't overlap. Art requests follow
 //! their drawing session; a comment resumes the task's session.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use mosim_engine::brief::BriefRequest;
@@ -54,6 +54,8 @@ impl QueueFeature {
 #[derive(Default)]
 pub struct Queues {
     map: Mutex<HashMap<String, QueueState>>,
+    /// Projects the user paused: Auto-run doesn't start their next task until Run.
+    held: Mutex<HashSet<String>>,
 }
 
 impl Queues {
@@ -64,6 +66,22 @@ impl Queues {
             .get(project)
             .cloned()
             .unwrap_or_default()
+    }
+
+    fn hold(&self, project: &str, on: bool) {
+        let mut held = self.held.lock().expect("queue lock poisoned");
+        if on {
+            held.insert(project.to_owned());
+        } else {
+            held.remove(project);
+        }
+    }
+
+    fn held(&self, project: &str) -> bool {
+        self.held
+            .lock()
+            .expect("queue lock poisoned")
+            .contains(project)
     }
 
     fn set(&self, project: &str, state: QueueState) {
@@ -397,7 +415,8 @@ impl Daemon {
             _ => {}
         }
         if !record.status.is_active() {
-            self.queue_next(&pid).await;
+            self.queue_next(&pid, record.status == SessionStatus::Done)
+                .await;
         }
     }
 
@@ -469,7 +488,7 @@ impl Daemon {
         self.set_task(handle, task_id, TaskStatus::Review, None)
             .await;
         self.publish_session_now(&handle.id, session).await;
-        self.queue_next(&handle.id).await;
+        self.queue_next(&handle.id, true).await;
     }
 
     async fn set_task(
@@ -564,11 +583,21 @@ impl Daemon {
     }
 
     /// After a task or session finishes: with Auto-run on, the queue goes on to what's next;
-    /// off, it stops (what still runs finishes, nothing new starts).
-    pub(crate) async fn queue_next(self: &Arc<Self>, project_id: &str) {
-        let state = self.queues.state(project_id);
+    /// off, it stops (what still runs finishes, nothing new starts). With Auto-run on, a task
+    /// that finished its work (`done`) starts the queue even when it ran alone (or the app
+    /// restarted), unless the user paused it: it stops only at what the user must answer.
+    pub(crate) async fn queue_next(self: &Arc<Self>, project_id: &str, done: bool) {
+        let mut state = self.queues.state(project_id);
         if !state.running {
-            return;
+            if !done || !self.settings().auto_run || self.queues.held(project_id) {
+                return;
+            }
+            state = QueueState {
+                running: true,
+                ..QueueState::default()
+            };
+            self.queues.set(project_id, state.clone());
+            self.publish_queue(project_id).await;
         }
         if !self.settings().auto_run && state.feature.is_none() {
             self.queues.set(project_id, QueueState::default());
@@ -858,6 +887,7 @@ impl Daemon {
         self.close_accepted(project_id, |r| {
             r.section == "release" && r.job == "plan" && r.item.as_deref() == Some(release_id)
         });
+        self.queues.hold(project_id, false);
         self.queues.set(
             project_id,
             QueueState {
@@ -876,6 +906,7 @@ impl Daemon {
         self: &Arc<Self>,
         params: ProjectRef,
     ) -> RpcResult<QueueState> {
+        self.queues.hold(&params.project, true);
         self.queues.set(&params.project, QueueState::default());
         self.publish_queue(&params.project).await;
         Ok(QueueState::default())

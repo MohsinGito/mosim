@@ -56,6 +56,7 @@ import {
   typing,
 } from "../../shared/canvas/CanvasViewport";
 import { useDraft } from "../drafts";
+import { useWornOutfit } from "../outfits/worn";
 import { useBodyDraft } from "../rig/useBody";
 import { SceneInspector } from "./SceneInspector";
 import {
@@ -67,12 +68,14 @@ import {
 import {
   type Change,
   canvasView,
+  editInOutfit,
   editOnCanvas,
   flippedUpsideDown,
   inRect,
   isPlaced,
   masterJob,
   normalTurn,
+  outfitView,
   partName,
   pieceRect,
   piecesIn,
@@ -82,6 +85,7 @@ import {
   sceneJob,
   step,
   updatePiece,
+  withChange,
 } from "./scene";
 
 type Reference = "grey" | "colour" | "off";
@@ -201,16 +205,65 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
   const [canvasName, setCanvasName] = useState<string | null>(null);
   const master = canvasName === null ? undefined : doc.masters?.find((m) => m.name === canvasName);
   const onCanvas = master ? master.name : null;
-  /** The scene as the shown canvas arranges it (the same layers on every canvas). */
-  const scene = useMemo(() => canvasView(doc, onCanvas), [doc, onCanvas]);
-  const shown = useRef(scene);
-  shown.current = scene;
   /** The joints, from the body's draft (a joint dragged here is saved with the rest). */
   const bodyDraft = useBodyDraft(id);
   const body = bodyDraft.present;
+  /** Every outfit: the scene's, then ones the body has from drawn parts. */
+  const outfits = useMemo(
+    () => [
+      ...new Set([
+        ...(doc.outfits ?? []).map((o) => o.name),
+        ...(body?.outfits ?? []).map((o) => o.name),
+      ]),
+    ],
+    [doc.outfits, body?.outfits],
+  );
+  /** The outfit worn here and in Animate (`null`: the base look). */
+  const [worn, setWorn] = useWornOutfit(id);
+  const outfit = worn && outfits.includes(worn) ? worn : null;
+  /** The worn outfit's looks from drawn parts the scene doesn't hold yet. */
+  const drawn = useMemo(() => {
+    const out: Record<string, string> = {};
+    const looks = body?.outfits?.find((o) => o.name === outfit)?.looks ?? {};
+    for (const [k, v] of Object.entries(looks)) if (v.includes("/")) out[k] = v;
+    return out;
+  }, [body?.outfits, outfit]);
+  /** The scene as the worn outfit and the shown canvas arrange it (the same layers on every canvas). */
+  const scene = useMemo(
+    () => canvasView(outfitView(doc, outfit, drawn, size), onCanvas),
+    [doc, outfit, drawn, size, onCanvas],
+  );
+  const shown = useRef(scene);
+  shown.current = scene;
 
-  const edit = (fn: (s: Scene) => Scene) => h.record((s) => editOnCanvas(s, onCanvas, fn));
-  const live = (fn: (s: Scene) => Scene) => h.preview((s) => editOnCanvas(s, onCanvas, fn));
+  const inView = (fn: (s: Scene) => Scene) => (s: Scene) =>
+    editInOutfit(s, outfit, (v) => editOnCanvas(v, onCanvas, fn), drawn, size);
+  const edit = (fn: (s: Scene) => Scene) => h.record(inView(fn));
+  const live = (fn: (s: Scene) => Scene) => h.preview(inView(fn));
+
+  const addOutfit = (name: string) => {
+    if (outfits.includes(name)) return;
+    h.record((s) => ({ ...s, outfits: [...(s.outfits ?? []), { name }] }));
+    bodyDraft.record((b) => (b ? { ...b, outfits: [...(b.outfits ?? []), { name }] } : b));
+    setWorn(name);
+    setSelected([]);
+  };
+  const removeOutfit = (name: string) => {
+    h.record((s) =>
+      withChange(
+        { ...s, pieces: s.pieces.filter((p) => p.outfit !== name) },
+        { outfits: s.outfits?.filter((o) => o.name !== name) },
+      ),
+    );
+    bodyDraft.record((b) => {
+      if (!b) return b;
+      const { outfits: had, ...rest } = b;
+      const left = (had ?? []).filter((o) => o.name !== name);
+      const pieces = b.pieces.filter((p) => p.outfit !== name);
+      return left.length ? { ...rest, pieces, outfits: left } : { ...rest, pieces };
+    });
+    setWorn(null);
+  };
   const settle = h.settle;
 
   // ── view state ───────────────────────────────────────────────────────────
@@ -750,6 +803,17 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
             }}
           />
           <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
+            <OutfitSwitch
+              outfits={outfits}
+              outfit={outfit}
+              onWear={(o) => {
+                setWorn(o);
+                choose([]);
+              }}
+              onAdd={addOutfit}
+              onRemove={removeOutfit}
+            />
+            <span className="mx-1 h-4 w-px bg-line" />
             <CanvasSize size={size} onChange={(canvas) => edit((s) => ({ ...s, canvas }))} />
             <span className="mx-1 h-4 w-px bg-line" />
             <Button size="sm" variant="ghost" icon={LassoIcon} onClick={() => void addPart("part")}>
@@ -925,7 +989,7 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
             if (first) edit((s) => updatePiece(s, first.name, change));
           }}
           onRedraw={() => {
-            if (first) void runJob(sceneJob(id, doc, selected));
+            if (first) void runJob(sceneJob(id, doc, selected, outfit));
           }}
           tool={mode}
           canEdit={Boolean(
@@ -1424,6 +1488,96 @@ function CanvasSize({ size, onChange }: { size: Pt; onChange: (size: Pt) => void
         onCommit={(v) => set(1, v)}
         className="w-[72px]"
       />
+    </div>
+  );
+}
+
+const NEW_OUTFIT = "__new";
+const REMOVE_OUTFIT = "__remove";
+const BASE_LOOK = "__base";
+
+/**
+ * Which outfit the scene shows (the base look, or one outfit): the same switch as in Animate.
+ * "New outfit…" names one, and it starts as the base look; the worn one can be removed here.
+ */
+function OutfitSwitch({
+  outfits,
+  outfit,
+  onWear,
+  onAdd,
+  onRemove,
+}: {
+  outfits: string[];
+  outfit: string | null;
+  onWear: (outfit: string | null) => void;
+  onAdd: (name: string) => void;
+  /** Takes an outfit (and the layers only it has) out of the scene and the body. */
+  onRemove: (name: string) => void;
+}) {
+  const [naming, setNaming] = useState<string | null>(null);
+  const valid = naming !== null && /^[a-z][a-z0-9_]*$/.test(naming) && !outfits.includes(naming);
+  const remove = async (name: string) => {
+    if (
+      await confirmDelete({
+        title: `Remove outfit ${name}?`,
+        description: "The layers only it has go too.",
+        action: "Remove",
+      })
+    )
+      onRemove(name);
+  };
+  const add = () => {
+    if (!valid || naming === null) return;
+    onAdd(naming);
+    setNaming(null);
+  };
+  return (
+    <div className="relative">
+      <Select
+        size="sm"
+        label="Outfit"
+        value={outfit ?? BASE_LOOK}
+        onChange={(v) => {
+          if (v === NEW_OUTFIT) setNaming("");
+          else if (v === REMOVE_OUTFIT && outfit) void remove(outfit);
+          else onWear(v === BASE_LOOK ? null : v);
+        }}
+        options={[
+          { value: BASE_LOOK, label: "Base look" },
+          ...outfits.map((o) => ({ value: o, label: o.replaceAll("_", " ") })),
+          { value: NEW_OUTFIT, label: "New outfit…" },
+          ...(outfit
+            ? [{ value: REMOVE_OUTFIT, label: `Remove ${outfit.replaceAll("_", " ")}…` }]
+            : []),
+        ]}
+      />
+      {naming !== null ? (
+        <div
+          className={cn(
+            float,
+            "absolute top-full right-0 z-30 mt-1.5 flex w-64 items-center gap-1",
+          )}
+        >
+          <Input
+            autoFocus
+            aria-label="New outfit name"
+            placeholder="e.g. knight"
+            value={naming}
+            onChange={(e) => setNaming(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_"))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") add();
+              else if (e.key === "Escape") setNaming(null);
+              else return;
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            className="min-w-0 flex-1 font-mono"
+          />
+          <Button size="sm" variant="primary" icon={Plus} disabled={!valid} onClick={add}>
+            Add
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

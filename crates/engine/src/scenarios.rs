@@ -19,7 +19,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 
-use mosim_index::Index;
+use mosim_index::{CodeGraph, Index};
 use mosim_project::{Project, fsutil};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -403,8 +403,13 @@ pub fn pictures(project: &Project, index: &Index) -> Result<BTreeMap<String, Str
         .collect())
 }
 
-/// The link check of one Scenario file.
-pub fn link_check(index: &Index, path: &str) -> Result<Vec<Problem>> {
+/// The link check of one Scenario file; `reach` is what its code reaches.
+pub fn link_check(
+    index: &Index,
+    graph: &CodeGraph,
+    path: &str,
+    reach: &BTreeSet<String>,
+) -> Result<Vec<Problem>> {
     let mut out = Vec::new();
     let problem = |message: String, path: &str, line: Option<u32>| Problem {
         message,
@@ -430,9 +435,9 @@ pub fn link_check(index: &Index, path: &str) -> Result<Vec<Problem>> {
             ));
         }
     }
-    for file in index.reach(path)? {
-        if let Some(line) = index.parse_error(&file)? {
-            out.push(problem("doesn't parse".into(), &file, Some(line)));
+    for file in reach {
+        if let Some(line) = graph.parse_error(file) {
+            out.push(problem("doesn't parse".into(), file, Some(line)));
         }
     }
     Ok(out)
@@ -454,7 +459,7 @@ fn read_takes(project: &Project) -> Vec<(String, TakeFile)> {
 }
 
 /// What the Scenario's code is now: the reached files' sizes and times, and its takes.
-fn stamp(project: &Project, index: &Index, path: &str, takes: &[&TakeFile]) -> Result<String> {
+fn stamp(project: &Project, reach: &BTreeSet<String>, takes: &[&TakeFile]) -> String {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     let mut eat = |s: &str| {
         for b in s.bytes() {
@@ -462,8 +467,8 @@ fn stamp(project: &Project, index: &Index, path: &str, takes: &[&TakeFile]) -> R
             h = h.wrapping_mul(0x0100_0000_01b3);
         }
     };
-    for file in index.reach(path)? {
-        let meta = std::fs::metadata(project.root().join(&file)).ok();
+    for file in reach {
+        let meta = std::fs::metadata(project.root().join(file)).ok();
         let modified = meta
             .as_ref()
             .and_then(|m| m.modified().ok())
@@ -477,7 +482,7 @@ fn stamp(project: &Project, index: &Index, path: &str, takes: &[&TakeFile]) -> R
     for t in takes {
         eat(&format!("take {};", t.at));
     }
-    Ok(format!("{h:016x}"))
+    format!("{h:016x}")
 }
 
 /// Every Scenario with both checks, and the saved takes.
@@ -485,9 +490,11 @@ pub fn state(project: &Project, index: &Index, running: &[String]) -> Result<Sce
     let takes = read_takes(project);
     let list = files(index)?;
     let ids: BTreeSet<&str> = list.iter().map(|(id, ..)| id.as_str()).collect();
+    let graph = index.code_graph()?;
     let mut scenarios = Vec::new();
     for (id, name, path) in &list {
-        let mut problems = link_check(index, path)?;
+        let reach = graph.reach(path);
+        let mut problems = link_check(index, &graph, path, &reach)?;
         // Ids are file names, so two folders can hold the same one; the game can jump to one only.
         for (_, _, other) in list.iter().filter(|(o, _, p)| o == id && p != path) {
             problems.push(Problem {
@@ -506,7 +513,7 @@ pub fn state(project: &Project, index: &Index, running: &[String]) -> Result<Sce
         // Results saved when the game's server was down (before those were skipped) say nothing.
         let current = checked.as_ref().filter(|c| {
             let down = !c.problems.is_empty() && c.problems.iter().all(|p| unreachable(p));
-            !down && stamp(project, index, path, &own).is_ok_and(|s| s == c.stamp)
+            !down && stamp(project, &reach, &own) == c.stamp
         });
         let shot = checked_dir(project).join(format!("{id}.png"));
         let approved = approved_path(project, path, id);
@@ -587,9 +594,10 @@ pub fn state(project: &Project, index: &Index, running: &[String]) -> Result<Sce
 
 /// Scenarios whose code reaches any of `changed` (project-relative paths).
 pub fn affected(index: &Index, changed: &[String]) -> Result<Vec<String>> {
+    let graph = index.code_graph()?;
     let mut out = Vec::new();
     for (id, _, path) in files(index)? {
-        let reach = index.reach(&path)?;
+        let reach = graph.reach(&path);
         if changed.iter().any(|c| reach.contains(c)) {
             out.push(id);
         }
@@ -599,9 +607,10 @@ pub fn affected(index: &Index, changed: &[String]) -> Result<Vec<String>> {
 
 /// Scenarios a task's touches reach: for briefs ("keep these working").
 pub fn reaching(index: &Index, touches: &[String]) -> Result<Vec<(String, String)>> {
+    let graph = index.code_graph()?;
     let mut out = Vec::new();
     for (id, _, path) in files(index)? {
-        let reach = index.reach(&path)?;
+        let reach = graph.reach(&path);
         if touches.iter().any(|t| reach.contains(t)) {
             out.push((id, path));
         }
@@ -773,7 +782,7 @@ pub fn play_check(project: &Project, index: &Index, ids: &[String]) -> Result<Ve
         let diff = (page.ok && approved.is_file() && shot.is_file())
             .then(|| pixel_diff(&approved, &shot))
             .flatten();
-        let stamp = stamp(project, index, path, &own)?;
+        let stamp = stamp(project, &index.reach(path)?, &own);
         let before: Option<Checked> = fsutil::read_json(&dir.join(format!("{id}.json"))).ok();
         let mut noise = before.as_ref().and_then(|c| c.noise);
         // Same code as the last run: whatever differs now is the Scenario's own wobble.

@@ -64,6 +64,7 @@ export interface PoseFile {
   role?: PoseRole;
   spacing?: Spacing;
   label?: string;
+  note?: string;
   [goal: string]: Goal | number | string | Spacing | undefined;
 }
 
@@ -171,9 +172,9 @@ export interface MoveFile {
   notes?: string;
 }
 
-const POSE_KEYS = new Set(["at", "role", "spacing", "label"]);
+const POSE_KEYS = new Set(["at", "role", "spacing", "label", "note"]);
 
-/** A pose's goals (everything but at/role/spacing/label). */
+/** A pose's goals (everything but at/role/spacing/label/note). */
 export function goalsOf(pose: PoseFile): Goals {
   const out: Goals = {};
   for (const [k, v] of Object.entries(pose)) {

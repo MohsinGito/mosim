@@ -37,4 +37,9 @@ scale?: number,
 /**
  * Degrees, clockwise on screen.
  */
-rotate?: number, flip?: boolean, hidden?: boolean, locked?: boolean, };
+rotate?: number, flip?: boolean, hidden?: boolean, locked?: boolean, 
+/**
+ * The outfit it belongs to (a hat the knight outfit adds): it only shows while that outfit
+ * is worn.
+ */
+outfit?: string, };

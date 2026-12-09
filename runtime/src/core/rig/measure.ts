@@ -100,7 +100,7 @@ export function movedJoints(clip: ClipData): Set<number> {
 
 type SegKind = "linear" | "stepped" | "bezier";
 
-const POSE_KEYS = new Set(["at", "role", "spacing", "label"]);
+const POSE_KEYS = new Set(["at", "role", "spacing", "label", "note"]);
 
 function spacingKind(spacing: unknown): SegKind {
   if (spacing === "hold") return "stepped";

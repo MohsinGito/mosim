@@ -107,6 +107,7 @@ import {
 } from "../animate/words";
 import { DeleteDialog } from "../DeleteDialog";
 import { dropDraft, useDraft } from "../drafts";
+import { useWornOutfit } from "../outfits/worn";
 import { useLibrary } from "../rig/assets";
 import { RigStage, type StageApi, useLive } from "../rig/RigStage";
 import type { BodyKit } from "../rig/useBody";
@@ -474,6 +475,14 @@ export function MoveWorkspace({
   const thumbs = usePoseThumbs(kit, bodyKey, move, baked);
   const rig = useMemo(() => (built ? new Rig(built.rig) : null), [built]);
   const ghost = useMemo(() => (built ? new Rig(built.rig) : null), [built]);
+  // The outfit picked in the top bar (or in Scene) is worn on the stage.
+  const [outfit, setOutfit] = useWornOutfit(id);
+  const outfits = (kit.body?.outfits ?? []).map((o) => o.name);
+  useEffect(() => {
+    const worn = outfit ? [outfit] : [];
+    rig?.wear(worn);
+    ghost?.wear(worn);
+  }, [rig, ghost, outfit]);
 
   const range = useMemo(
     () => selectedRange(move.poses, poseIndex, rangeTo),
@@ -959,6 +968,18 @@ export function MoveWorkspace({
       <span className="font-mono text-xs whitespace-nowrap text-faint tabular-nums">
         <LiveFrame read={liveFrame} on={playing} frame={frame} /> / {pad2(total)} · {fps} fps
       </span>
+      {outfits.length ? (
+        <Select
+          size="sm"
+          label="Outfit"
+          value={outfit && outfits.includes(outfit) ? outfit : "__base"}
+          onChange={(v) => setOutfit(v === "__base" ? null : v)}
+          options={[
+            { value: "__base", label: "Base look" },
+            ...outfits.map((o) => ({ value: o, label: o.replaceAll("_", " ") })),
+          ]}
+        />
+      ) : null}
     </>
   );
 

@@ -180,7 +180,7 @@ pub(crate) fn scene_ids(rels: &[String]) -> Vec<String> {
                 || rest.starts_with("scene/pieces/")
                 || rest
                     .strip_prefix("parts/")
-                    .is_some_and(|f| !f.contains('/'))
+                    .is_some_and(|f| f.matches('/').count() <= 1)
         })
         .map(|(id, _)| id.to_owned())
         .filter(|id| mosim_project::content::is_valid_id(id))
@@ -494,8 +494,8 @@ impl Daemon {
         Ok(out)
     }
 
-    /// Saves the Scene tab's edits and applies them to the rig right away, so the other tabs show
-    /// them at once (the watcher's later apply finds nothing left to do).
+    /// Saves the Scene tab's edits: just the file. The watcher applies it to the rig a moment
+    /// later, in the background.
     pub(crate) async fn anim_scene_save(
         self: &Arc<Self>,
         params: AnimSceneSaveParams,
@@ -506,9 +506,6 @@ impl Daemon {
         let out = blocking(move || {
             let project = h.project();
             scene::save(&project, &params.id, &params.scene)?;
-            if let Err(e) = anim_tool::scene_apply(&project, &params.id) {
-                tracing::warn!(character = params.id, error = %e, "applying scene failed");
-            }
             Ok(anim::state(&project, &params.id)?)
         })
         .await?;

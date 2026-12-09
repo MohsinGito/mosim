@@ -1,11 +1,13 @@
 import type { Scene } from "@/generated/Scene";
 import type { SceneComment } from "@/generated/SceneComment";
+import type { SceneLook } from "@/generated/SceneLook";
 import type { SceneMaster } from "@/generated/SceneMaster";
+import type { SceneOutfit } from "@/generated/SceneOutfit";
 import type { ScenePiece } from "@/generated/ScenePiece";
 import type { ScenePlacement } from "@/generated/ScenePlacement";
 import type { Job } from "../../shared/JobDialog";
 
-export type { Scene, SceneComment, SceneMaster, ScenePiece };
+export type { Scene, SceneComment, SceneMaster, SceneOutfit, ScenePiece };
 
 /** A change to a piece or comment; a key set to `undefined` leaves the file. */
 export type Change<T> = { [K in keyof T]?: T[K] | undefined };
@@ -84,6 +86,108 @@ export function editOnCanvas(scene: Scene, canvas: string | null, fn: (s: Scene)
     x.name === m.name ? withChange(x, { pieces: Object.keys(at).length ? at : undefined }) : x,
   );
   return { ...next, pieces, masters };
+}
+
+/**
+ * The scene as it looks in an outfit (`null`: without one): the outfit's own pieces join, and
+ * pieces it redraws show its picture where it puts them. `drawn` are looks the body has from
+ * drawn parts (piece → full-canvas picture) the scene doesn't hold yet; they show over the whole
+ * `canvas`. Pieces of other outfits are left out.
+ */
+export function outfitView(
+  scene: Scene,
+  outfit: string | null,
+  drawn: Record<string, string> = {},
+  canvas: [number, number] = [1024, 1024],
+): Scene {
+  const looks = scene.outfits?.find((o) => o.name === outfit)?.looks ?? {};
+  const pieces = scene.pieces.filter((p) => !p.outfit || p.outfit === outfit);
+  if (outfit === null && pieces.length === scene.pieces.length) return scene;
+  return {
+    ...scene,
+    pieces: pieces.map((p) => {
+      if (p.outfit) return p;
+      const fromParts = drawn[p.name];
+      const l: SceneLook | undefined =
+        looks[p.name] ??
+        (fromParts ? { image: fromParts, x: canvas[0] / 2, y: canvas[1] / 2 } : undefined);
+      if (!l) return p;
+      return withChange(p, {
+        image: l.image,
+        previous: undefined,
+        x: l.x,
+        y: l.y,
+        scale: l.scale,
+        rotate: l.rotate,
+        flip: l.flip,
+      });
+    }),
+  };
+}
+
+/**
+ * Runs an edit made in an outfit (`null`: without one). A piece the outfit redraws, or that
+ * gets a new picture or place while it is worn, keeps that in the outfit's look (the base stays
+ * as it was); new pieces belong to the outfit; order, hiding and locking change for every
+ * outfit. Pieces the view left out keep their place after the piece before them.
+ */
+export function editInOutfit(
+  scene: Scene,
+  outfit: string | null,
+  fn: (s: Scene) => Scene,
+  drawn: Record<string, string> = {},
+  canvas: [number, number] = [1024, 1024],
+): Scene {
+  const view = outfitView(scene, outfit, drawn, canvas);
+  const next = fn(view);
+  if (next === view) return scene;
+  if (view === scene) return next;
+  const main = new Map(scene.pieces.map((p) => [p.name, p]));
+  const shown = new Map(view.pieces.map((p) => [p.name, p]));
+  const had = next.outfits?.find((o) => o.name === outfit);
+  const looks: Record<string, SceneLook> = {};
+  for (const [k, l] of Object.entries(had?.looks ?? {})) if (l) looks[k] = l;
+  const pieces = next.pieces.map((p) => {
+    const old = main.get(p.name);
+    if (!old) return outfit && !p.outfit ? { ...p, outfit } : p;
+    const before = shown.get(p.name);
+    if (outfit === null || old.outfit || !before) return p;
+    if (isPlaced(p) && (p.image !== before.image || !samePlacement(p, before) || looks[p.name])) {
+      looks[p.name] = withChange<SceneLook>(
+        { image: p.image, x: p.x, y: p.y },
+        { scale: p.scale, rotate: p.rotate, flip: p.flip },
+      );
+    }
+    return withChange(p, {
+      image: old.image,
+      previous: old.previous,
+      x: old.x,
+      y: old.y,
+      scale: old.scale,
+      rotate: old.rotate,
+      flip: old.flip,
+    });
+  });
+  const out = [...pieces];
+  let after: string | null = null;
+  for (const p of scene.pieces) {
+    if (!shown.has(p.name)) {
+      const at = after === null ? 0 : out.findIndex((q) => q.name === after) + 1;
+      out.splice(at, 0, p);
+    }
+    if (out.some((q) => q.name === p.name)) after = p.name;
+  }
+  for (const k of Object.keys(looks)) if (!out.some((p) => p.name === k)) delete looks[k];
+  let outfits = next.outfits;
+  if (outfit !== null && (had || Object.keys(looks).length)) {
+    const entry = withChange<SceneOutfit>(had ?? { name: outfit }, {
+      looks: Object.keys(looks).length ? looks : undefined,
+    });
+    outfits = had
+      ? (next.outfits ?? []).map((o) => (o.name === outfit ? entry : o))
+      : [...(next.outfits ?? []), entry];
+  }
+  return withChange({ ...next, pieces: out }, { outfits });
 }
 
 /** A piece's box on the canvas from its picture's size: centre, size and turn. */
@@ -221,7 +325,12 @@ export function openComments(scene: Scene): SceneComment[] {
  * The job that builds a character's scene from its master, or fixes what the user marked: the
  * open comments (all, or those on `pieces`) become the agent's list.
  */
-export function sceneJob(id: string, scene: Scene | null, pieces: string[] = []): Job {
+export function sceneJob(
+  id: string,
+  scene: Scene | null,
+  pieces: string[] = [],
+  outfit: string | null = null,
+): Job {
   const base = {
     section: "animation",
     job: "scene",
@@ -250,7 +359,7 @@ export function sceneJob(id: string, scene: Scene | null, pieces: string[] = [])
   });
   const what =
     pieces.length > 0 && lines.length === 0
-      ? `Redraw ${pieces.map((p) => `\`${p}\``).join(", ")} in \`${id}\`'s scene.`
+      ? `Redraw ${pieces.map((p) => `\`${p}\``).join(", ")} in \`${id}\`'s scene${outfit ? ` as the \`${outfit}\` outfit wears it (its look in \`outfits\`; the base stays)` : ""}.`
       : `Fix what I marked in \`${id}\`'s scene (\`mosim anim scene ${id}\`), then mark each comment done with what changed:`;
   return {
     ...base,

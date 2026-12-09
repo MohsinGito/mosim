@@ -106,9 +106,8 @@ export async function startExports(
   project: string,
   id: string,
   outputs: ExportRequest[],
-  save?: { save: string; saveAs?: string },
 ): Promise<ExportJob[]> {
-  const jobs = await rpc("studio.exportStart", { project, id, outputs, ...save });
+  const jobs = await rpc("studio.exportStart", { project, id, outputs });
   for (const job of jobs) queue.push({ project, job });
   void pump();
   return jobs;
@@ -131,33 +130,6 @@ export function takeAgentJobs(project: string, jobs: readonly ExportJob[]) {
     added = true;
   }
   if (added) void pump();
-}
-
-/** Waiting for a job to end: resolved when its file is in, rejected with why it wasn't. */
-const waiting = new Map<string, { done: () => void; failed: (e: Error) => void }>();
-
-/**
- * A quick editor's save: the edit rendered as one video (its own size) into Studio, over the
- * file it was opened from or, with `saveAs`, as a new file beside it. Answers the file's path
- * once it's written.
- */
-export async function saveVideo(
-  project: string,
-  id: string,
-  from: string,
-  saveAs?: string,
-): Promise<string> {
-  const [job] = await startExports(project, id, [{ destination: "master" }], {
-    save: from,
-    ...(saveAs ? { saveAs } : {}),
-  });
-  const path = job?.save?.path;
-  if (!job || !path) throw new Error("The video couldn't be saved.");
-  // Its render can't end before this runs (the worker answers in a later task).
-  await new Promise<void>((done, failed) => waiting.set(job.id, { done, failed }));
-  // The file at that path is new now: read it afresh.
-  indexes.delete(`${project}|${path}`);
-  return path;
 }
 
 /** Stops an export (running or waiting). */
@@ -188,10 +160,8 @@ async function pump() {
         const m = e.data;
         if (m.type === "rpc") answer(w, m);
         else if (m.type === "done" && m.job === job.id) {
-          waiting.get(job.id)?.done();
           resolve();
         } else if (m.type === "failed" && m.job === job.id) {
-          waiting.get(job.id)?.failed(new Error(m.cancelled ? "Stopped." : m.error));
           // Another window took it first: that one carries on.
           if (!m.cancelled && !/started already/.test(m.error)) {
             void rpc("studio.exportCancel", { project, job: job.id, error: m.error }).catch(
@@ -214,12 +184,10 @@ async function pump() {
       );
     });
   } catch (e) {
-    waiting.get(job.id)?.failed(e as Error);
     await rpc("studio.exportCancel", { project, job: job.id, error: (e as Error).message }).catch(
       () => {},
     );
   } finally {
-    waiting.delete(job.id);
     running = null;
     void pump();
   }

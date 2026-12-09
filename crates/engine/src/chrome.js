@@ -41,7 +41,7 @@ function launchChrome(exe, name, extra = []) {
       "--no-first-run",
       "--no-default-browser-check",
       "--mute-audio",
-      "--use-gl=swiftshader",
+      // The real graphics card draws; software drawing only when the machine has none.
       "--enable-unsafe-swiftshader",
       ...extra,
       "about:blank",

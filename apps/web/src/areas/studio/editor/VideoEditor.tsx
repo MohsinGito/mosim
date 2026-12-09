@@ -545,6 +545,18 @@ export default function VideoEditor({
                     onClick={() => undo(true)}
                   />
                   {quick.actions}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    icon={Upload}
+                    disabled={docDuration(api.doc) <= 0}
+                    onClick={() => {
+                      engine?.pause();
+                      setExporting(Math.round(engine?.time ?? 0));
+                    }}
+                  >
+                    Export
+                  </Button>
                 </div>,
                 head,
               )
