@@ -51,7 +51,9 @@ pub enum RigCommand {
     /// (`rig/stack/`, `rest.png`, `diff.png`).
     Compose { character: String },
     /// Joints, weighted meshes and wave moves from the plan, written as the character's body,
-    /// parts, scene and moves (moves the plan doesn't make stay). `rig/spine/xray.png` shows the joints.
+    /// parts, scene and moves (moves the plan doesn't make stay). The newest pictures win: the
+    /// scene as it is now (and it stays), unless `cut`/`compose` made pieces after it (then the
+    /// scene is made again from those). `rig/spine/xray.png` shows the joints.
     Build { character: String },
     /// Every frame of a move at 1:1 with Mosim's renderer (`rig/film/<move>/`), plus an mp4 and a
     /// small gif when ffmpeg is installed.
@@ -105,10 +107,43 @@ fn say(args: &ProjectArgs, text: &str, extra: Value) -> Result<()> {
 /// Builds the rig from the plan, then turns it into the character's files.
 fn build(args: &ProjectArgs, project: &mosim_project::Project, character: &str) -> Result<()> {
     let dir = kit::character_dir(project, character)?;
-    let mut out = kit::run(&dir, "build", &[])?;
-    let made = anim_tool::import_rig(project, character)?;
+    // The newest pictures win: the scene as it is now, unless the kit's pieces were made after it.
+    let rig = dir.join("rig");
+    let kit_pieces = [rig.join("stack").join("order.json"), rig.join("layers")]
+        .iter()
+        .filter_map(|p| newest(p))
+        .max();
+    let from_scene =
+        newest(&dir.join("scene.json")).is_some_and(|s| kit_pieces.is_none_or(|k| s > k));
+    let scene = if from_scene {
+        anim_tool::scene_layers(project, character, &rig.join("from-scene"))?
+    } else {
+        let _ = std::fs::remove_dir_all(rig.join("from-scene"));
+        Vec::new()
+    };
+    let mut out = String::new();
+    if !scene.is_empty() {
+        writeln!(
+            out,
+            "pictures: the scene's {} pieces, as they are now",
+            scene.len()
+        )?;
+    } else if dir.join("scene.json").is_file() {
+        writeln!(
+            out,
+            "pictures: the kit's pieces (newer than the scene, which is made again)"
+        )?;
+    }
+    out += &kit::run(&dir, "build", &[])?;
+    let made = anim_tool::import_rig(project, character, !scene.is_empty())?;
     for line in plan_feet(project, character, &dir)? {
         writeln!(out, "{line}")?;
+    }
+    if !scene.is_empty() {
+        let applied = anim_tool::scene_rebuilt(project, character)?;
+        for s in &applied.skipped {
+            writeln!(out, "  scene piece not in the body: {s}")?;
+        }
     }
     let card = dir.join("character.json");
     if !card.is_file() {
@@ -144,8 +179,21 @@ fn build(args: &ProjectArgs, project: &mosim_project::Project, character: &str) 
     say(args, &out, json!({ "import": made }))
 }
 
-/// Each plan leg (`{"name": "flt", "ik": ["fla", "flb"]}`) becomes a pinned handle on its foot (the
-/// joint under `flb` that keeps its own turn, else `flb`'s first child), so feet stay planted in moves.
+/// When a file, or the newest file in a folder, last changed.
+fn newest(path: &Path) -> Option<std::time::SystemTime> {
+    let meta = std::fs::metadata(path).ok()?;
+    if !meta.is_dir() {
+        return meta.modified().ok();
+    }
+    std::fs::read_dir(path)
+        .ok()?
+        .filter_map(|e| e.ok()?.metadata().ok()?.modified().ok())
+        .max()
+}
+
+/// Each plan leg (`{"name": "flt", "ik": ["fla", "flb"]}`) becomes a handle on its foot (the joint under
+/// `flb` that keeps its own turn, else `flb`'s first child). Not pinned: keyed legs play as keyed, and a
+/// pose that wants the foot planted says `"pin": true`.
 fn plan_feet(project: &mosim_project::Project, character: &str, dir: &Path) -> Result<Vec<String>> {
     let Ok(text) = std::fs::read_to_string(dir.join("rig").join("plan.json")) else {
         return Ok(Vec::new());
@@ -184,12 +232,11 @@ fn plan_feet(project: &mosim_project::Project, character: &str, dir: &Path) -> R
         let spec = mosim_engine::anim_build::HandleSpec {
             joint: foot.clone(),
             chain: vec![thigh.to_owned(), shin.to_owned()],
-            pin: true,
             ..Default::default()
         };
         mosim_engine::anim_build::add_handle(project, character, &handle, &spec)?;
         out.push(format!(
-            "  foot handle {handle} on {foot} (bends {thigh}, {shin}), pinned"
+            "  foot handle {handle} on {foot} (bends {thigh}, {shin}), free until a pose pins it"
         ));
     }
     Ok(out)

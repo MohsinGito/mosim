@@ -6,8 +6,8 @@ import { usePlanBoard } from "./state";
 
 /**
  * A board on its own canvas, the whole canvas being the board: the Design board, a design
- * part's, a session's. It keeps what's on it in view until the user pans or zooms, and opens
- * where the user left it.
+ * part's, a session's. It opens showing everything and keeps it in view until the user pans or
+ * zooms.
  * `width` is where its items start out (it grows with what's put on it); `refitOn` brings
  * everything back into view each time it changes (the dock going full screen).
  */

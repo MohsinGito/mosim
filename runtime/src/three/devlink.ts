@@ -453,19 +453,19 @@ export function connect(m: MosimThree): Link | undefined {
   // The Scene view of a Scenario (`edit=1`): the game runs the Scenario, is given a moment to
   // finish what it shows, then holds still so its objects can be selected and edited. Picking
   // another Scenario loads a fresh page on it (Scene view changes the page's `?scenario=`).
-  if (m.runtime.mode.edit) {
-    const first = m.runtime.mode.scenario;
-    if (first)
-      void m.runtime.ready
-        .then(() => new Promise<void>((r) => setTimeout(r, SETTLE_MS)))
-        .then(() => {
-          sendShot(m, link, first);
-          shown = first;
-          m.loop.pause();
-          sendStatus();
-          sendTree();
-        });
-  }
+  // Play's Game view opens each Scenario on a fresh page too: it sends the picture and runs on.
+  const first = m.runtime.mode.scenario;
+  if (first)
+    void m.runtime.ready
+      .then(() => new Promise<void>((r) => setTimeout(r, SETTLE_MS)))
+      .then(() => {
+        sendShot(m, link, first);
+        if (!m.runtime.mode.edit) return;
+        shown = first;
+        m.loop.pause();
+        sendStatus();
+        sendTree();
+      });
   sendTree();
   return link;
 }

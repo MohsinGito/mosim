@@ -12,11 +12,13 @@ import type { FileVersions } from "@/generated/FileVersions";
 import type { SceneMaster } from "@/generated/SceneMaster";
 import {
   Button,
+  ContextMenu,
   confirmDelete,
   EmptyState,
   IconButton,
   Input,
   Menu,
+  type MenuItem,
   NumberField,
   SearchInput,
   Select,
@@ -24,24 +26,17 @@ import {
   VirtualList,
 } from "@/kit";
 import {
-  ArrowDown,
-  ArrowUp,
-  BringToFrontIcon,
-  CropFrameIcon,
+  Copy,
   Eye,
   EyeOff,
-  FlipHorizontal,
   LassoIcon,
   Lock,
   MoreHorizontal,
+  Pencil,
   Plus,
-  Redo2,
-  RotateCcw,
   RotateCw,
-  SendToBackIcon,
   Sparkles,
   Trash2,
-  Undo2,
   X,
 } from "@/kit/icons";
 import { fileUrl } from "@/lib/core";
@@ -55,19 +50,24 @@ import {
   CanvasViewport,
   typing,
 } from "../../shared/canvas/CanvasViewport";
-import { useDraft } from "../drafts";
+import { useDraft, usePending } from "../drafts";
 import { useWornOutfit } from "../outfits/worn";
 import { useBodyDraft } from "../rig/useBody";
 import { SceneInspector } from "./SceneInspector";
 import {
   type BrushSettings,
+  type BrushTool,
+  isBrush,
+  MAX_BRUSH,
   type PaintTool as Mode,
   type PaintControl,
   ScenePaint,
 } from "./ScenePaint";
+import { SceneTools, ToolPalette } from "./SceneTools";
 import {
   type Change,
   canvasView,
+  duplicatePieces,
   editInOutfit,
   editOnCanvas,
   flippedUpsideDown,
@@ -79,6 +79,7 @@ import {
   partName,
   pieceRect,
   piecesIn,
+  renamePiece,
   reorder,
   type Scene,
   type ScenePiece,
@@ -92,13 +93,14 @@ type Reference = "grey" | "colour" | "off";
 
 /** Brush settings and colours, kept while Mosim is open. */
 const paintKept: {
-  brushes: Record<"draw" | "erase", BrushSettings>;
+  brushes: Record<BrushTool, BrushSettings>;
   color: string;
   swatches: string[];
 } = {
   brushes: {
     draw: { size: 12, hardness: 80, opacity: 100 },
     erase: { size: 24, hardness: 80, opacity: 100 },
+    restore: { size: 24, hardness: 80, opacity: 100 },
   },
   color: "#1a1a1a",
   // A starting set of paint colours (picture data, not interface colours).
@@ -142,7 +144,6 @@ function unversioned(src: string): string {
   return u.href;
 }
 
-const sep = <span className="mx-0.5 h-5 w-px shrink-0 bg-line" />;
 const float = "rounded-[var(--radius-card)] border border-line-2 bg-surface p-1 shadow-float";
 
 /**
@@ -319,11 +320,11 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
   const control = useRef<PaintControl | null>(null);
   /** How many steps the open picture can take back and redo. */
   const [history, setHistory] = useState<[number, number]>([0, 0]);
-  /** The brush's and the eraser's settings, kept between layers and visits. */
+  /** Each brush tool's settings, kept between layers and visits. */
   const [brushes, setBrushes] = useState(paintKept.brushes);
   const [color, setColorRaw] = useState(paintKept.color);
   const [swatches, setSwatches] = useState(paintKept.swatches);
-  const setBrush = (t: "draw" | "erase", change: Partial<BrushSettings>) =>
+  const setBrush = (t: BrushTool, change: Partial<BrushSettings>) =>
     setBrushes((b) => {
       const next = { ...b, [t]: { ...b[t], ...change } };
       paintKept.brushes = next;
@@ -365,8 +366,22 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
   const byName = useMemo(() => new Map(scene.pieces.map((p) => [p.name, p])), [scene.pieces]);
   const first = selected[0] ? byName.get(selected[0]) : undefined;
   const firstSize = first?.image ? natural[first.image] : undefined;
-  // Mod+Z: the scene, while no picture tool is open (the picture editor has its own).
-  useUndoKeys(h, !mode);
+  // Mod+Z and the top bar's undo: the open picture's strokes first, then the scene.
+  useUndoKeys(
+    mode
+      ? {
+          undo: () => (history[0] ? control.current?.undo() : h.undo()),
+          redo: () => (history[1] ? control.current?.redo() : h.redo()),
+          canUndo: history[0] > 0 || h.canUndo,
+          canRedo: history[1] > 0 || h.canRedo,
+        }
+      : h,
+  );
+  // Strokes not kept yet count as unsaved: Save (top right) keeps the picture first.
+  usePending(
+    `${project}/${id}/picture`,
+    mode && history[0] > 0 ? () => control.current?.done() ?? Promise.resolve() : null,
+  );
 
   // Selection follows the pieces that still exist.
   useEffect(() => {
@@ -466,6 +481,34 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
     setSelected([]);
   };
 
+  /** The joint the rig has a piece on (it guesses from the name when the scene doesn't say). */
+  const rigJoint = (name: string) => body?.pieces.find((b) => b.name === name)?.joint;
+
+  /** Copies the selected layers, each just in front of its original, and picks the copies. */
+  const duplicateSelected = () => {
+    if (!selected.length) return;
+    let added: string[] = [];
+    edit((s) => {
+      // Names of every outfit's layers count, not just the ones shown.
+      const taken = present.current.pieces.map((p) => p.name);
+      const r = duplicatePieces(s, selected, rigJoint, taken);
+      added = r.added;
+      return r.scene;
+    });
+    setSelected(added);
+  };
+
+  /** Renames a layer everywhere the scene names it (every canvas and outfit). */
+  const renameLayer = (from: string, typed: string) => {
+    const to = partName(
+      typed,
+      present.current.pieces.map((p) => p.name).filter((n) => n !== from),
+    );
+    if (to === from) return;
+    h.record((s) => renamePiece(s, from, to, rigJoint(from)));
+    setSelected((sel) => sel.map((n) => (n === from ? to : n)));
+  };
+
   const nudge = (dx: number, dy: number) =>
     eachSelected((p) => (isPlaced(p) ? { x: p.x + dx, y: p.y + dy } : {}));
 
@@ -536,8 +579,7 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
 
   /** Keeps the open picture (as Enter does), back to moving layers. */
   const finishEdit = async () => {
-    if (control.current) await control.current.done();
-    else endMode();
+    if (!control.current || (await control.current.done())) endMode();
   };
 
   /** Picks layers; an open picture is kept first. */
@@ -558,7 +600,7 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
         y: r2((p.y ?? 0) + shift[1]),
       }),
     );
-    endMode();
+    setHistory([0, 0]);
   };
 
   // ── keys ─────────────────────────────────────────────────────────────────
@@ -568,31 +610,27 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
       const k = e.key.toLowerCase();
       const mod = e.metaKey || e.ctrlKey;
       if (mode) {
-        // While a picture is open: Enter keeps, Esc drops, Mod+Z takes back a step.
-        const painting = mode === "draw" || mode === "erase";
-        if (k === "enter") void finishEdit();
-        else if (k === "escape") control.current?.cancel();
-        else if (mod && k === "z") {
-          if (e.shiftKey) control.current?.redo();
-          else control.current?.undo();
-        } else if (mod && k === "y") control.current?.redo();
-        else if (mod || e.altKey) return;
-        else if (painting && (k === "[" || k === "]")) {
+        // While a picture is open: Enter, Esc and V keep it and go back to moving layers.
+        if (mod || e.altKey) return;
+        if (k === "enter" || k === "escape" || k === "v") void finishEdit();
+        else if (isBrush(mode) && (k === "[" || k === "]")) {
           // Like Photoshop: [ and ] make the brush smaller and bigger.
-          const t = mode;
-          const now = brushes[t].size;
+          const now = brushes[mode].size;
           const by = Math.max(1, Math.round(now * 0.15));
-          setBrush(t, { size: Math.max(1, Math.min(300, now + (k === "]" ? by : -by))) });
+          setBrush(mode, { size: Math.max(1, Math.min(MAX_BRUSH, now + (k === "]" ? by : -by))) });
         } else if (k === "t") startMode("cut");
         else if (k === "c") startMode("crop");
         else if (k === "b") startMode("draw");
         else if (k === "e") startMode("erase");
+        else if (k === "r") startMode("restore");
         else return;
         e.preventDefault();
         return;
       }
       if (mod && k === "a") {
         setSelected(scene.pieces.map((p) => p.name));
+      } else if (mod && (k === "d" || k === "j") && selected.length) {
+        duplicateSelected();
       } else if (e.altKey && !mod && (e.code === "BracketLeft" || e.code === "BracketRight")) {
         // Like Photoshop: Alt+] picks the layer in front, Alt+[ the one behind.
         const n = scene.pieces.length;
@@ -629,6 +667,7 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
       else if (k === "c" && first && !first.locked) startMode("crop");
       else if (k === "b" && first && !first.locked) startMode("draw");
       else if (k === "e" && first && !first.locked) startMode("erase");
+      else if (k === "r" && first && !first.locked) startMode("restore");
       else return;
       e.preventDefault();
     };
@@ -781,65 +820,88 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
         onMove={(name, to) => edit((s) => reorder(s, name, to))}
         onAdd={(name) => void addPart(name)}
         onRemove={removeSelected}
+        onDuplicate={duplicateSelected}
+        onRename={renameLayer}
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <PoseStrip>
-          <PoseTabs
-            main={url(server.reference ?? "master.png")}
-            masters={doc.masters ?? []}
-            url={url}
-            canvas={onCanvas}
-            onCanvas={(name) => {
-              setCanvasName(name);
-            }}
-            onAsk={(what) => void runJob(masterJob(id, what))}
-            onRemove={(name) => {
-              if (onCanvas === name) setCanvasName(null);
-              edit((s) => ({
-                ...s,
-                masters: (s.masters ?? []).filter((m) => m.name !== name),
-              }));
-            }}
-          />
-          <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
-            <OutfitSwitch
-              outfits={outfits}
-              outfit={outfit}
-              onWear={(o) => {
-                setWorn(o);
-                choose([]);
+          {mode ? (
+            <SceneTools
+              tool={mode}
+              brush={brushes[isBrush(mode) ? mode : "draw"]}
+              color={color}
+              swatches={swatches}
+              onBrush={(change) => {
+                if (isBrush(mode)) setBrush(mode, change);
               }}
-              onAdd={addOutfit}
-              onRemove={removeOutfit}
+              onColor={setColor}
+              onApply={() => void finishEdit()}
             />
-            <span className="mx-1 h-4 w-px bg-line" />
-            <CanvasSize size={size} onChange={(canvas) => edit((s) => ({ ...s, canvas }))} />
-            <span className="mx-1 h-4 w-px bg-line" />
-            <Button size="sm" variant="ghost" icon={LassoIcon} onClick={() => void addPart("part")}>
-              Cut new layer
-            </Button>
-            <span className="h-4 w-px bg-line" />
-            <Select
-              size="sm"
-              label="Canvas background"
-              value={backdrop}
-              onChange={setBackdrop}
-              className="border-transparent bg-transparent shadow-none"
-              options={BACKDROPS.map((b) => ({
-                value: b.value,
-                label: (
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      aria-hidden
-                      className={cn("size-3 rounded-full border border-line-2", b.className)}
-                    />
-                    {b.label}
-                  </span>
-                ),
-              }))}
-            />
-          </div>
+          ) : (
+            <>
+              <PoseTabs
+                main={url(server.reference ?? "master.png")}
+                masters={doc.masters ?? []}
+                url={url}
+                canvas={onCanvas}
+                onCanvas={(name) => {
+                  setCanvasName(name);
+                }}
+                onAsk={(what) => void runJob(masterJob(id, what))}
+                onRemove={(name) => {
+                  if (onCanvas === name) setCanvasName(null);
+                  edit((s) => ({
+                    ...s,
+                    masters: (s.masters ?? []).filter((m) => m.name !== name),
+                  }));
+                }}
+              />
+              <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
+                <OutfitSwitch
+                  outfits={outfits}
+                  outfit={outfit}
+                  onWear={(o) => {
+                    setWorn(o);
+                    choose([]);
+                  }}
+                  onAdd={addOutfit}
+                  onRemove={removeOutfit}
+                />
+                <span className="mx-1 h-4 w-px bg-line" />
+                <CanvasSize size={size} onChange={(canvas) => edit((s) => ({ ...s, canvas }))} />
+                <span className="mx-1 h-4 w-px bg-line" />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={LassoIcon}
+                  onClick={() => void addPart("part")}
+                >
+                  Cut new layer
+                </Button>
+                <span className="h-4 w-px bg-line" />
+                <Select
+                  size="sm"
+                  label="Canvas background"
+                  value={backdrop}
+                  onChange={setBackdrop}
+                  className="border-transparent bg-transparent shadow-none"
+                  options={BACKDROPS.map((b) => ({
+                    value: b.value,
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          aria-hidden
+                          className={cn("size-3 rounded-full border border-line-2", b.className)}
+                        />
+                        {b.label}
+                      </span>
+                    ),
+                  }))}
+                />
+              </div>
+            </>
+          )}
         </PoseStrip>
         <CanvasViewport
           label="Scene canvas"
@@ -849,17 +911,34 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
             if (!mode) setSelected([]);
           }}
           overlay={<Commentable surface={commentOn} />}
-          bar={
-            mode ? (
-              <EditBar
-                tool={mode}
-                history={history}
-                onUndo={() => control.current?.undo()}
-                onRedo={() => control.current?.redo()}
-                onCancel={endMode}
-                onDone={() => void finishEdit()}
-              />
-            ) : undefined
+          palette={
+            <ToolPalette
+              tool={mode}
+              canEdit={Boolean(
+                first && isPlaced(first) && firstSize && !first.locked && selected.length === 1,
+              )}
+              layer={
+                first && isPlaced(first)
+                  ? {
+                      locked: first.locked === true,
+                      mirrored: first.flip === true,
+                      onTurn: turn,
+                      onMirror: () => eachSelected((p) => ({ flip: p.flip ? undefined : true })),
+                      onFlip: () => eachSelected(flippedUpsideDown),
+                      onStep: (by) => edit((s) => step(s, first.name, by)),
+                      canForward: selected.length === 1 && index < count - 1,
+                      canBackward: selected.length === 1 && index > 0,
+                      joints: selected.length === 1 ? (body?.joints.map((j) => j.name) ?? []) : [],
+                      joint: first.joint,
+                      onJoint: (joint) => edit((s) => updatePiece(s, first.name, { joint })),
+                      onRedraw: () => void runJob(sceneJob(id, doc, selected, outfit)),
+                      onRemove: () => void removeSelected(),
+                    }
+                  : null
+              }
+              onTool={startMode}
+              onMove={() => void finishEdit()}
+            />
           }
         >
           {(view) => (
@@ -928,25 +1007,6 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
                 );
               })}
 
-              {!mode && first && isPlaced(first) && firstSize ? (
-                <PieceToolbar
-                  piece={first}
-                  natural={firstSize}
-                  zoom={view.z}
-                  many={selected.length > 1}
-                  index={index}
-                  count={count}
-                  onTurn={turn}
-                  onMirror={() => eachSelected((p) => ({ flip: p.flip ? undefined : true }))}
-                  onFlip={() => eachSelected(flippedUpsideDown)}
-                  onOrder={(to) => edit((s) => reorder(s, first.name, to))}
-                  onChange={(change) => edit((s) => updatePiece(s, first.name, change))}
-                  onRemove={removeSelected}
-                  canEdit={!first.locked && selected.length === 1}
-                  onCrop={() => startMode("crop")}
-                  onCut={() => startMode("cut")}
-                />
-              ) : null}
               {mode && first && isPlaced(first) && firstSize && project ? (
                 <ScenePaint
                   key={`${first.name}:${first.image}`}
@@ -955,15 +1015,16 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
                   piece={first}
                   natural={firstSize}
                   src={src(first.image)}
+                  reference={refUrl}
+                  canvasSize={size}
                   tool={mode}
-                  brush={brushes[mode === "erase" ? "erase" : "draw"]}
+                  brush={brushes[isBrush(mode) ? mode : "draw"]}
                   color={color}
                   zoom={view.z}
                   world={world}
                   control={control}
                   onHistory={(u, r) => setHistory([u, r])}
                   onSaved={(rel, shift) => pictureSaved(first, rel, shift)}
-                  onClose={endMode}
                 />
               ) : null}
             </div>
@@ -971,36 +1032,14 @@ function SceneEditor({ id, anim, scene: server }: { id: string; anim: AnimState;
         </CanvasViewport>
       </div>
 
-      {first || referencePicked ? (
+      {referencePicked ? (
         <SceneInspector
-          piece={first}
-          many={selected.length}
           reference={reference}
-          referencePicked={referencePicked}
           referenceName={onCanvas ?? "main"}
           referenceUrl={refUrl}
           fade={fade}
-          joints={body?.joints.map((j) => j.name) ?? []}
-          pose={onCanvas}
-          url={url}
           onReference={setReference}
           onFade={setFade}
-          onChange={(change) => {
-            if (first) edit((s) => updatePiece(s, first.name, change));
-          }}
-          onRedraw={() => {
-            if (first) void runJob(sceneJob(id, doc, selected, outfit));
-          }}
-          tool={mode}
-          canEdit={Boolean(
-            first && isPlaced(first) && firstSize && !first.locked && selected.length === 1,
-          )}
-          brushes={brushes}
-          color={color}
-          swatches={swatches}
-          onTool={startMode}
-          onBrush={setBrush}
-          onColor={setColor}
           onCutNew={() => void addPart("part")}
         />
       ) : null}
@@ -1037,6 +1076,8 @@ function LayersPanel({
   onMove,
   onAdd,
   onRemove,
+  onDuplicate,
+  onRename,
   referencePicked,
   fade,
   onPickReference,
@@ -1060,6 +1101,8 @@ function LayersPanel({
   /** A new body part, named as typed. */
   onAdd: (name: string) => void;
   onRemove: () => void;
+  onDuplicate: () => void;
+  onRename: (from: string, to: string) => void;
   /** The Reference row is picked (its settings show on the right). */
   referencePicked: boolean;
   /** How strongly the Reference shows, 0–100. */
@@ -1078,6 +1121,8 @@ function LayersPanel({
   /** Where a dragged layer would land: before (in front of) or after the row. */
   const [over, setOver] = useState<{ name: string; after: boolean } | null>(null);
   const [naming, setNaming] = useState<string | null>(null);
+  /** The layer being renamed and what's typed so far. */
+  const [renaming, setRenaming] = useState<{ name: string; text: string } | null>(null);
   /** The last plain or Mod click, where Shift-click ranges start. */
   const anchor = useRef<string | null>(null);
   /** Dragging down the eyes: what they become. */
@@ -1090,6 +1135,24 @@ function LayersPanel({
     if (naming === null) return;
     onAdd(naming);
     setNaming(null);
+  };
+
+  const startRename = (name: string) => setRenaming({ name, text: name.replaceAll("_", " ") });
+  /** Right-click on a layer: it acts on the selection, which the right-click picked. */
+  const rowMenu = (p: ScenePiece): (MenuItem | "separator")[] => [
+    { label: "Duplicate", icon: Copy, shortcut: "Mod+D", onSelect: onDuplicate },
+    {
+      label: "Rename",
+      icon: Pencil,
+      disabled: selected.length > 1,
+      onSelect: () => startRename(p.name),
+    },
+    "separator",
+    { label: "Delete", icon: Trash2, danger: true, shortcut: "Delete", onSelect: onRemove },
+  ];
+  const finishRename = () => {
+    if (renaming?.text.trim()) onRename(renaming.name, renaming.text);
+    setRenaming(null);
   };
 
   const click = (e: React.MouseEvent, name: string) => {
@@ -1190,6 +1253,23 @@ function LayersPanel({
           <Menu
             trigger={<IconButton icon={MoreHorizontal} label="Layer options" />}
             items={[
+              {
+                label: "Duplicate",
+                icon: Copy,
+                shortcut: "Mod+D",
+                disabled: picked.length === 0,
+                onSelect: onDuplicate,
+              },
+              {
+                label: "Rename",
+                icon: Pencil,
+                disabled: picked.length !== 1,
+                onSelect: () => {
+                  const p = picked[0];
+                  if (p) startRename(p.name);
+                },
+              },
+              "separator",
               {
                 label: "Show all layers",
                 icon: Eye,
@@ -1295,104 +1375,121 @@ function LayersPanel({
                   )}
                 />
               ) : null}
-              <div
-                className={cn(
-                  "group flex h-full items-center gap-1 rounded-[var(--radius-card)] pr-1 transition-colors duration-[var(--dur-fast)]",
-                  on ? "bg-selected" : "hover:bg-surface-2",
-                )}
-              >
-                <button
-                  type="button"
-                  aria-label={p.hidden ? `Show ${p.name}` : `Hide ${p.name}`}
-                  title={
-                    p.hidden
-                      ? "Show (H) · Alt-click: show only this"
-                      : "Hide (H) · Alt-click: show only this"
-                  }
-                  onPointerDown={(e) => eyeDown(e, p)}
-                  onPointerEnter={() => eyeEnter(p)}
+              <ContextMenu items={rowMenu(p)}>
+                <div
                   className={cn(
-                    "grid h-full w-7 shrink-0 place-items-center rounded-[var(--radius-control)] transition-colors duration-[var(--dur-fast)] hover:text-fg",
-                    p.hidden ? "text-faint/60" : "text-muted",
+                    "group flex h-full items-center gap-1 rounded-[var(--radius-card)] pr-1 transition-colors duration-[var(--dur-fast)]",
+                    on ? "bg-selected" : "hover:bg-surface-2",
                   )}
                 >
-                  {p.hidden ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  draggable
-                  title={p.name}
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData("text/x-piece", p.name);
-                    setRef(e.dataTransfer, `part:${character}/${p.name}`, p.name);
-                  }}
-                  onDragOver={(e) => {
-                    if (!e.dataTransfer.types.includes("text/x-piece")) return;
-                    e.preventDefault();
-                    const r = e.currentTarget.getBoundingClientRect();
-                    const after = e.clientY > r.top + r.height / 2;
-                    setOver((o) =>
-                      o?.name === p.name && o.after === after ? o : { name: p.name, after },
-                    );
-                  }}
-                  onDragLeave={() => setOver((o) => (o?.name === p.name ? null : o))}
-                  onDragEnd={() => setOver(null)}
-                  onDrop={(e) => {
-                    const name = e.dataTransfer.getData("text/x-piece");
-                    const after = over?.after ?? false;
-                    setOver(null);
-                    const f = at.get(name);
-                    const t = at.get(p.name);
-                    if (!name || name === p.name || f === undefined || t === undefined) return;
-                    // Rows run front first: before a row is in front of it.
-                    onMove(name, (after ? t : t + 1) - (f < t ? 1 : 0));
-                  }}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
-                  onClick={(e) => click(e, p.name)}
-                >
-                  <span
+                  <button
+                    type="button"
+                    aria-label={p.hidden ? `Show ${p.name}` : `Hide ${p.name}`}
+                    title={
+                      p.hidden
+                        ? "Show (H) · Alt-click: show only this"
+                        : "Hide (H) · Alt-click: show only this"
+                    }
+                    onPointerDown={(e) => eyeDown(e, p)}
+                    onPointerEnter={() => eyeEnter(p)}
                     className={cn(
-                      "checker grid size-8 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-small)] border",
-                      on ? "border-accent/60" : "border-line",
-                      p.hidden && "opacity-40",
+                      "grid h-full w-7 shrink-0 place-items-center rounded-[var(--radius-control)] transition-colors duration-[var(--dur-fast)] hover:text-fg",
+                      p.hidden ? "text-faint/60" : "text-muted",
                     )}
                   >
-                    {p.image ? (
-                      <img
-                        src={url(p.image)}
-                        alt=""
-                        draggable={false}
-                        className="max-h-7 max-w-7 object-contain"
-                      />
-                    ) : null}
-                  </span>
-                  <span className="grid min-w-0">
+                    {p.hidden ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    draggable
+                    title={p.name}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("text/x-piece", p.name);
+                      setRef(e.dataTransfer, `part:${character}/${p.name}`, p.name);
+                    }}
+                    onDragOver={(e) => {
+                      if (!e.dataTransfer.types.includes("text/x-piece")) return;
+                      e.preventDefault();
+                      const r = e.currentTarget.getBoundingClientRect();
+                      const after = e.clientY > r.top + r.height / 2;
+                      setOver((o) =>
+                        o?.name === p.name && o.after === after ? o : { name: p.name, after },
+                      );
+                    }}
+                    onDragLeave={() => setOver((o) => (o?.name === p.name ? null : o))}
+                    onDragEnd={() => setOver(null)}
+                    onDrop={(e) => {
+                      const name = e.dataTransfer.getData("text/x-piece");
+                      const after = over?.after ?? false;
+                      setOver(null);
+                      const f = at.get(name);
+                      const t = at.get(p.name);
+                      if (!name || name === p.name || f === undefined || t === undefined) return;
+                      // Rows run front first: before a row is in front of it.
+                      onMove(name, (after ? t : t + 1) - (f < t ? 1 : 0));
+                    }}
+                    className={cn(
+                      "flex min-w-0 items-center gap-2.5 text-left",
+                      renaming?.name !== p.name && "flex-1",
+                    )}
+                    onClick={(e) => click(e, p.name)}
+                    onContextMenu={() => {
+                      if (!on) onSelect([p.name]);
+                    }}
+                    onDoubleClick={() => startRename(p.name)}
+                  >
                     <span
                       className={cn(
-                        "truncate text-sm first-letter:uppercase",
-                        !isPlaced(p) || p.hidden ? "text-faint" : "text-fg",
+                        "checker grid size-8 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-small)] border",
+                        on ? "border-accent/60" : "border-line",
+                        p.hidden && "opacity-40",
                       )}
                     >
-                      {p.name.replaceAll("_", " ")}
+                      {p.image ? (
+                        <img
+                          src={url(p.image)}
+                          alt=""
+                          draggable={false}
+                          className="max-h-7 max-w-7 object-contain"
+                        />
+                      ) : null}
                     </span>
-                    {!isPlaced(p) ? (
-                      <span className="text-2xs text-faint">not drawn</span>
-                    ) : p.joint ? (
-                      <span className="truncate text-2xs text-faint">
-                        on {p.joint.replaceAll("_", " ")}
+                    <span className={cn("grid min-w-0", renaming?.name === p.name && "hidden")}>
+                      <span
+                        className={cn(
+                          "truncate text-sm first-letter:uppercase",
+                          !isPlaced(p) || p.hidden ? "text-faint" : "text-fg",
+                        )}
+                      >
+                        {p.name.replaceAll("_", " ")}
                       </span>
-                    ) : null}
-                  </span>
-                </button>
-                <IconButton
-                  size="sm"
-                  icon={Lock}
-                  label={p.locked ? "Unlock (L)" : "Lock (L)"}
-                  active={p.locked === true}
-                  className={cn(!p.locked && "opacity-0 group-hover:opacity-100")}
-                  onClick={() => onChange([p.name], { locked: p.locked ? undefined : true })}
-                />
-              </div>
+                      {!isPlaced(p) ? (
+                        <span className="text-2xs text-faint">not drawn</span>
+                      ) : p.joint ? (
+                        <span className="truncate text-2xs text-faint">
+                          on {p.joint.replaceAll("_", " ")}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                  {renaming?.name === p.name ? (
+                    <RenameField
+                      value={renaming.text}
+                      onChange={(text) => setRenaming({ name: p.name, text })}
+                      onDone={finishRename}
+                      onCancel={() => setRenaming(null)}
+                    />
+                  ) : null}
+                  <IconButton
+                    size="sm"
+                    icon={Lock}
+                    label={p.locked ? "Unlock (L)" : "Lock (L)"}
+                    active={p.locked === true}
+                    className={cn(!p.locked && "opacity-0 group-hover:opacity-100")}
+                    onClick={() => onChange([p.name], { locked: p.locked ? undefined : true })}
+                  />
+                </div>
+              </ContextMenu>
             </div>
           );
         }}
@@ -1457,6 +1554,53 @@ function LayersPanel({
         </div>
       </div>
     </nav>
+  );
+}
+
+/** The name box over a layer row; Enter or clicking away keeps the name, Esc drops it. */
+function RenameField({
+  value,
+  onChange,
+  onDone,
+  onCancel,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+  onDone: () => void;
+  onCancel: () => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  /** Enter or Esc already ended it (the blur as the box goes doesn't count). */
+  const ended = useRef(false);
+  const end = (fn: () => void) => {
+    if (ended.current) return;
+    ended.current = true;
+    fn();
+  };
+  // Focused after a menu that opened it hands focus back to its button.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      ref.current?.focus();
+      ref.current?.select();
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <Input
+      ref={ref}
+      aria-label="Layer name"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={() => end(onDone)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") end(onDone);
+        else if (e.key === "Escape") end(onCancel);
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      className="h-7 min-w-0 flex-1"
+    />
   );
 }
 
@@ -1730,187 +1874,6 @@ function PoseTabs({
  * The picked layer's controls, floating just above it on the canvas (like Canva), the same size
  * at any zoom.
  */
-function PieceToolbar({
-  piece: p,
-  natural,
-  zoom,
-  many,
-  index,
-  count,
-  onTurn,
-  onMirror,
-  onFlip,
-  onOrder,
-  onChange,
-  onRemove,
-  canEdit,
-  onCrop,
-  onCut,
-}: {
-  piece: ScenePiece & { x: number; y: number };
-  natural: Pt;
-  zoom: number;
-  many: boolean;
-  index: number;
-  count: number;
-  onTurn: (by: number) => void;
-  onMirror: () => void;
-  onFlip: () => void;
-  onOrder: (to: number) => void;
-  onChange: (change: Change<ScenePiece>) => void;
-  onRemove: () => void;
-  /** Whether the picture can be cropped or cut (one unlocked layer). */
-  canEdit: boolean;
-  onCrop: () => void;
-  onCut: () => void;
-}) {
-  const locked = p.locked === true;
-  // The top of the piece's turned box; the bar sits above it, clear of the turn handle.
-  const s = p.scale ?? 1;
-  const r = ((p.rotate ?? 0) * Math.PI) / 180;
-  const half = (Math.abs(natural[0] * Math.sin(r)) + Math.abs(natural[1] * Math.cos(r))) * s * 0.5;
-  return (
-    <div
-      data-float
-      className={cn(float, "absolute z-10 flex cursor-default items-center gap-0.5")}
-      style={{
-        left: p.x,
-        top: p.y - half,
-        transform: `scale(${1 / zoom}) translate(-50%, calc(-100% - 44px))`,
-        transformOrigin: "0 0",
-      }}
-      onPointerDown={(e) => e.stopPropagation()}
-    >
-      <IconButton
-        icon={CropFrameIcon}
-        label="Crop: drag the box's edges"
-        shortcut="C"
-        disabled={!canEdit}
-        onClick={onCrop}
-      />
-      <IconButton
-        icon={LassoIcon}
-        label="Cut: draw around the part to keep"
-        shortcut="T"
-        disabled={!canEdit}
-        onClick={onCut}
-      />
-      {sep}
-      <IconButton
-        icon={RotateCcw}
-        label="Rotate left"
-        disabled={locked}
-        onClick={() => onTurn(-90)}
-      />
-      <IconButton
-        icon={RotateCw}
-        label="Rotate right"
-        disabled={locked}
-        onClick={() => onTurn(90)}
-      />
-      <IconButton
-        icon={FlipHorizontal}
-        label="Mirror"
-        active={p.flip === true}
-        disabled={locked}
-        onClick={onMirror}
-      />
-      <IconButton
-        icon={FlipHorizontal}
-        className="[&_svg]:rotate-90"
-        label="Flip upside down"
-        disabled={locked}
-        onClick={onFlip}
-      />
-      {sep}
-      <IconButton
-        icon={ArrowUp}
-        label="Bring forward"
-        shortcut="]"
-        disabled={many || index >= count - 1}
-        onClick={() => onOrder(index + 1)}
-      />
-      <IconButton
-        icon={ArrowDown}
-        label="Send backward"
-        shortcut="["
-        disabled={many || index <= 0}
-        onClick={() => onOrder(index - 1)}
-      />
-      <IconButton
-        icon={BringToFrontIcon}
-        label="Bring to front"
-        disabled={many || index >= count - 1}
-        onClick={() => onOrder(count - 1)}
-      />
-      <IconButton
-        icon={SendToBackIcon}
-        label="Send to back"
-        disabled={many || index <= 0}
-        onClick={() => onOrder(0)}
-      />
-      {sep}
-      <IconButton
-        icon={Lock}
-        label={locked ? "Unlock" : "Lock"}
-        shortcut="L"
-        active={locked}
-        disabled={many}
-        onClick={() => onChange({ locked: locked ? undefined : true })}
-      />
-      <IconButton icon={Trash2} label="Delete" shortcut="Delete" onClick={onRemove} />
-    </div>
-  );
-}
-
-const EDIT_NAME: Record<Mode, { name: string; hint: string }> = {
-  crop: { name: "Crop", hint: "Drag the edges, corners or middle" },
-  cut: { name: "Cut", hint: "Draw around the part to keep" },
-  draw: { name: "Brush", hint: "Paint on the layer" },
-  erase: { name: "Eraser", hint: "Rub out parts of the layer" },
-};
-
-/** The open picture's bar, under the canvas: what the tool does, undo, redo, cancel and done. */
-function EditBar({
-  tool,
-  history: [undo, redo],
-  onUndo,
-  onRedo,
-  onCancel,
-  onDone,
-}: {
-  tool: Mode;
-  history: [number, number];
-  onUndo: () => void;
-  onRedo: () => void;
-  onCancel: () => void;
-  onDone: () => void;
-}) {
-  const t = EDIT_NAME[tool];
-  return (
-    <div className={cn(float, "flex items-center gap-1 pl-3")}>
-      <span className="text-xs font-medium text-fg">{t.name}</span>
-      <span className="pr-1 text-xs text-faint">{t.hint}</span>
-      {sep}
-      <IconButton icon={Undo2} label="Undo" shortcut="Mod+Z" disabled={!undo} onClick={onUndo} />
-      <IconButton
-        icon={Redo2}
-        label="Redo"
-        shortcut="Mod+Shift+Z"
-        disabled={!redo}
-        onClick={onRedo}
-      />
-      {sep}
-      <Button size="sm" variant="ghost" onClick={onCancel}>
-        Cancel
-      </Button>
-      <Button size="sm" variant="primary" onClick={onDone}>
-        {tool === "crop" ? "Apply" : "Done"}
-      </Button>
-    </div>
-  );
-}
-
 // ── canvas bits ───────────────────────────────────────────────────────────
 
 function Selection({

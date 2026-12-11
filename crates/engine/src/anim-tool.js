@@ -2078,7 +2078,7 @@ function buildBody(body) {
 			const dy = d.at[1] - pd.at[1];
 			x = dx * Math.cos(r) - dy * Math.sin(r);
 			y = dx * Math.sin(r) + dy * Math.cos(r);
-			rotate = d.angle - pd.angle;
+			rotate = j.inherit === "onlyTranslation" || j.inherit === "noRotationOrReflection" ? d.angle : d.angle - pd.angle;
 		}
 		const s = body.stance?.[j.name];
 		if (s) {
@@ -3358,9 +3358,10 @@ var POSE_KEYS = /* @__PURE__ */ new Set([
 	"at",
 	"role",
 	"spacing",
-	"label"
+	"label",
+	"note"
 ]);
-/** A pose's goals (everything but at/role/spacing/label). */
+/** A pose's goals (everything but at/role/spacing/label/note). */
 function goalsOf(pose) {
 	const out = {};
 	for (const [k, v] of Object.entries(pose)) {
@@ -8752,22 +8753,47 @@ function importSpine(req) {
 		base: [],
 		...frame && frame.width > 0 && frame.height > 0 ? { frame } : {}
 	});
-	for (const old of ["parts", (0, node_path.join)("scene", "pieces")]) (0, node_fs.rmSync)((0, node_path.join)(req.dir, old), {
+	const bones = json.bones ?? [];
+	for (const j of conv.body.joints) {
+		const inherit = bones.find((b) => b.name === j.name)?.inherit;
+		if (inherit && inherit !== "normal") j.inherit = inherit;
+	}
+	const bodyPath = (0, node_path.join)(req.dir, "body.json");
+	const before = (0, node_fs.existsSync)(bodyPath) ? readJson(bodyPath) : null;
+	const kept = /* @__PURE__ */ new Map();
+	for (const p of conv.body.pieces) {
+		const old = before?.pieces.find((o) => o.name === p.name);
+		if (!old?.looks) continue;
+		const looks = Object.entries(old.looks).filter(([, img]) => img !== p.image && !img.includes("..") && (0, node_fs.existsSync)((0, node_path.join)(req.dir, img)));
+		if (!looks.length) continue;
+		p.looks = {
+			...p.looks,
+			...Object.fromEntries(looks)
+		};
+		if (old.rules) p.rules = old.rules;
+		for (const [, img] of looks) kept.set(img, (0, node_fs.readFileSync)((0, node_path.join)(req.dir, img)));
+	}
+	for (const old of req.keepScene ? ["parts"] : ["parts", (0, node_path.join)("scene", "pieces")]) (0, node_fs.rmSync)((0, node_path.join)(req.dir, old), {
 		recursive: true,
 		force: true
 	});
+	for (const [img, bytes] of kept) {
+		(0, node_fs.mkdirSync)((0, node_path.dirname)((0, node_path.join)(req.dir, img)), { recursive: true });
+		(0, node_fs.writeFileSync)((0, node_path.join)(req.dir, img), bytes);
+	}
 	(0, node_fs.mkdirSync)((0, node_path.join)(req.dir, "moves"), { recursive: true });
-	(0, node_fs.writeFileSync)((0, node_path.join)(req.dir, "body.json"), JSON.stringify(conv.body, null, 1));
+	(0, node_fs.writeFileSync)(bodyPath, JSON.stringify(conv.body, null, 1));
 	let parts = 0;
 	for (const [rel, bm] of conv.parts()) {
 		const file = (0, node_path.join)(req.dir, rel);
 		if (rel === "master.png" && (0, node_fs.existsSync)(file)) continue;
+		if (req.keepScene && rel.startsWith("scene/")) continue;
 		(0, node_fs.mkdirSync)((0, node_path.dirname)(file), { recursive: true });
 		(0, node_fs.writeFileSync)(file, encodePng(bm, zlib));
 		parts++;
 	}
 	const scenePath = (0, node_path.join)(req.dir, "scene.json");
-	if (conv.scene) {
+	if (conv.scene && !req.keepScene) {
 		const old = (0, node_fs.existsSync)(scenePath) ? readJson(scenePath) : {};
 		const masters = old.masters?.length ? { masters: old.masters } : {};
 		(0, node_fs.writeFileSync)(scenePath, JSON.stringify({

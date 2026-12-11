@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, isAbsolute, join } from "node:path";
 import { deflateSync, gunzipSync, inflateSync } from "node:zlib";
 import { parseAtlas } from "../core/rig/atlas";
-import { type BodyFile, bodyImages, type Template } from "../core/rig/body";
+import { type BodyFile, type BodyJoint, bodyImages, type Template } from "../core/rig/body";
 import { RigConverter } from "../core/rig/convert";
 import { renderGraph } from "../core/rig/graph";
 import { type LagOptions, lagChains } from "../core/rig/lag";
@@ -99,7 +99,7 @@ type Request =
       pairs?: [string, string][];
       out: string;
     })
-  | { op: "import"; dir: string; id: string; spine: string };
+  | { op: "import"; dir: string; id: string; spine: string; keepScene?: boolean };
 
 /** A JSON file, gzipped or not (demo rigs come as `rig.json.gz`). */
 const readJson = <T>(path: string): T =>
@@ -157,7 +157,12 @@ function writePng(path: string, img: Bitmap): number {
  * `scene.json` with `scene/pieces/`, and one move per animation. Moves already in `moves/` that the
  * rig doesn't make stay as they are.
  */
-function importSpine(req: { dir: string; id: string; spine: string }): unknown {
+function importSpine(req: {
+  dir: string;
+  id: string;
+  spine: string;
+  keepScene?: boolean;
+}): unknown {
   const json = readJson<Record<string, unknown>>(join(req.spine, "rig.json"));
   const atlas = parseAtlas(readFileSync(join(req.spine, "rig.atlas"), "utf8"));
   const pages = new Map<string, Bitmap>();
@@ -181,21 +186,49 @@ function importSpine(req: { dir: string; id: string; spine: string }): unknown {
     base: [],
     ...(frame && frame.width > 0 && frame.height > 0 ? { frame } : {}),
   });
-  for (const old of ["parts", join("scene", "pieces")]) {
+  // Joints the plan keeps from turning with their parent (feet that stay flat) stay that way; the
+  // kit's rig has no moves, so nothing was baked around them.
+  const bones = (json.bones ?? []) as { name?: string; inherit?: string }[];
+  for (const j of conv.body.joints) {
+    const inherit = bones.find((b) => b.name === j.name)?.inherit;
+    if (inherit && inherit !== "normal") j.inherit = inherit as NonNullable<BodyJoint["inherit"]>;
+  }
+  // Looks added after the last build (a shut-eye head) stay on pieces that are still there.
+  const bodyPath = join(req.dir, "body.json");
+  const before = existsSync(bodyPath) ? readJson<BodyFile>(bodyPath) : null;
+  const kept = new Map<string, Uint8Array>();
+  for (const p of conv.body.pieces) {
+    const old = before?.pieces.find((o) => o.name === p.name);
+    if (!old?.looks) continue;
+    const looks = Object.entries(old.looks).filter(
+      ([, img]) => img !== p.image && !img.includes("..") && existsSync(join(req.dir, img)),
+    );
+    if (!looks.length) continue;
+    p.looks = { ...p.looks, ...Object.fromEntries(looks) };
+    if (old.rules) p.rules = old.rules;
+    for (const [, img] of looks) kept.set(img, readFileSync(join(req.dir, img)));
+  }
+  // Built from the scene's own pieces: the scene and its pictures stay as they are.
+  for (const old of req.keepScene ? ["parts"] : ["parts", join("scene", "pieces")]) {
     rmSync(join(req.dir, old), { recursive: true, force: true });
   }
+  for (const [img, bytes] of kept) {
+    mkdirSync(dirname(join(req.dir, img)), { recursive: true });
+    writeFileSync(join(req.dir, img), bytes);
+  }
   mkdirSync(join(req.dir, "moves"), { recursive: true });
-  writeFileSync(join(req.dir, "body.json"), JSON.stringify(conv.body, null, 1));
+  writeFileSync(bodyPath, JSON.stringify(conv.body, null, 1));
   let parts = 0;
   for (const [rel, bm] of conv.parts()) {
     const file = join(req.dir, rel);
     if (rel === "master.png" && existsSync(file)) continue;
+    if (req.keepScene && rel.startsWith("scene/")) continue;
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, encodePng(bm, zlib));
     parts++;
   }
   const scenePath = join(req.dir, "scene.json");
-  if (conv.scene) {
+  if (conv.scene && !req.keepScene) {
     const old = existsSync(scenePath)
       ? readJson<{ comments?: unknown[]; masters?: unknown[] }>(scenePath)
       : {};

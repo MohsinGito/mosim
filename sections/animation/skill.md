@@ -92,7 +92,8 @@ by how many frames, picture swaps, and beats (signal, fx, sound).
 
 - `kind`: `loop` (end meets start), `action`, `reaction`. An action starts and ends on the rest pose.
 - A pose lists only what changes: any joint `rotate`, `x`, `y`, `scale`, `look`. Template bodies also take hand
-  and foot goals (`"hand.r": { "to": [x, y], "in": "chest", "pin": true }`). Feet stay planted by default.
+  and foot goals (`"hand.r": { "to": [x, y], "in": "chest", "pin": true }`). Template feet stay planted by default;
+  feet from `mosim rig build` are free until a pose pins them.
 - `spacing` is how the gap into a pose plays: `snap`, `smooth`, `hold`, `linear`.
 - `curves` add small extra motion on top (a late wrist, a shake): joint → `rotate`/`x`/`y` → `[[frame, change]…]`.
   `order: [{ "at": 6, "front": ["arm_r"] }, { "at": 20 }]` brings a part in front for a while. `colors` tint.
@@ -104,6 +105,34 @@ one chart per chain; `--vs <char>/<move>` charts another below, `--pair 2=5` sid
 chain's follow-through as keys), `mosim anim lint` (sliding feet, pops, seams), `mosim rig film <char> <move>`
 (every frame at 1:1 with gif), `mosim rig inventory <demo> <move>` (how much a reference in `~/.mosim/demos/`
 moves, and on which frames).
+
+## What earlier characters taught
+
+Notes from agents who rigged a ram, a lizard, a ghost and a gargoyle here; each cost the user rounds of feedback.
+
+- **Copy a reference's cut before its motion.** Open its parts first (one body, one mane, one face, whole legs?).
+  Good keys can't save a cut that hides half a leg under the body or spreads a beard over three pieces.
+- **Bones for what each part must do.** A body bone in the middle that carries everything, and a legs backbone
+  (front and hind pair roots on it) so the body can move all legs as one. A thigh hangs from the body through a
+  bone. A leg that bends in three places needs three bones, with its picture weighted along all of them so it
+  bends along its length, not at one hinge. A test pose that bends every joint (`mosim anim pose`) shows bad
+  weights and folding chains before any move; the weights themselves are in each piece's mesh in `body.json`
+  (a bow's knot should ride the head alone; only its tassels swing).
+- **Use the art agent's parts as drawn.** If a part is wrong, ask for a redraw of just that part; repainting it
+  yourself dirtied every part. Whole closed limbs come back reliably; legs split into segments didn't. Show the
+  user the stacked parts before building on them.
+- **Read the reference's real keys** (`mosim rig inventory`, `--graph --vs`) instead of guessing timing. Turns copy
+  1:1; distances scale by the art's height. A run reads as a run when it copies the reference's foot paths.
+- **Legs:** lift feet a frame before a one-frame body snap, or the planted legs stretch and whip. Use one way per
+  move (keyed legs, or feet on paths solved every frame), not a switch between them frame by frame. Feet lie flat
+  on the ground only; in the air they tilt with the shin.
+- **Follow-through:** free ends (tassels, a hood point, a tail tip) move because the body moved, a few frames late;
+  parts attached to something ride it. A steady wave on a whole chain reads as a fan blowing. Try `mosim anim lag`
+  and dangles before writing your own.
+- **Props and draw order:** a prop drawn behind the body can't pass in front of it; plan the arm's path around the
+  order, or bring the closed prop in front with `order`.
+- **Look the way the user does:** `mosim show` is what the Animation tab plays. Put our strip beside the
+  reference's, and keep check frames out of the character folder (they grew one to 180 MB).
 
 ## Demo characters
 

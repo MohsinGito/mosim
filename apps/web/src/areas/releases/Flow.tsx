@@ -96,8 +96,8 @@ export function Flow({
     return image && projectId ? artUrl(projectId, image) : null;
   };
   const onBoard = show === "board";
-  // Opens where the user left it, unless it was opened on a task.
-  const canvas = useCanvasView(!onBoard && focus ? undefined : `${release.id}:${show}`);
+  // Opens showing the whole release (or the task it was opened on).
+  const canvas = useCanvasView(`${release.id}:${show}`);
   const plan = usePlanBoard(
     { key: release.id, board: release.plan },
     layout.width,

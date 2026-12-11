@@ -930,6 +930,9 @@ pub struct SessionStartParams {
     /// The item it's about: a dock conversation key, an art request id.
     #[serde(default)]
     pub item: Option<String>,
+    /// The version of the item it makes (the art request's `v<n>` it draws).
+    #[serde(default)]
+    pub version: Option<u32>,
     /// The release task it makes something for from another tab (an `[art]` checklist item).
     #[serde(default, rename = "forTask")]
     #[ts(rename = "forTask")]

@@ -168,8 +168,9 @@ pub(crate) fn call_op(
 
 /// Turns the Spine rig the rig kit built (`rig/spine/` in the character folder) into the
 /// character's files: `body.json`, `parts/`, `scene.json` and one move per animation. Moves the rig
-/// doesn't make stay as they are. Needs no body yet (a new character starts here).
-pub fn import_rig(project: &Project, id: &str) -> Result<Value> {
+/// doesn't make stay as they are. Needs no body yet (a new character starts here). `keep_scene`:
+/// the rig was built from the scene's pieces (`scene_layers`), so the scene stays as it is.
+pub fn import_rig(project: &Project, id: &str, keep_scene: bool) -> Result<Value> {
     let dir = crate::rig::kit::character_dir(project, id)?;
     let spine = dir.join("rig").join("spine");
     if !spine.join("rig.json").is_file() {
@@ -182,6 +183,7 @@ pub fn import_rig(project: &Project, id: &str) -> Result<Value> {
         "dir": dir.to_string_lossy(),
         "id": id,
         "spine": spine.to_string_lossy(),
+        "keepScene": keep_scene,
     }))
     .map_err(|e| Error::Invalid(e.to_string()))?;
     let out = run_node("anim-tool", BUNDLE, &payload, TIMEOUT).map_err(Error::Invalid)?;
@@ -1669,6 +1671,56 @@ pub fn scene_apply(project: &Project, id: &str) -> Result<SceneApplied> {
         removed,
         skipped,
     })
+}
+
+/// The scene's placed pieces, each drawn where it sits on the canvas, into `out/<piece>.png` with
+/// `out/order.json` (back to front), so `mosim rig build` starts from the latest scene. Empty (and
+/// `out` gone) when the character has no placed scene pieces.
+pub fn scene_layers(project: &Project, id: &str, out: &Path) -> Result<Vec<String>> {
+    let _ = std::fs::remove_dir_all(out);
+    if !crate::scene::path(project, id).is_file() {
+        return Ok(Vec::new());
+    }
+    let w = scene_work(project, id)?;
+    let mut order = Vec::new();
+    for p in &w.scene.pieces {
+        let Some((image, t)) = scene_picture(&w, &p.name, None) else {
+            continue;
+        };
+        let img = read_png(&w.dir.join(&image))?;
+        let path = out.join(format!("{}.png", p.name));
+        write_picture(&path, &crate::rig::scene::render_piece(w.size, &img, &t))?;
+        order.push(p.name.clone());
+    }
+    if !order.is_empty() {
+        mosim_project::fsutil::write_atomic(
+            &out.join("order.json"),
+            mosim_project::fsutil::format_json(&json!({ "order": order })).as_bytes(),
+        )?;
+    }
+    Ok(order)
+}
+
+/// After `mosim rig build` made the parts from the scene (`scene_layers`): the scene's pieces
+/// count as applied (their parts are the build's meshes, drawn from those same pictures), then the
+/// scene is applied for the rest (outfit looks, piece joints and order).
+pub fn scene_rebuilt(project: &Project, id: &str) -> Result<SceneApplied> {
+    let w = scene_work(project, id)?;
+    let mut done = Map::new();
+    for p in &w.scene.pieces {
+        if let Some(key) = scene_picture(&w, &p.name, None)
+            .and_then(|(image, t)| scene_key(&w.dir, &image, &t, w.size))
+        {
+            done.insert(p.name.clone(), json!(key));
+        }
+    }
+    let rdir = render_dir(project, id);
+    ensure_dir(&rdir)?;
+    mosim_project::fsutil::write_atomic(
+        &rdir.join("scene-applied.json"),
+        mosim_project::fsutil::format_json(&Value::Object(done)).as_bytes(),
+    )?;
+    scene_apply(project, id)
 }
 
 /// The stack check (`.mosim/local/anim/<id>/assemble.png`). Runs in the Rust builder.

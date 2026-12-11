@@ -43,6 +43,8 @@ pub struct SessionSpec {
     pub title: Option<String>,
     pub task: Option<String>,
     pub item: Option<String>,
+    /// The version of the item it makes (see `SessionRecord::version`).
+    pub version: Option<u32>,
     /// The release task it makes something for from another tab (see `SessionRecord::for_task`).
     pub for_task: Option<String>,
     pub parent: Option<String>,
@@ -837,6 +839,7 @@ impl Daemon {
                 .unwrap_or_else(|| first_line(&spec.request.task)),
             task: spec.task.clone(),
             item: spec.item.clone(),
+            version: spec.version,
             for_task: spec.for_task.clone(),
             targets: spec.request.targets.clone(),
             status: SessionStatus::Running,
@@ -1917,6 +1920,7 @@ impl Daemon {
             title: Some(record.title.clone()),
             task: record.task.clone(),
             item: record.item.clone(),
+            version: record.version,
             for_task: record.for_task.clone(),
             parent: Some(record.id.clone()),
             spawned_by: record.spawned_by.clone(),
@@ -2182,6 +2186,7 @@ impl Daemon {
                 title: params.title,
                 task: params.task,
                 item: params.item,
+                version: params.version,
                 for_task: params.for_task,
                 parent: params.parent,
                 spawned_by: params.spawned_by,

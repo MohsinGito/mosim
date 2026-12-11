@@ -24,6 +24,10 @@ task: string | null,
  */
 item: string | null, 
 /**
+ * The version of the item it makes (the art request's `v<n>` it draws).
+ */
+version: number | null, 
+/**
  * The release task it makes something for from another tab (an `[art]` checklist item).
  * Unlike `task`, the Board never runs, resumes or reviews it; its spend counts toward the task.
  */

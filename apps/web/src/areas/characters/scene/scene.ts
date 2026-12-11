@@ -273,6 +273,57 @@ export function reorder(scene: Scene, name: string, to: number): Scene {
   return { ...scene, pieces };
 }
 
+/**
+ * Copies of the named pieces, each just in front of its original, named `<name>_copy` (then
+ * `_copy_2`…, not in `taken`, which defaults to the scene's own names). `joint` gives a piece's
+ * joint when the scene doesn't set it, so the copy moves with the same one. Returns the scene and
+ * the copies' names.
+ */
+export function duplicatePieces(
+  scene: Scene,
+  names: string[],
+  joint: (name: string) => string | undefined = () => undefined,
+  taken: string[] = scene.pieces.map((p) => p.name),
+): { scene: Scene; added: string[] } {
+  taken = [...taken];
+  const added: string[] = [];
+  const pieces: ScenePiece[] = [];
+  for (const p of scene.pieces) {
+    pieces.push(p);
+    if (!names.includes(p.name)) continue;
+    const name = partName(`${p.name}_copy`, taken);
+    taken.push(name);
+    added.push(name);
+    pieces.push(withChange({ ...p, name }, { joint: p.joint ?? joint(p.name) }));
+  }
+  return { scene: { ...scene, pieces }, added };
+}
+
+/**
+ * Renames a piece everywhere the scene names it: the piece, each master's arrangement, each
+ * outfit's look and the comments on it. `joint` keeps the joint it moved with (the rig guesses
+ * from the name when the scene doesn't set it).
+ */
+export function renamePiece(scene: Scene, from: string, to: string, joint?: string): Scene {
+  const key = <T>(m: Partial<Record<string, T>> | undefined) =>
+    m && from in m
+      ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k === from ? to : k, v]))
+      : m;
+  return withChange(
+    {
+      ...scene,
+      pieces: scene.pieces.map((p) =>
+        p.name === from ? withChange({ ...p, name: to }, { joint: p.joint ?? joint }) : p,
+      ),
+      comments: scene.comments.map((c) => (c.piece === from ? { ...c, piece: to } : c)),
+    },
+    {
+      masters: scene.masters?.map((m) => withChange(m, { pieces: key(m.pieces) })),
+      outfits: scene.outfits?.map((o) => withChange(o, { looks: key(o.looks) })),
+    },
+  );
+}
+
 /** One step toward the front (+1) or the back (-1). */
 export function step(scene: Scene, name: string, by: 1 | -1): Scene {
   const at = scene.pieces.findIndex((p) => p.name === name);

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useNewAreas } from "@/news";
 import { type AreaId, useApp } from "@/stores/app";
 import { type AreaDef, preloadArea, SHOWN_AREAS } from "./areas";
+import { useGameTabs } from "./gameTabs";
 
 /** Mosim's fixed sections of the rail. `top` has no label. The game's own tabs follow them. */
 const GROUPS: { id: AreaDef["group"]; label?: string }[] = [
@@ -129,7 +130,7 @@ function GroupHeader({
 /**
  * The labelled rail on the left: Mosim's fixed tools (Play, Code, Build, then Plan and Make), then
  * the game's own tabs under the headings its `.mosim/tabs.json` gives them (one "Grow" heading
- * until it says otherwise). Agents and Settings (`system`) are reached by shortcut or the palette. Sections fold.
+ * until it says otherwise). Agents and Settings (`system`) live in the header's right end. Sections fold.
  */
 export function ActivityBar({
   badges,
@@ -139,6 +140,7 @@ export function ActivityBar({
   dots?: Partial<Record<string, boolean>>;
 }) {
   const active = useApp((s) => s.route.area);
+  const activeSection = useApp((s) => (s.route.area === "section" ? s.route.path[0] : undefined));
   const go = useApp((s) => s.navigate);
   // Any entry, the current one too, leaves a full-screen dock.
   const navigate: typeof go = (...args) => {
@@ -147,6 +149,7 @@ export function ActivityBar({
   };
   const { collapsed, toggle } = useCollapsed();
   const iconsOnly = useApp((s) => s.railCollapsed);
+  const gameTabs = useGameTabs();
   const news = useNewAreas();
   const shown = SHOWN_AREAS;
   // ⌘1–9 follow the rail's order (`hotkeys.ts`).
@@ -174,6 +177,35 @@ export function ActivityBar({
       id: g.id as string,
       label: g.label,
       entries: shown.filter((a) => a.group === g.id).map(item),
+    })),
+    ...gameTabs.map((g) => ({
+      id: `game:${g.name}`,
+      label: g.name || undefined,
+      entries: g.tabs.map((t) =>
+        t.area ? (
+          <RailItem
+            key={t.id}
+            icon={t.icon}
+            label={t.label}
+            active={active === t.area}
+            count={badges[t.area] ?? 0}
+            dot={dots[t.area] || news[t.area] || false}
+            iconOnly={iconsOnly}
+            onClick={() => navigate(t.area as AreaId)}
+            onPreload={() => preloadArea(t.area as AreaId)}
+          />
+        ) : (
+          <RailItem
+            key={t.id}
+            icon={t.icon}
+            label={t.label}
+            active={active === "section" && activeSection === t.id}
+            iconOnly={iconsOnly}
+            onClick={() => navigate("section", [t.id])}
+            onPreload={() => preloadArea("section")}
+          />
+        ),
+      ),
     })),
   ].filter((g) => g.entries.length > 0);
 

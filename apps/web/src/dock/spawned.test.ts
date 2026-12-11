@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ArtRequest } from "@/generated/ArtRequest";
 import type { SessionRecord } from "@/generated/SessionRecord";
-import { helperPictures, helperState, helpersOf, helperVersion } from "./spawned";
+import { helperPictures, helperState, helpersOf } from "./spawned";
 
 const s = (o: Partial<SessionRecord>): SessionRecord =>
   ({
@@ -35,13 +35,8 @@ describe("helpersOf", () => {
 });
 
 describe("helper pictures", () => {
-  it("reads the version from the task and shows that version's images", () => {
-    const h = s({
-      id: "gem",
-      item: "icons/gem",
-      task: "Draw art request `icons/gem` v2: Gem. Save the images to `.mosim/art/icons/gem/results/v2/` (PNG)",
-    });
-    expect(helperVersion(h)).toBe(2);
+  it("shows only the images of the version each helper draws", () => {
+    const h = s({ id: "gem", item: "icons/gem", version: 2 });
     const arts = [
       art("icons/gem", [
         [3, ["c.png"]],

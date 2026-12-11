@@ -2,6 +2,7 @@ import type { FeelKnobs, Json, JsonObject, PatchOp } from "@mosim/runtime";
 import { readKnobs } from "@mosim/runtime";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { dragRef } from "@/data/attach";
 import { rpc } from "@/data/core";
 import { useConfigs, useContent, useKit, useProjectId } from "@/data/project";
 import type { Scenario } from "@/generated/Scenario";
@@ -299,6 +300,7 @@ function ScenarioPanel({
               <button
                 key={m}
                 type="button"
+                {...dragRef(`moment:${m}`, m)}
                 onClick={() => setPick(`moment:${m}`)}
                 className="flex h-7 items-center gap-1 rounded-full border border-line-2 bg-surface pr-2 pl-3 text-xs text-muted hover:bg-surface-2 hover:text-fg"
               >
@@ -353,6 +355,7 @@ function Beats({
           <button
             key={b.id}
             type="button"
+            {...dragRef(`scenario:${b.id}`, scenarioName(b))}
             onClick={() => onPick(b.id)}
             title={on ? "Play it again" : `Jump to ${scenarioName(b)}`}
             className={cn(

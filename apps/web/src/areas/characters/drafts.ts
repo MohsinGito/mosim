@@ -16,8 +16,14 @@ interface Draft {
   write: (value: unknown) => Promise<unknown>;
 }
 
-const useDrafts = create<{ drafts: Record<string, Draft>; saving: boolean }>(() => ({
+const useDrafts = create<{
+  drafts: Record<string, Draft>;
+  /** Work not in a draft yet (a picture being painted), by key: Save keeps it first. */
+  pending: Record<string, () => Promise<unknown>>;
+  saving: boolean;
+}>(() => ({
   drafts: {},
+  pending: {},
   saving: false,
 }));
 
@@ -118,10 +124,33 @@ async function saveDraft(key: string) {
   update(key, (x) => ({ ...x, synced: value }));
 }
 
+/**
+ * Work that isn't in a draft yet, under `key` (`project/character/...`): while `keep` is set it
+ * counts as unsaved, and Save runs it before writing the files.
+ */
+export function usePending(key: string, keep: (() => Promise<unknown>) | null) {
+  const ref = useRef(keep);
+  ref.current = keep;
+  const on = keep !== null;
+  useEffect(() => {
+    if (!on) return;
+    useDrafts.setState((s) => ({
+      pending: { ...s.pending, [key]: async () => ref.current?.() },
+    }));
+    return () =>
+      useDrafts.setState((s) => {
+        const { [key]: _, ...rest } = s.pending;
+        return { pending: rest };
+      });
+  }, [key, on]);
+}
+
 /** Whether any file of the character (`project/character`) has unsaved edits. */
 export function useUnsaved(prefix: string) {
-  return useDrafts((s) =>
-    Object.entries(s.drafts).some(([k, d]) => k.startsWith(`${prefix}/`) && dirty(d)),
+  return useDrafts(
+    (s) =>
+      Object.keys(s.pending).some((k) => k.startsWith(`${prefix}/`)) ||
+      Object.entries(s.drafts).some(([k, d]) => k.startsWith(`${prefix}/`) && dirty(d)),
   );
 }
 
@@ -132,6 +161,14 @@ export async function saveAll(prefix: string) {
   if (useDrafts.getState().saving) return;
   useDrafts.setState({ saving: true });
   try {
+    for (const [k, keep] of Object.entries(useDrafts.getState().pending)) {
+      if (!k.startsWith(`${prefix}/`)) continue;
+      try {
+        await keep();
+      } catch (e) {
+        toast.error((e as Error).message);
+      }
+    }
     const keys = Object.keys(useDrafts.getState().drafts).filter((k) => k.startsWith(`${prefix}/`));
     for (const k of keys) {
       try {

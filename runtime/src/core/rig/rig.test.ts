@@ -358,6 +358,36 @@ describe("body, solver and moves", () => {
     expect(built.rig.joints[knee]?.rotate).not.toBeCloseTo(drawn.rig.joints[knee]?.rotate ?? 0);
   });
 
+  it("a foot that ignores its parent's turn rests at its drawn angle and stays there", () => {
+    const body: BodyFile = {
+      template: "quadruped",
+      canvas: [400, 400],
+      origin: [200, 400],
+      joints: [
+        { name: "hip", at: [200, 200], tip: [260, 300] },
+        { name: "shin", parent: "hip", at: [260, 300], tip: [240, 380] },
+        {
+          name: "foot",
+          parent: "shin",
+          at: [240, 380],
+          tip: [300, 380],
+          inherit: "noRotationOrReflection",
+        },
+      ],
+      pieces: [],
+    };
+    const built = buildBody(body);
+    const rig = new Rig(built.rig);
+    const foot = built.joint("foot");
+    const shin = built.joint("shin");
+    rig.pose();
+    rig.update(0, "off");
+    expect(rig.angle(foot)).toBeCloseTo(0, 3);
+    rig.local[shin * 7 + 2] = (rig.local[shin * 7 + 2] ?? 0) + 40;
+    rig.update(0, "off");
+    expect(rig.angle(foot)).toBeCloseTo(0, 3);
+  });
+
   it("solves goals: hands reach, pinned feet stay, far hands drag the chest", () => {
     const built = buildBody(plainBody());
     const poser = new Poser(built, t);

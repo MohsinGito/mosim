@@ -615,15 +615,17 @@ pub fn tidy(board: &Board) -> BTreeMap<String, Spot> {
     if roots.is_empty() {
         return out;
     }
-    // The board starts where it did.
-    let x0 = roots
-        .iter()
-        .map(|&r| layout.nodes[r].saved.x)
-        .fold(f64::MAX, f64::min);
-    let y0 = roots
-        .iter()
-        .map(|&r| layout.nodes[r].saved.y)
-        .fold(f64::MAX, f64::min);
+    // The board starts where its placed items did: an unplaced item's spot above them only gives
+    // it its turn in reading order (counting it moved the whole board up on every tidy).
+    let corner = |f: fn(&Rect) -> f64| {
+        roots
+            .iter()
+            .filter(|&&r| shown[r].at.is_some())
+            .map(|&r| f(&layout.nodes[r].saved))
+            .reduce(f64::min)
+            .unwrap_or(0.0)
+    };
+    let (x0, y0) = (corner(|r| r.x), corner(|r| r.y));
     for (r, x, y) in layout.arrange(&roots).at {
         layout.place(r, x0 + x, y0 + y, &mut out);
     }
@@ -714,6 +716,18 @@ mod tests {
         assert!((long.y - beside.y).abs() < 1.0 && long.x < beside.x);
         assert!(below.y > long.y + long.h);
         assert!(outside.x > group.x + group.w);
+    }
+
+    #[test]
+    fn unplaced_items_do_not_move_the_board() {
+        let mut new = item("new", "image", [0.0, 0.0], [300.0, 900.0]);
+        new.at = None;
+        let board = Board {
+            items: vec![item("a", "note", [100.0, 200.0], [180.0, 80.0]), new],
+            ..Board::default()
+        };
+        let top = boxes(&board).values().map(|r| r.y).fold(f64::MAX, f64::min);
+        assert!((top - 200.0).abs() < 1.0, "board top moved to {top}");
     }
 
     #[test]

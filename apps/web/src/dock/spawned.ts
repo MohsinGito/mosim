@@ -36,12 +36,6 @@ export function helpersOf(sessions: SessionRecord[], id: string): SessionRecord[
   return out.sort((a, b) => a.started - b.started);
 }
 
-/** The art version a helper draws: its task says where to save (`results/v<n>/`). */
-export function helperVersion(r: SessionRecord): number | null {
-  const m = /results\/v(\d+)\//.exec(r.task ?? "");
-  return m ? Number(m[1]) : null;
-}
-
 /** One picture an art helper made. */
 export interface HelperPicture {
   helper: string;
@@ -52,15 +46,15 @@ export interface HelperPicture {
 
 /**
  * The pictures each art helper made, in the order the helpers started: the images of the version
- * its task names (the newest when it names none), as they land in the folder.
+ * it draws (the newest for helpers started before Mosim kept that), as they land in the folder.
  */
 export function helperPictures(helpers: SessionRecord[], arts: ArtRequest[]): HelperPicture[] {
   const out: HelperPicture[] = [];
   for (const h of helpers) {
     const req = h.item ? arts.find((a) => a.id === h.item) : undefined;
     if (!req) continue;
-    const want = helperVersion(h);
-    const version = want === null ? req.versions[0] : req.versions.find((v) => v.version === want);
+    const version =
+      h.version == null ? req.versions[0] : req.versions.find((v) => v.version === h.version);
     for (const path of version?.images ?? []) out.push({ helper: h.id, request: req.id, path });
   }
   return out;

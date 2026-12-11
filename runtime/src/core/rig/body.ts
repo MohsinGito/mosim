@@ -455,7 +455,9 @@ export function buildBody(body: BodyFile): BuiltBody {
       const dy = d.at[1] - pd.at[1];
       x = dx * Math.cos(r) - dy * Math.sin(r);
       y = dx * Math.sin(r) + dy * Math.cos(r);
-      rotate = d.angle - pd.angle;
+      // A joint that ignores its parent's turn (a foot that stays flat) keeps its drawn angle.
+      const own = j.inherit === "onlyTranslation" || j.inherit === "noRotationOrReflection";
+      rotate = own ? d.angle : d.angle - pd.angle;
     }
     const s = body.stance?.[j.name];
     if (s) {

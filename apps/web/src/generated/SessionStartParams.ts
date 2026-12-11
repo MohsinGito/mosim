@@ -11,6 +11,10 @@ task?: string,
  */
 item?: string, 
 /**
+ * The version of the item it makes (the art request's `v<n>` it draws).
+ */
+version?: number, 
+/**
  * The release task it makes something for from another tab (an `[art]` checklist item).
  */
 forTask?: string, parent?: string, 

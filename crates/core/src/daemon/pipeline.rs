@@ -567,6 +567,7 @@ impl Daemon {
             title: Some(format!("{} · {}", capitalize(job), task.title)),
             task: Some(task.id.clone()),
             item: None,
+            version: None,
             for_task: None,
             parent: None,
             spawned_by: None,

@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
+import { dragRef } from "@/data/attach";
 import { rpc } from "@/data/core";
 import { useDirection, useProjectId } from "@/data/project";
 import type { Brought } from "@/generated/Brought";
@@ -415,6 +416,8 @@ function RecipeTile({ recipe, brought }: { recipe: RecipeState; brought: Brought
   return (
     <button
       type="button"
+      // Dragged into an agent chat, the recipe goes in as itself.
+      {...dragRef(`recipe:${recipe.info.key}`, r.name)}
       onClick={() => navigate("directions", recipe.info.key.split("/"))}
       className="flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface text-left transition-colors duration-[var(--dur-fast)] hover:border-line-2"
     >

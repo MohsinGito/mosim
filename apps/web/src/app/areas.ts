@@ -34,7 +34,7 @@ export interface AreaDef {
   hint: string;
   /** Whether the Make dock shows here (Play, the Plan, Tune and Make areas, game sections and Build, doc 01). */
   dock: boolean;
-  /** Not on the rail (still reachable by link): game sections each get one instead, and tabs set aside for now. */
+  /** Not an icon of its own: game sections (`#/section/<id>`) each get one instead. */
   hidden?: boolean;
   load: () => Promise<{ default: ComponentType }>;
 }
@@ -55,7 +55,6 @@ export const AREAS = [
   }),
   area({
     id: "code",
-    hidden: true,
     label: "Code",
     icon: CodeIcon,
     group: "top",
@@ -65,7 +64,6 @@ export const AREAS = [
   }),
   area({
     id: "build",
-    hidden: true,
     label: "Build",
     icon: HammerIcon,
     group: "top",
@@ -75,7 +73,6 @@ export const AREAS = [
   }),
   area({
     id: "study",
-    hidden: true,
     label: "Study",
     icon: FileSearchIcon,
     group: "plan",
@@ -85,7 +82,6 @@ export const AREAS = [
   }),
   area({
     id: "design",
-    hidden: true,
     label: "Design",
     icon: BookOpenIcon,
     group: "plan",
@@ -95,7 +91,6 @@ export const AREAS = [
   }),
   area({
     id: "directions",
-    hidden: true,
     label: "Directions",
     icon: LightbulbIcon,
     group: "plan",
@@ -105,7 +100,6 @@ export const AREAS = [
   }),
   area({
     id: "releases",
-    hidden: true,
     label: "Releases",
     icon: BoardIcon,
     group: "plan",
@@ -124,7 +118,6 @@ export const AREAS = [
   }),
   area({
     id: "studio",
-    hidden: true,
     label: "Studio",
     icon: StudioIcon,
     group: "make",
@@ -134,7 +127,6 @@ export const AREAS = [
   }),
   area({
     id: "reskin",
-    hidden: true,
     label: "Reskin",
     icon: PaletteIcon,
     group: "make",
@@ -144,7 +136,6 @@ export const AREAS = [
   }),
   area({
     id: "economy",
-    hidden: true,
     label: "Economy",
     icon: GemIcon,
     group: "game",
@@ -154,7 +145,6 @@ export const AREAS = [
   }),
   area({
     id: "progression",
-    hidden: true,
     label: "Progression",
     icon: BarChartIcon,
     group: "game",
@@ -164,7 +154,6 @@ export const AREAS = [
   }),
   area({
     id: "liveops",
-    hidden: true,
     label: "Live ops",
     icon: LiveOpsIcon,
     group: "game",
@@ -174,7 +163,6 @@ export const AREAS = [
   }),
   area({
     id: "monetization",
-    hidden: true,
     label: "Monetization",
     icon: MonetizationIcon,
     group: "game",
@@ -184,7 +172,6 @@ export const AREAS = [
   }),
   area({
     id: "retention",
-    hidden: true,
     label: "Retention",
     icon: UsersIcon,
     group: "game",

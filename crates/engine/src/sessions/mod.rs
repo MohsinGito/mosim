@@ -67,6 +67,8 @@ pub struct SessionRecord {
     pub task: Option<String>,
     /// The item it's about (a dock conversation key, an art request id).
     pub item: Option<String>,
+    /// The version of the item it makes (the art request's `v<n>` it draws).
+    pub version: Option<u32>,
     /// The release task it makes something for from another tab (an `[art]` checklist item).
     /// Unlike `task`, the Board never runs, resumes or reviews it; its spend counts toward the task.
     pub for_task: Option<String>,
@@ -117,6 +119,7 @@ impl Default for SessionRecord {
             title: String::new(),
             task: None,
             item: None,
+            version: None,
             targets: Vec::new(),
             status: SessionStatus::Running,
             started: 0.0,

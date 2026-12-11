@@ -239,6 +239,7 @@ pub fn cmd_art(args: &ProjectArgs, command: ArtCommand) -> Result<bool> {
                                  "task": task, "attachments": attachments, "checklist": [] },
                     "title": format!("Art · {}", req.title),
                     "item": id,
+                    "version": req.version,
                     // Run from an agent's terminal: its session shows this one under it.
                     "spawnedBy": std::env::var("MOSIM_SESSION").ok(),
                 }),
@@ -422,13 +423,17 @@ fn read_files(paths: &[String]) -> Result<Vec<(String, Vec<u8>)>> {
 }
 
 /// Waits for a request's current version: prints its images (done), says it failed, or exits 3
-/// when it is still drawing after `timeout` seconds (agent shells time out; call again).
+/// when it is still drawing after `timeout` seconds (agent shells time out; call again). A version
+/// with some images is only done once the art agent drawing it has ended (it saves files one by one).
 fn wait_for(project: &mosim_project::Project, id: &str, timeout: u64) -> Result<bool> {
     let started = Instant::now();
     loop {
         let req = art::get(project, id)?;
+        let drawing = sessions::list(project)
+            .into_iter()
+            .any(|r| r.item.as_deref() == Some(id) && r.ended.is_none());
         match req.status.as_str() {
-            "done" => {
+            "done" if !drawing => {
                 for v in req.versions.iter().filter(|v| v.version == req.version) {
                     for image in &v.images {
                         println!("{image}");
@@ -449,10 +454,12 @@ fn wait_for(project: &mosim_project::Project, id: &str, timeout: u64) -> Result<
             _ => {}
         }
         if started.elapsed() > Duration::from_secs(timeout) {
-            println!(
-                "{id} is still {}: run mosim art wait {id} again",
-                req.status
-            );
+            let status = if drawing {
+                "drawing"
+            } else {
+                req.status.as_str()
+            };
+            println!("{id} is still {status}: run mosim art wait {id} again");
             std::process::exit(3);
         }
         std::thread::sleep(Duration::from_secs(2));

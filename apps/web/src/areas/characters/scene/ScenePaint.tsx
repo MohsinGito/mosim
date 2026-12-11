@@ -10,9 +10,15 @@ type Pt = [number, number];
 type Rect = { x: number; y: number; w: number; h: number };
 
 /** The tools that change a piece's picture, right on the Scene canvas. */
-export type PaintTool = "cut" | "crop" | "draw" | "erase";
+export type PaintTool = "cut" | "crop" | "draw" | "erase" | "restore";
+/** The tools that paint with a round tip. */
+export type BrushTool = Extract<PaintTool, "draw" | "erase" | "restore">;
+export const isBrush = (t: PaintTool | null): t is BrushTool =>
+  t === "draw" || t === "erase" || t === "restore";
+/** The biggest brush, in canvas pixels. */
+export const MAX_BRUSH = 1000;
 
-/** A brush's settings (the brush and the eraser each keep their own). */
+/** A brush's settings (each brush tool keeps its own). */
 export interface BrushSettings {
   /** Canvas pixels across. */
   size: number;
@@ -24,10 +30,11 @@ export interface BrushSettings {
 
 /** What the Scene asks of the open picture. */
 export interface PaintControl {
-  /** Keeps the changes (a pending crop first) and saves the piece's next picture. */
-  done: () => Promise<void>;
-  /** Drops the changes. */
-  cancel: () => void;
+  /**
+   * Keeps the changes (a pending crop first) and saves the piece's next picture; false when it
+   * couldn't (nothing would be left, or the save failed).
+   */
+  done: () => Promise<boolean>;
   undo: () => void;
   redo: () => void;
 }
@@ -61,7 +68,8 @@ function tip(d: number, hardness: number, color: string): HTMLCanvasElement {
 
 /**
  * A piece's picture opened for editing in place: drawn over the piece where it sits on the Scene
- * canvas, with the rest of the character around it. The brush and eraser paint on it, the cut
+ * canvas, with the rest of the character around it. The brush and eraser paint on it, the
+ * restore brush paints back the picture as it was opened (and the Reference under it), the cut
  * keeps what a drawn loop holds, and the crop keeps what its box holds (drag its edges, corners
  * or middle). Done trims it to what's drawn, saves it as the piece's next picture and moves the
  * piece so nothing shifts.
@@ -72,6 +80,8 @@ export function ScenePaint({
   piece,
   natural,
   src,
+  reference,
+  canvasSize,
   tool,
   brush,
   color,
@@ -80,7 +90,6 @@ export function ScenePaint({
   control,
   onHistory,
   onSaved,
-  onClose,
 }: {
   project: string;
   character: string;
@@ -88,8 +97,11 @@ export function ScenePaint({
   natural: Pt;
   /** The piece's picture URL. */
   src: string;
+  /** The Reference's URL: it spans the canvas, `canvasSize` pixels. */
+  reference: string;
+  canvasSize: Pt;
   tool: PaintTool;
-  /** The settings of the brush in use (the eraser's while erasing). */
+  /** The settings of the brush tool in use. */
   brush: BrushSettings;
   color: string;
   zoom: number;
@@ -100,9 +112,10 @@ export function ScenePaint({
   onHistory: (undo: number, redo: number) => void;
   /** Saved: the piece's new picture (character-relative) and how far it moves. */
   onSaved: (image: string, shift: Pt) => void;
-  onClose: () => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  /** What the restore brush paints: the Reference under the piece, the picture as opened over it. */
+  const source = useRef<HTMLCanvasElement | null>(null);
   const past = useRef<ImageData[]>([]);
   const future = useRef<ImageData[]>([]);
   const busy = useRef(false);
@@ -118,14 +131,18 @@ export function ScenePaint({
   cropRef.current = crop;
 
   // The picture, drawn into the canvas once (cross-origin, so it can be saved).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: loads once per picture
   useEffect(() => {
     let gone = false;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.src = src;
-    img
-      .decode()
-      .then(() => {
+    const load = (url: string) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = url;
+      return img.decode().then(() => img);
+    };
+    const under = load(reference).catch(() => null);
+    load(src)
+      .then(async (img) => {
         const c = ref.current;
         const ctx = c?.getContext("2d");
         if (gone || !c || !ctx) return;
@@ -133,7 +150,11 @@ export function ScenePaint({
         ctx.drawImage(img, 0, 0, c.width, c.height);
         past.current = [];
         future.current = [];
+        told();
         setReady(true);
+        const back = await under;
+        if (gone) return;
+        source.current = restoreSource(img, back);
       })
       .catch(() => {
         if (!gone) toast.error("This picture can't be opened for editing.");
@@ -142,6 +163,28 @@ export function ScenePaint({
       gone = true;
     };
   }, [src]);
+
+  /** The Reference drawn into the picture's pixels (the piece's place undone), the picture over it. */
+  const restoreSource = (img: HTMLImageElement, back: HTMLImageElement | null) => {
+    const out = document.createElement("canvas");
+    out.width = natural[0];
+    out.height = natural[1];
+    const g = out.getContext("2d");
+    if (!g) return out;
+    if (back) {
+      const s = piece.scale ?? 1;
+      g.save();
+      g.translate(natural[0] / 2, natural[1] / 2);
+      g.scale(1 / s, 1 / s);
+      if (piece.flip) g.scale(-1, 1);
+      g.rotate((-(piece.rotate ?? 0) * Math.PI) / 180);
+      g.translate(-piece.x, -piece.y);
+      g.drawImage(back, 0, 0, canvasSize[0], canvasSize[1]);
+      g.restore();
+    }
+    g.drawImage(img, 0, 0, natural[0], natural[1]);
+    return out;
+  };
 
   // A new crop starts from the whole picture; leaving the crop for another tool applies it.
   const lastTool = useRef(tool);
@@ -219,7 +262,10 @@ export function ScenePaint({
     window.addEventListener("pointerup", up);
   };
 
-  /** A brush or eraser stroke: dabs onto its own layer, laid over the picture at its opacity. */
+  /**
+   * A brush stroke: dabs onto its own layer, laid over the picture at its opacity. The eraser's
+   * layer rubs out; the restore brush's layer is a mask over what it brings back.
+   */
   const stroke = (start: Pt) => {
     const c = ref.current;
     const g = ctx();
@@ -235,7 +281,14 @@ export function ScenePaint({
     const lg = layer.getContext("2d");
     if (!lg) return;
     const d = Math.max(1, brush.size / (piece.scale ?? 1));
-    const stamp = tip(d, brush.hardness, tool === "erase" ? "black" : color);
+    const stamp = tip(d, brush.hardness, tool === "draw" ? color : "white");
+    const from = tool === "restore" ? source.current : null;
+    const mix = from ? document.createElement("canvas") : null;
+    if (mix) {
+      mix.width = c.width;
+      mix.height = c.height;
+    }
+    const mg = mix?.getContext("2d");
     const gap = Math.max(0.5, d * 0.12);
     const dab = (p: Pt) => lg.drawImage(stamp, p[0] - d / 2, p[1] - d / 2, d, d);
     const show = () => {
@@ -244,7 +297,14 @@ export function ScenePaint({
       g.drawImage(base, 0, 0);
       g.globalAlpha = brush.opacity / 100;
       g.globalCompositeOperation = tool === "erase" ? "destination-out" : "source-over";
-      g.drawImage(layer, 0, 0);
+      if (from && mix && mg) {
+        mg.globalCompositeOperation = "source-over";
+        mg.clearRect(0, 0, c.width, c.height);
+        mg.drawImage(layer, 0, 0);
+        mg.globalCompositeOperation = "source-in";
+        mg.drawImage(from, 0, 0);
+        g.drawImage(mix, 0, 0);
+      } else if (tool !== "restore") g.drawImage(layer, 0, 0);
       g.restore();
     };
     let frame = 0;
@@ -283,7 +343,7 @@ export function ScenePaint({
     e.stopPropagation();
     e.preventDefault();
     const start = at(e);
-    if (tool === "draw" || tool === "erase") stroke(start);
+    if (isBrush(tool)) stroke(start);
     else if (tool === "cut") {
       const pts: Pt[] = [start];
       setLoop([start]);
@@ -366,20 +426,17 @@ export function ScenePaint({
   const done = async () => {
     const c = ref.current;
     const g = ctx();
-    if (busy.current || !c || !g) return;
+    if (busy.current || !c || !g) return false;
     if (tool === "crop" && cropMoved()) {
       const r = cropRef.current;
       keepInside((x) => x.rect(r.x, r.y, r.w, r.h));
       setCrop(whole);
     }
-    if (!past.current.length) {
-      onClose();
-      return;
-    }
+    if (!past.current.length) return true;
     const box = alphaBounds(g.getImageData(0, 0, c.width, c.height));
     if (!box) {
-      toast.error("Nothing would be left of this layer. Undo, or cancel.");
-      return;
+      toast.error("Nothing would be left of this layer. Undo to bring it back.");
+      return false;
     }
     busy.current = true;
     try {
@@ -396,14 +453,16 @@ export function ScenePaint({
         data: await blobBase64(blob),
       });
       onSaved(rel, trimShift(piece, natural, box));
+      return true;
     } catch (e) {
       toast.error(`The layer wasn't saved: ${(e as Error).message}`);
+      return false;
     } finally {
       busy.current = false;
     }
   };
 
-  control.current = { done, cancel: onClose, undo, redo };
+  control.current = { done, undo, redo };
   useEffect(
     () => () => {
       control.current = null;
@@ -439,7 +498,7 @@ export function ScenePaint({
     [-1, 0, "cursor-ew-resize"],
   ];
 
-  const painting = tool === "draw" || tool === "erase";
+  const painting = isBrush(tool);
 
   return (
     <div

@@ -309,10 +309,6 @@ pub fn problems(scene: &Scene) -> Vec<String> {
         if p.scale.is_some_and(|s| !(s.is_finite() && s > 0.0)) {
             out.push(format!("piece {}: scale must be above 0", p.name));
         }
-        let make = p.make_kind();
-        if make != "art" && make != "cut" {
-            out.push(format!("piece {}: make is art or cut, not {make}", p.name));
-        }
     }
     let mut masters = std::collections::HashSet::new();
     for m in &scene.masters {
@@ -672,7 +668,6 @@ mod tests {
                 ScenePiece {
                     name: "head".into(),
                     scale: Some(0.0),
-                    make: Some("paint".into()),
                     ..ScenePiece::default()
                 },
             ],
@@ -681,6 +676,5 @@ mod tests {
         let p = problems(&scene).join("\n");
         assert!(p.contains("head is listed twice"));
         assert!(p.contains("scale must be above 0"));
-        assert!(p.contains("make is art or cut"));
     }
 }

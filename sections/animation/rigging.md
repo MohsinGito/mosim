@@ -7,7 +7,9 @@ The plan format for `mosim rig`, and the art agent requests that worked.
 `mosim rig regions` numbers the master's regions; `cut` cuts the plan's pieces along its lines; `spikes` finds
 the points of a cut piece (mane, crest) as strokes for the plan; `fit` puts drawings back where their piece sits
 (by shape, so any framing works); `compose` stacks every piece into the character; `build`
-writes joints, meshes and foot handles from the plan (moves are move files, written after); `film` renders every frame of a move; `audit` makes close-ups
+writes joints, meshes and foot handles from the plan (moves are move files, written after). Its pictures are the
+newest ones: the Scene tab's pieces as they are now (the scene stays), unless `cut`/`compose` made pieces after
+it. The body starts over from the plan: added looks stay, other body.json edits (weights, handles) go; `film` renders every frame of a move; `audit` makes close-ups
 that follow each part; `compare` picks the closer of two tries; `inventory` shows what moves in a reference move.
 
 ## The plan
@@ -62,9 +64,10 @@ overlap that involves a drawing. `front` pairs win over both.
 **Joints** (`build`): a plain joint (`at`, `tip`), `chain` (n joints on the centre line of `along` pieces, `from` to
 `to`), `autochain` (from where the piece touches `on` to its far point or `tip`), `strokechain` (along the piece's
 first stroke), `auto` (one joint for a small piece). A leg is two joints, a foot with `inherit:
-noRotationOrReflection`, and a target with `ik`: `build` makes the target a pinned handle on the foot that bends the two leg joints,
-so moves keep that foot planted (a pose can unpin it).
-`origin` (the feet) defaults to the bottom middle of the art; `mesh_step` (px between mesh points, 26) and
+noRotationOrReflection`, and a target with `ik`: `build` makes the target a handle on the foot that bends the two leg joints.
+It is free: keyed legs play as keyed, and a pose that wants the foot planted says `"pin": true`.
+`origin` (the feet) defaults to the middle of the art's lowest pixels, so set it for a floating or long-tailed
+character (the spot under its body where the game stands it); `mesh_step` (px between mesh points, 26) and
 `falloff` (px, smaller is stiffer between joints) shape the meshes.
 
 **Piece joints.** `joints` lists joint or chain names (a chain name means all its joints). A split half

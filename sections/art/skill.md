@@ -42,21 +42,26 @@ mid-run. `mosim session show <session>` prints its transcript; `mosim session st
 
 ## Requests
 
+**Art for a game:** before you write the request, load the game's look: the `direction-look` skill, plus the
+skill of what the art is for (the UI direction at the end of `mosim-ui` for screens and icons, `mosim-animation`
+for characters). That is where you learn the style and pick the references; the request then carries only what
+the art agent needs.
+
 One request is one job for the art agent: one subject, or one set that must match (a sheet of icons, a set of
 portraits). Each request starts fresh, so keep everything one look needs in one request. The art agent gets no
-Direction, docs or game context: only this request, its references and where to save. For example:
+Direction, docs or game context: only this request, its references and where to save.
+
+**Keep the brief short and loose.** Say what to draw and what it's for; let the references carry the style.
+When a reference shows the look, "match the drawing style of reference/x.png" beats any list of rules: long
+lists of colours, line weights and "avoid…" lines over-steer the model and the result drifts from the
+reference. Add a line only for what the references can't show. For example:
 
 ```md
 # Store badges
-For: offer cards, readable at 60 design pixels.
-Style: hand-painted, thick dark outline, flat shading. Warm palette: ember orange #F27A1A, gold #F5C542 on dark.
-Avoid pastel and glow rings. Match reference/kindling.png for outlines, palette and shading.
+For offer cards, readable small. Match the drawing style of reference/kindling.png.
 
-Files:
-- badge_hot.png: square, transparent. Orange badge with a flame. No text.
-- ribbon_corner.png: square, transparent. Red corner ribbon with gold edges. No text.
-
-Return: separate PNGs with real transparency, full resolution. Make both before you finish.
+- badge_hot.png: transparent. A badge with a flame. No text.
+- ribbon_corner.png: transparent. A corner ribbon. No text.
 ```
 
 - Lines `- name.png` name the files (simple names, no folders); the art agent saves exactly those.

@@ -315,18 +315,18 @@ export function connect(g: MosimGame): DevLink | undefined {
     // shows has finished coming in (a screen still sliding in would freeze halfway). Picking
     // another Scenario loads a fresh page on it (Scene view changes the page's `?scenario=`).
     // With no Scenario yet, the page is Scene view getting the game ready ahead of the first
-    // pick: it keeps running (silent) so the game finishes loading.
-    if (g.runtime.mode.edit) {
-      const first = g.runtime.mode.scenario;
-      if (first)
-        void g.runtime.ready
-          .then(() => settled(game))
-          .then(() => sendShot(link, game, first))
-          .then(() => {
-            shown = first;
-            edit(true);
-          });
-    }
+    // pick: it keeps running (silent) so the game finishes loading. Play's Game view opens each
+    // Scenario on a fresh page too, so it sends the picture the same way and keeps running.
+    const first = g.runtime.mode.scenario;
+    if (first)
+      void g.runtime.ready
+        .then(() => settled(game))
+        .then(() => sendShot(link, game, first))
+        .then(() => {
+          if (!g.runtime.mode.edit) return;
+          shown = first;
+          edit(true);
+        });
   }
   return dev;
 }

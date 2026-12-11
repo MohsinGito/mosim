@@ -11,7 +11,6 @@ import {
 import { toast } from "sonner";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
-import { useProjectId } from "@/data/project";
 import { FloatBar, FloatDivider, Tooltip } from "@/kit";
 import { ArrowLeft, ArrowRight, CrosshairIcon, Play, Redo2, Undo2, X } from "@/kit/icons";
 import { useUndoKeys } from "@/lib/history";
@@ -57,10 +56,10 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 /**
  * A board canvas's view: where it's panned and how far it's zoomed, kept out of React's render
  * (a small store), so panning and zooming never re-render the board or what hosts it. `touched`
- * is set once the user pans or zooms (the canvas stops fitting itself). With `remember`, the
- * view the user left it at is kept (per game) and the board opens there next time.
+ * is set once the user pans or zooms (the canvas stops fitting itself). Each new `key` (another
+ * board, or another view of it) opens showing everything again.
  */
-export function useCanvasView(remember?: string) {
+export function useCanvasView(key?: string) {
   const box = useRef<HTMLDivElement>(null);
   const store = useMemo(
     () => createStore<{ view: View }>(() => ({ view: { x: PAD, y: PAD, k: 1 } })),
@@ -68,28 +67,11 @@ export function useCanvasView(remember?: string) {
   );
   const touched = useRef(false);
   const glide = useRef(0);
-  const project = useProjectId();
-  const saveKey = useRef<string | null>(null);
 
-  // Opens where the user left it; panned or zoomed views are kept, fitting forgets them.
   useLayoutEffect(() => {
-    const key = project && remember ? `mosim.boardView:${project}:${remember}` : null;
-    saveKey.current = key;
-    if (!key) return;
-    const saved = readView(key);
-    touched.current = !!saved;
-    if (saved) store.setState({ view: saved });
-  }, [project, remember, store]);
-  useEffect(
-    () =>
-      store.subscribe(({ view }) => {
-        const key = saveKey.current;
-        if (!key) return;
-        if (touched.current) localStorage.setItem(key, JSON.stringify(view));
-        else localStorage.removeItem(key);
-      }),
-    [store],
-  );
+    void key;
+    touched.current = false;
+  }, [key]);
 
   const getView = useCallback(() => store.getState().view, [store]);
   /** Sets the view at once (stops a glide). */
@@ -178,15 +160,6 @@ export function useCanvasView(remember?: string) {
 
 export type CanvasView = ReturnType<typeof useCanvasView>;
 
-function readView(key: string): View | null {
-  try {
-    const v = JSON.parse(localStorage.getItem(key) ?? "null") as View | null;
-    return v && Number.isFinite(v.x) && Number.isFinite(v.y) && v.k > 0 ? v : null;
-  } catch {
-    return null;
-  }
-}
-
 /** Reads a piece of the view, re-rendering only when it changes. */
 export const useView = <T,>(canvas: CanvasView, pick: (v: View) => T): T =>
   useStore(canvas.store as StoreApi<{ view: View }>, (s) => pick(s.view));
@@ -202,7 +175,7 @@ export function useCanvasFit(
   focus?: Rect,
   wantFocus = false,
 ): () => void {
-  const { box, setView, glideTo, zoomAround, touched } = canvas;
+  const { box, getView, setView, glideTo, zoomAround, touched } = canvas;
   const focusing = useRef(wantFocus);
 
   const fitted = useCallback((): View | null => {
@@ -227,20 +200,27 @@ export function useCanvasFit(
     };
   }, [box, bounds, focus]);
 
-  useLayoutEffect(() => {
-    if (touched.current) return;
-    const v = fitted();
-    if (v) setView(v);
-  }, [fitted, setView, touched]);
+  // Fits until the user pans or zooms, and again whenever none of it is in view (a board
+  // rewritten elsewhere can leave the view on empty canvas).
+  const keepInView = useCallback(() => {
+    const el = box.current;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    if (width === 0 || height === 0) return;
+    const v = getView();
+    const shown = { x: -v.x / v.k, y: -v.y / v.k, w: width / v.k, h: height / v.k };
+    if (touched.current && overlaps(shown, bounds)) return;
+    touched.current = false;
+    const f = fitted();
+    if (f) setView(f);
+  }, [box, getView, touched, bounds, fitted, setView]);
+
+  useLayoutEffect(keepInView, [keepInView]);
 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => {
-      if (touched.current) return;
-      const v = fitted();
-      if (v) setView(v);
-    });
+    const ro = new ResizeObserver(keepInView);
     ro.observe(el);
     // Non-passive, so the page never scrolls or zooms under the canvas.
     const wheel = (e: WheelEvent) => {
@@ -261,7 +241,7 @@ export function useCanvasFit(
       ro.disconnect();
       el.removeEventListener("wheel", wheel);
     };
-  }, [box, setView, zoomAround, touched, fitted]);
+  }, [box, setView, zoomAround, touched, keepInView]);
 
   return useCallback(() => {
     touched.current = false;
