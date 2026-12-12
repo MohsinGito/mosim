@@ -146,10 +146,11 @@ function RecentRow({ project: r }: { project: RecentProject }) {
 function AgentsLine() {
   const status = useSocketStatus();
   const harnesses = useRpc("harness.list", {}).data ?? [];
-  const agents = useRpc("settings.get", {}).data?.agents;
+  const settings = useRpc("settings.get", {}).data;
+  const chosen = { coding: settings?.agents.coding, art: settings?.media.image.agent };
   const picked = (["coding", "art"] as const).flatMap((role) => {
     const h =
-      harnesses.find((x) => x.id === agents?.[role] && x.roles.includes(role)) ??
+      harnesses.find((x) => x.id === chosen[role] && x.roles.includes(role)) ??
       harnesses.find((x) => x.roles.includes(role));
     return h ? [{ role, h }] : [];
   });

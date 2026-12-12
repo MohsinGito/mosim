@@ -162,5 +162,5 @@ folder with `npx serve apps/desktop/release/feed -l 8080`, and launch the older 
 macOS updates only work for signed and notarized builds. electron-builder reads `CSC_LINK`,
 `CSC_KEY_PASSWORD` and the `APPLE_*` notarization variables from the environment.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, the build and packaging on macOS,
-Windows and Linux, and uploads the installers as artifacts.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and the web and Electron builds on
+macOS, Windows and Linux.
