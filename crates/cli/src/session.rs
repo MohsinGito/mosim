@@ -435,14 +435,6 @@ fn own_status_line(input: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The sentence in `here.json` (`.mosim/local/`), when there is one.
-fn here_line(path: &std::path::Path) -> Option<String> {
-    let text = std::fs::read_to_string(path).ok()?;
-    let v: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let line = v.get("line")?.as_str()?.trim();
-    (!line.is_empty()).then(|| line.to_owned())
-}
-
 /// What each Studio work the user dragged into the message (`@work:<rel>`) is, so the agent
 /// knows at once what "the second one" or "all three" means. `session` is
 /// `<root>/.mosim/local/sessions/<id>`.
@@ -525,12 +517,8 @@ fn prompt_here(hooks: &std::path::Path, payload: &serde_json::Value) -> Result<(
         parts.push(note);
     }
     // Each comment says where it was drawn; where they are now would only blur that (doc 33).
-    let here = (!has_comments)
-        .then(|| dir.parent())
-        .flatten()
-        .and_then(std::path::Path::parent)
-        .map(|local| local.join("here.json"));
-    if let Some(line) = here.as_deref().and_then(here_line) {
+    let here = (!has_comments).then(|| sessions::here_line(dir)).flatten();
+    if let Some(line) = here {
         let sent_file = dir.join("here.sent");
         let sent = std::fs::read_to_string(&sent_file).ok();
         if let Some(add) =
@@ -592,7 +580,7 @@ mod here_tests {
         let local = dir.path().join("local");
         let session = local.join("sessions/s1");
         std::fs::create_dir_all(&session).unwrap();
-        assert_eq!(here_line(&local.join("here.json")), None);
+        assert_eq!(sessions::here_line(&session), None);
         std::fs::write(local.join("here.json"), r#"{"line":"In Play.","at":1}"#).unwrap();
         let hooks = session.join("hooks.jsonl");
         prompt_here(&hooks, &json!({ "prompt": "hi" })).unwrap();
@@ -604,5 +592,30 @@ mod here_tests {
         std::fs::remove_file(session.join("here.sent")).unwrap();
         prompt_here(&hooks, &json!({ "prompt": "In Play. go" })).unwrap();
         assert!(session.join("here.sent").exists());
+    }
+
+    #[test]
+    fn a_pick_on_a_sessions_board_is_told_to_that_session_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let local = dir.path().join("local");
+        let (s1, s2) = (local.join("sessions/s1"), local.join("sessions/s2"));
+        std::fs::create_dir_all(&s1).unwrap();
+        std::fs::create_dir_all(&s2).unwrap();
+        let here = |key: &str| {
+            let v = json!({ "line": "In Play.", "board": { "key": key, "line": "On the board." } });
+            std::fs::write(local.join("here.json"), v.to_string()).unwrap();
+        };
+        here("s1");
+        assert_eq!(
+            sessions::here_line(&s1).as_deref(),
+            Some("In Play. On the board.")
+        );
+        assert_eq!(sessions::here_line(&s2).as_deref(), Some("In Play."));
+        // A release's board is on screen as they talk: whoever they talk to hears of it.
+        here("v0-2");
+        assert_eq!(
+            sessions::here_line(&s2).as_deref(),
+            Some("In Play. On the board.")
+        );
     }
 }

@@ -13,7 +13,7 @@ pub struct CommentAbout {
     pub words: String,
     /// What it was drawn on: `Scene view of scene:level`.
     pub surface: String,
-    /// What is under the box, when known: `Buy in scene:level`.
+    /// What is under the box, when known (`Buy in scene:level`): what a reference points at.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub what: Option<String>,
@@ -72,14 +72,10 @@ pub fn context(n: u32, about: &CommentAbout) -> String {
         .filter(|l| !l.is_empty())
         .collect::<Vec<_>>()
         .join(" / ");
-    let what = about
-        .what
-        .as_deref()
-        .filter(|w| !w.is_empty())
-        .map_or_else(String::new, |w| format!(": {w}"));
+    // What is under the box is in the lines below.
     let mut lines = vec![
         format!("Comment {n}: \"{words}\""),
-        format!("- Drawn on {}{what}.", about.surface),
+        format!("- Drawn on {}.", about.surface),
     ];
     lines.extend(about.detail.iter().map(|d| {
         if d.starts_with(' ') {

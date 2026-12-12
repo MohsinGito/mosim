@@ -76,7 +76,7 @@ export function placeOf(p: PlaceInput): Place {
     "play";
   const tail = game?.where ?? p.where?.label ?? (selection ? selection.label : undefined);
   const label = [areaDef(area).label, tail].filter(Boolean).join(" › ");
-  const note = game?.note ?? p.where?.note;
+  const note = game?.note;
   const picked = selection && !game ? selection : null;
   const here: Here = {
     label,

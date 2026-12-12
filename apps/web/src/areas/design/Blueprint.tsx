@@ -21,6 +21,7 @@ import {
 import { FileText, LayoutGrid, Mic, Plus } from "@/kit/icons";
 import { fileUrl, previewUrl } from "@/lib/core";
 import { cn } from "@/lib/utils";
+import { NewDot, NewMark, useAnyNew } from "@/news";
 import { useApp } from "@/stores/app";
 import { CardEdit } from "../directions/CardEdit";
 import { BringBar } from "../directions/Top";
@@ -104,6 +105,7 @@ export function Blueprint({ tab }: { tab: string | undefined }) {
                   <>
                     {f.label}
                     <span className="text-faint tabular-nums">{f.docs.length}</span>
+                    <FolderNews docs={f.docs} />
                   </>
                 ),
               })),
@@ -307,6 +309,16 @@ function Folder({ docs, onOpen }: { docs: BlueprintDoc[]; onOpen: (id: string) =
   );
 }
 
+/** The dot on a folder's tab while one of its docs is new or updated. */
+function FolderNews({ docs }: { docs: BlueprintDoc[] }) {
+  return useAnyNew(
+    "doc",
+    docs.map((d) => d.doc.id),
+  ) ? (
+    <NewMark />
+  ) : null;
+}
+
 function DocTile({ doc, onClick }: { doc: BlueprintDoc; onClick: () => void }) {
   const project = useProjectId();
   return (
@@ -319,7 +331,10 @@ function DocTile({ doc, onClick }: { doc: BlueprintDoc; onClick: () => void }) {
         <Cover project={project} path={doc.cover} />
       </div>
       <div className="grid gap-0.5 px-3 pt-2 pb-2.5">
-        <span className="truncate text-sm font-semibold text-fg">{doc.doc.title}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-sm font-semibold text-fg">{doc.doc.title}</span>
+          <NewDot kind="doc" id={doc.doc.id} />
+        </span>
         <StateLine state={doc.state} />
       </div>
     </button>

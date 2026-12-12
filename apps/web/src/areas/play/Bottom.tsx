@@ -77,9 +77,9 @@ export function useScenarios(): Scenario[] {
  */
 export function useContentTabs(): { value: ContentTab; label: string; count: number }[] {
   const items = useContent() ?? [];
-  // Colours, text styles, fonts and slices count as the kit's own parts.
+  // The kit's one card (colours, text styles, fonts) and its Slices folder count too.
   const kit = useKit() as Record<string, unknown> | undefined;
-  const parts = KIT_TILES.filter((t) => t.has(kit)).length + (useKitSlices().length > 0 ? 1 : 0);
+  const parts = (hasStyles(kit) ? 1 : 0) + (useKitSlices().length > 0 ? 1 : 0);
   const count = (t: Tab) =>
     items.filter((i) => KINDS[t].includes(i.kind) && inPlay(i)).length + (t === "kits" ? parts : 0);
   return [
@@ -90,16 +90,9 @@ export function useContentTabs(): { value: ContentTab; label: string; count: num
   ];
 }
 
-/** The kit's own tiles in Kits: what each opens and whether the game has any. */
-const KIT_TILES: {
-  tab: "colours" | "text" | "fonts";
-  label: string;
-  has: (kit: Record<string, unknown> | undefined) => boolean;
-}[] = [
-  { tab: "colours", label: "Colors", has: (k) => Object.keys(Object(k?.color)).length > 0 },
-  { tab: "text", label: "Text styles", has: (k) => Object.keys(Object(k?.text)).length > 0 },
-  { tab: "fonts", label: "Fonts", has: (k) => Object.keys(Object(k?.font)).length > 0 },
-];
+/** Whether the game's kit has any colours, text styles or fonts (they share one card in Kits). */
+const hasStyles = (kit: Record<string, unknown> | undefined) =>
+  ["color", "text", "font"].some((k) => Object.keys(Object(kit?.[k])).length > 0);
 
 /** A tab's count, or nothing when zero. */
 export function countBadge(n: number | undefined, tone: Tone = "neutral"): ReactNode {
@@ -212,9 +205,10 @@ function ItemBrowser({
     lint?.find((l) => l.id === id)?.issues.filter((i) => i.severity === "error").length ?? 0;
   const draggable = tab === "actors" || tab === "kits";
   const Icon = { scenes: Clapperboard, actors: Box, screens: LayoutTemplate, kits: Puzzle }[tab];
-  // Kits lead with the kit's own parts: colours, text styles, fonts, then the Slices folder.
+  // Kits lead with the kit's own parts: the Slices folder, then one card for its colours, text
+  // styles and fonts.
   const kit = useKit() as Record<string, unknown> | undefined;
-  const kitTiles = tab === "kits" && top ? KIT_TILES.filter((t) => t.has(kit)) : [];
+  const kitTile = tab === "kits" && top && hasStyles(kit);
   const slicesTile = tab === "kits" && top && slices.length > 0;
 
   return (
@@ -233,10 +227,7 @@ function ItemBrowser({
             onGo={(next) => go([SLICES, ...next])}
             onOpen={(slice) => onOpenKit({ slice })}
           />
-        ) : list.length === 0 &&
-          view.folders.length === 0 &&
-          kitTiles.length === 0 &&
-          !slicesTile ? (
+        ) : list.length === 0 && view.folders.length === 0 && !kitTile && !slicesTile ? (
           <EmptyState compact art="compass" title={`No ${tab} yet`}>
             Ask the dock to make one.
           </EmptyState>
@@ -252,9 +243,7 @@ function ItemBrowser({
                 onOpen={() => go([SLICES])}
               />
             ) : null}
-            {kitTiles.map((t) => (
-              <KitTile key={t.tab} tab={t.tab} label={t.label} kit={kit} onOpen={onOpenKit} />
-            ))}
+            {kitTile ? <KitTile kit={kit} onOpen={onOpenKit} /> : null}
             {list.map((i) => (
               <button
                 key={i.ref}
@@ -323,58 +312,53 @@ function ItemBrowser({
 /** Kits › Slices: the kit's slices, in their folders. */
 const SLICES = "Slices";
 
-/** One of the kit's parts as a tile (a colour row, sample text); double-click opens it. */
+/** The kit's colours, text styles and fonts as one tile; double-click opens them. */
 function KitTile({
-  tab,
-  label,
   kit,
   onOpen,
 }: {
-  tab: "colours" | "text" | "fonts";
-  label: string;
   kit: Record<string, unknown> | undefined;
   onOpen: (start?: KitStart) => void;
 }) {
   const colors = Object.values(Object(kit?.color) as Record<string, unknown>)
     .filter((c): c is string => typeof c === "string" && /^#([0-9a-f]{3,8})$/i.test(c))
-    .slice(0, 12);
+    .slice(0, 8);
   const font = Object.values(Object(kit?.font) as Record<string, unknown>).find(
     (f): f is string => typeof f === "string",
   );
   return (
     <button
       type="button"
-      onDoubleClick={() => onOpen({ tab })}
+      onDoubleClick={() => onOpen()}
       onKeyDown={(e) => {
-        if (e.key === "Enter") onOpen({ tab });
+        if (e.key === "Enter") onOpen();
       }}
-      title={`${label} · double-click to open`}
+      title="Colors, text styles and fonts · double-click to open"
       className="group flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface text-left transition-colors hover:border-line-2 hover:bg-surface-2 focus-visible:outline-1 focus-visible:outline-accent"
     >
-      <div className="grid aspect-[4/3] w-full place-items-center border-b border-line bg-bg p-3">
-        {tab === "colours" ? (
+      <div className="grid aspect-[4/3] w-full place-content-center justify-items-center gap-2 border-b border-line bg-bg p-3">
+        <span
+          className="text-3xl leading-none text-muted"
+          style={{ fontFamily: fontStack(font, "var(--font-ui)") }}
+        >
+          Aa
+        </span>
+        {colors.length > 0 ? (
           <div className="grid grid-cols-4 gap-1.5">
             {colors.map((c) => (
               <span
                 key={c}
-                className="size-5 rounded-full border border-line-2"
+                className="size-4 rounded-full border border-line-2"
                 style={{ background: c }}
               />
             ))}
           </div>
-        ) : (
-          <span
-            className="text-3xl text-muted"
-            style={tab === "fonts" ? { fontFamily: fontStack(font, "var(--font-ui)") } : undefined}
-          >
-            Aa
-          </span>
-        )}
+        ) : null}
       </div>
       <div className="flex min-w-0 items-center gap-1.5 px-2.5 py-2">
         <Palette className="size-3.5 shrink-0 text-faint" />
         <span className="min-w-0 flex-1 truncate text-xs text-muted group-hover:text-fg">
-          {label}
+          Colors & fonts
         </span>
       </div>
     </button>

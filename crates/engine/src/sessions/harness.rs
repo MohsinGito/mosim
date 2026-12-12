@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
 
-use crate::settings::Settings;
+use crate::settings::{MediaWay, Settings};
 
 /// What a job needs an agent for. Settings says which harness fills each role.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
@@ -30,7 +30,8 @@ pub enum Role {
     /// Plans, code, designs, docs: every job but drawing.
     #[default]
     Coding,
-    /// Drawing pictures (`mosim art start`).
+    /// Drawing pictures (`mosim art start`): Settings' Image agent, or the coding agent when
+    /// Image is direct.
     Art,
 }
 
@@ -288,17 +289,17 @@ pub trait Harness: Send + Sync {
     /// Every copy of the CLI on this machine: `PATH` first, then the usual bin folders (the
     /// app opened from the Finder gets a short `PATH`), then [`Harness::known_installs`].
     fn installs(&self) -> Vec<PathBuf> {
-        let exe = if cfg!(windows) {
-            format!("{}.exe", self.binary())
-        } else {
-            self.binary().to_owned()
-        };
+        let names = exe_names(self.binary());
         let mut found: Vec<PathBuf> = Vec::new();
         let mut seen = Vec::new();
         let candidates = which::which_all(self.binary())
             .into_iter()
             .flatten()
-            .chain(bin_dirs().into_iter().map(|d| d.join(&exe)))
+            .chain(
+                bin_dirs()
+                    .into_iter()
+                    .flat_map(|d| names.iter().map(move |n| d.join(n))),
+            )
             .chain(self.known_installs());
         for path in candidates {
             if !path.is_file() {
@@ -352,12 +353,39 @@ pub fn home() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Where installers put agent CLIs (npm, bun, Homebrew, the user's local bin), for when
-/// `PATH` is short. Agent processes get these on their `PATH` too, so a Node-based CLI finds
-/// `node`.
+/// A folder from an environment variable (`CODEX_HOME`), when it is set.
+#[must_use]
+pub fn env_dir(var: &str) -> Option<PathBuf> {
+    std::env::var_os(var)
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+}
+
+/// The file names a CLI called `name` can have in a bin folder (`codex.exe`, npm's `codex.cmd`).
+#[must_use]
+pub fn exe_names(name: &str) -> Vec<String> {
+    if cfg!(windows) {
+        vec![format!("{name}.exe"), format!("{name}.cmd")]
+    } else {
+        vec![name.to_owned()]
+    }
+}
+
+/// Where installers put agent CLIs (npm, pnpm, bun, Volta, nvm, Homebrew, Nix, Snap, `WinGet`,
+/// Scoop, the user's local bin), for when `PATH` is short. Agent processes get these on their
+/// `PATH` too, so a Node-based CLI finds `node`.
 #[must_use]
 pub fn bin_dirs() -> Vec<PathBuf> {
-    let mut dirs = Vec::new();
+    let npm_bin = if cfg!(windows) { "" } else { "bin" };
+    let mut dirs: Vec<PathBuf> = [
+        env_dir("NPM_CONFIG_PREFIX").map(|d| d.join(npm_bin)),
+        env_dir("PNPM_HOME"),
+        env_dir("BUN_INSTALL").map(|d| d.join("bin")),
+        env_dir("VOLTA_HOME").map(|d| d.join("bin")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
     if let Some(home) = home() {
         for d in [
             ".local/bin",
@@ -366,18 +394,58 @@ pub fn bin_dirs() -> Vec<PathBuf> {
             ".volta/bin",
             ".yarn/bin",
             "bin",
+            ".local/share/pnpm",
+            "Library/pnpm",
+            ".nix-profile/bin",
+            ".linuxbrew/bin",
+            "scoop/shims",
         ] {
             dirs.push(home.join(d));
         }
+        // nvm's newest Node, where `npm i -g` put CLIs when nvm is in use.
+        let nvm = env_dir("NVM_DIR").unwrap_or_else(|| home.join(".nvm"));
+        if let Some(newest) = std::fs::read_dir(nvm.join("versions/node"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .max_by_key(|p| node_version(p))
+        {
+            dirs.push(newest.join("bin"));
+        }
+    }
+    if let Some(app_data) = env_dir("APPDATA") {
+        dirs.push(app_data.join("npm"));
+    }
+    if let Some(local) = env_dir("LOCALAPPDATA") {
+        dirs.push(local.join("pnpm"));
+        dirs.push(local.join("Microsoft/WinGet/Links"));
     }
     for d in [
         "/opt/homebrew/bin",
         "/usr/local/bin",
         "/home/linuxbrew/.linuxbrew/bin",
+        "/usr/bin",
+        "/snap/bin",
+        "/nix/var/nix/profiles/default/bin",
     ] {
         dirs.push(PathBuf::from(d));
     }
     dirs
+}
+
+/// `v22.11.0` → `(22, 11, 0)`, to pick nvm's newest Node.
+fn node_version(dir: &Path) -> (u32, u32, u32) {
+    let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    let mut parts = name
+        .trim_start_matches('v')
+        .split('.')
+        .map(|p| p.parse().unwrap_or(0));
+    (
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+    )
 }
 
 /// Where a CLI's newest version is listed: the channel its update command installs from.
@@ -421,7 +489,9 @@ pub fn brew_package(program: &Path) -> Option<VersionSource> {
 #[must_use]
 pub fn default_update(program: &Path, package: &str) -> Option<UpdatePlan> {
     let real = std::fs::canonicalize(program).unwrap_or_else(|_| program.to_path_buf());
-    if real.to_string_lossy().contains(".app/") {
+    // Inside a desktop app (macOS `.app`, an Electron app's `resources`): the app updates it.
+    let real = real.to_string_lossy().replace('\\', "/");
+    if real.contains(".app/") || real.contains("/resources/") {
         return None;
     }
     Some(match brew_package(program) {
@@ -501,21 +571,25 @@ pub fn get(id: &str) -> Option<&'static dyn Harness> {
 }
 
 /// The harness that fills `role`: the user's pick from Settings when it can, else the first
-/// harness that does.
+/// harness that does. With Image set to direct, the coding agent draws (with `mosim gen image`).
 #[must_use]
 pub fn for_role(role: Role, settings: &Settings) -> &'static dyn Harness {
-    get(settings.agents.get(role))
+    let image = &settings.media.image;
+    let (role, id) = match role {
+        Role::Art if image.way == MediaWay::Agent => (Role::Art, image.agent.as_str()),
+        _ => (Role::Coding, settings.agents.coding.as_str()),
+    };
+    get(id)
         .filter(|h| h.roles().contains(&role))
         .or_else(|| all().into_iter().find(|h| h.roles().contains(&role)))
         .unwrap_or(&CLAUDE)
 }
 
-/// The art agent can paint: the harness Settings picks for art is installed (or at its path there).
+/// Art can be drawn: the harness that draws (see [`for_role`]) is installed (or at its path).
 #[must_use]
 pub fn art_ready(settings: &Settings) -> bool {
     let h = for_role(Role::Art, settings);
-    h.roles().contains(&Role::Art)
-        && h.available(settings.harness_paths.get(h.id()).map(String::as_str))
+    h.available(settings.harness_paths.get(h.id()).map(String::as_str))
 }
 
 /// A harness as Settings shows it.

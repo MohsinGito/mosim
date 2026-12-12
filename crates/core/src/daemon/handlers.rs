@@ -65,13 +65,15 @@ fn expand_home(path: &str) -> PathBuf {
 impl Daemon {
     pub(crate) async fn app_info(self: &Arc<Self>, _: Empty) -> RpcResult<AppInfo> {
         let tools = blocking(|| {
+            // Agents are looked up where they install, not only on `PATH`.
             let agents = mosim_engine::sessions::harness::all()
                 .into_iter()
-                .map(mosim_engine::sessions::Harness::binary);
+                .map(|h| (h.binary(), h.program()));
+            let others = ["node", "bun", "git", "ffmpeg"].map(|name| (name, name.to_owned()));
             Ok(agents
-                .chain(["node", "bun", "git", "ffmpeg"])
-                .map(|name| {
-                    let path = which::which(name).ok();
+                .chain(others)
+                .map(|(name, program)| {
+                    let path = which::which(program).ok();
                     Tool {
                         name: name.to_owned(),
                         found: path.is_some(),
@@ -721,10 +723,18 @@ impl Daemon {
             let at = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(0));
+            let here = &params.here;
+            // What they point at on a board goes beside the line with the board's key: a
+            // session's board is only its own session's to hear about.
+            let board = here.board.as_ref().and_then(|b| {
+                let line = mosim_engine::prompts::here::board_line(b)?;
+                Some(serde_json::json!({ "key": b.key, "line": line }))
+            });
             mosim_project::fsutil::write_json(
                 &path,
                 &serde_json::json!({
-                    "line": mosim_engine::prompts::here::line(&params.here),
+                    "line": mosim_engine::prompts::here::line(here),
+                    "board": board,
                     "at": at,
                 }),
             )?;

@@ -270,7 +270,7 @@ function pictureSurface(
       return {
         what: at ? `${placeWords(at, size)} of ${c.title}` : c.title,
         detail: [
-          `The picture \`${c.image}\` (${size[0]}×${size[1]} px) of the art request \`art:${c.request}\` ("${c.title}").`,
+          `The picture \`${c.image}\` of the art request \`art:${c.request}\` ("${c.title}").`,
           at ? `Where: ${whereOn(at, size)}.` : "Where: beside the picture, not on it.",
         ],
         refs: [`art:${c.request}`],

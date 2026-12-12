@@ -105,6 +105,10 @@ export default function PlayArea() {
   const playParams = usePlayParams();
   const play = usePlay();
   const newScenarios = useHasNew("scenario");
+  const newKnobs = useHasNew("knob");
+  const newActions = useHasNew("action");
+  // The Game view's left side holds them: its switch and its closed panel point the way there.
+  const newInGame = newScenarios || newKnobs || newActions;
   const link = useLink();
   const scene = link.find((x) => x.id === "scene");
   const view: View = VIEWS.includes(route.path[0] as View) ? (route.path[0] as View) : "game";
@@ -382,6 +386,7 @@ export default function PlayArea() {
             label: (
               <>
                 <Play aria-hidden /> Game
+                {newInGame && view !== "game" ? <NewMark /> : null}
               </>
             ),
           },
@@ -473,8 +478,14 @@ export default function PlayArea() {
           value: "settings",
           label: "Configs",
           icon: FileCog,
+          badge: newKnobs ? <NewMark /> : undefined,
         },
-        { value: "actions", label: "Actions", icon: Zap },
+        {
+          value: "actions",
+          label: "Actions",
+          icon: Zap,
+          badge: newActions ? <NewMark /> : undefined,
+        },
         { value: "devices", label: "Devices", icon: LayoutGrid },
       ]}
     />
@@ -639,6 +650,7 @@ export default function PlayArea() {
                   side="left"
                   name="the outliner"
                   open={play.panels.hierarchy}
+                  dot={newInGame && view === "game"}
                   onToggle={() => play.togglePanel("hierarchy")}
                   className="z-20"
                 />

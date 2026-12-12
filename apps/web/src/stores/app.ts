@@ -67,12 +67,10 @@ export interface Selection {
   forTask?: string;
 }
 
-/** A view inside an area, for the dock: its path line and the note the agent gets. */
+/** A view inside an area, for the dock's path line and the agent's "where you are". */
 export interface Where {
   /** Shown after the area in the dock's path line (`Task requests · 22 not made yet`). */
   label: string;
-  /** Added to the ask, in words for the agent. */
-  note: string;
 }
 
 export function parseHash(hash: string): Route {

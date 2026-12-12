@@ -31,4 +31,8 @@ icon: string | null,
 /**
  * When the picture last changed (Unix ms), so a redrawn one shows.
  */
-iconAt: number | null, };
+iconAt: number | null, 
+/**
+ * When its file last changed (Unix ms): What's new marks it updated.
+ */
+modified: number | null, };

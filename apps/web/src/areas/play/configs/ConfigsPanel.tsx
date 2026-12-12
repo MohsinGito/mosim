@@ -6,6 +6,7 @@ import { useDock } from "@/dock/store";
 import type { ConfigFile } from "@/generated/ConfigFile";
 import { Button, PanelHead, Skeleton } from "@/kit";
 import { Wand2 } from "@/kit/icons";
+import { useNewIds } from "@/news";
 import { AREA_IDS, type AreaId, useApp } from "@/stores/app";
 import type { Session } from "../link";
 import { useScenariosState } from "../ScenarioTiles";
@@ -49,6 +50,15 @@ export function ConfigsPanel({
           : [],
       ),
     [scenarioList, files],
+  );
+  // What's new this visit shows on top, whatever is open.
+  const newIds = useNewIds("knob");
+  const news = useMemo(
+    () =>
+      files.flatMap((f) =>
+        f.knobs.filter((k) => newIds.has(fullPath(k))).map((k) => [f, k] as const),
+      ),
+    [files, newIds],
   );
   const showAll = useTune((s) => s.all);
   const set = useTune((s) => s.set);
@@ -100,6 +110,7 @@ export function ConfigsPanel({
       ) : (
         <KnobList
           files={shown}
+          news={news}
           elsewhere={all ? state.elsewhere : []}
           selected={selected}
           currentOf={currentOf}

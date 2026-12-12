@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use super::harness::{
     AgentEvent, CommandSpec, Harness, Launch, Role, TurnEnd, UpdatePlan, Usage, VersionSource,
-    clip, default_update,
+    clip, default_update, env_dir, home,
 };
 
 pub struct Pi;
@@ -75,7 +75,16 @@ function run(argv: string[], input: unknown) {{
 }}
 
 function hook(kind: string, payload: Record<string, unknown>) {{
-  if (HOOK) run([...HOOK, kind], payload);
+  return HOOK ? run([...HOOK, kind], payload) : undefined;
+}}
+
+/** What Mosim's prompt hook adds out of sight (where the user is, what changed on a board). */
+function added(out: string | undefined): string | undefined {{
+  try {{
+    return JSON.parse(out ?? "").hookSpecificOutput?.additionalContext || undefined;
+  }} catch {{
+    return undefined;
+  }}
 }}
 
 function where(ctx: any) {{
@@ -89,7 +98,10 @@ export default function (pi: any) {{
     hook("start", where(ctx));
   }});
   pi.on("before_agent_start", async (event: any, ctx: any) => {{
-    if (event.messageType === "user") hook("prompt", {{ ...where(ctx), prompt: event.prompt }});
+    if (event.messageType !== "user") return undefined;
+    const note = added(hook("prompt", {{ ...where(ctx), prompt: event.prompt }})?.stdout);
+    // A message only the agent sees, sent with the user's.
+    return note ? {{ message: {{ customType: "mosim", content: note, display: false }} }} : undefined;
   }});
   pi.on("tool_call", async (event: any) => {{
     const call = {{ tool_name: event.toolName, tool_input: event.input }};
@@ -137,6 +149,17 @@ impl Harness for Pi {
 
     fn roles(&self) -> &'static [Role] {
         &[Role::Coding]
+    }
+
+    /// Where its install script puts it (`PI_CODING_AGENT_DIR`, else `~/.pi/agent`).
+    fn known_installs(&self) -> Vec<PathBuf> {
+        let Some(dir) =
+            env_dir("PI_CODING_AGENT_DIR").or_else(|| home().map(|h| h.join(".pi/agent")))
+        else {
+            return Vec::new();
+        };
+        let name = if cfg!(windows) { "pi.cmd" } else { "pi" };
+        vec![dir.join("bin").join(name)]
     }
 
     fn npm_package(&self) -> Option<&'static str> {

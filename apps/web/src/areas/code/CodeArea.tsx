@@ -71,7 +71,7 @@ export default function CodeArea() {
   // The dock's agent hears which file is open.
   useEffect(() => {
     if (!active) return;
-    setWhere({ label: active, note: `The user has ${active} open in the Code area.` });
+    setWhere({ label: active });
     return () => setWhere(null);
   }, [active, setWhere]);
 

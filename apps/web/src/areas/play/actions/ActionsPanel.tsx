@@ -19,6 +19,7 @@ import {
 import { Check, Play, Plus, X, Zap } from "@/kit/icons";
 import { fileUrl } from "@/lib/core";
 import { cn } from "@/lib/utils";
+import { NewDot, useNewIds } from "@/news";
 import type { Session } from "../link";
 import { askAgent } from "../scenarios/store";
 
@@ -46,15 +47,19 @@ export function ActionsPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, Result>>({});
 
+  const newIds = useNewIds("action");
+  // What's new this visit sits in its own group on top.
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const fresh: Action[] = [];
     const out = new Map<string, Action[]>();
     for (const a of state?.actions ?? []) {
       if (q && !`${a.name} ${a.group} ${a.description ?? ""}`.toLowerCase().includes(q)) continue;
-      out.set(a.group, [...(out.get(a.group) ?? []), a]);
+      if (newIds.has(a.id)) fresh.push(a);
+      else out.set(a.group, [...(out.get(a.group) ?? []), a]);
     }
-    return [...out];
-  }, [state, query]);
+    return fresh.length > 0 ? [["New and updated", fresh] as const, ...out] : [...out];
+  }, [state, query, newIds]);
 
   const run = (a: Action, inputs: Values) => {
     if (!projectId) return;
@@ -85,8 +90,9 @@ export function ActionsPanel({
           </EmptyState>
         )}
         <div className="grid gap-3 px-2 pb-2">
-          {groups.map(([group, items]) => (
-            <section key={group} className="grid gap-1.5">
+          {groups.map(([group, items], i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a folder can share the top group's name
+            <section key={`${i}:${group}`} className="grid gap-1.5">
               {group ? (
                 <h3 className="px-0.5 text-[10.5px] font-semibold tracking-wider text-faint uppercase">
                   {group}
@@ -185,7 +191,10 @@ function ActionCard({
           </button>
         </Tooltip>
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <span className="truncate text-sm font-medium text-fg">{action.name}</span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-sm font-medium text-fg">{action.name}</span>
+            <NewDot kind="action" id={action.id} />
+          </span>
           {action.description ? (
             <span className="line-clamp-2 text-xs text-faint">{action.description}</span>
           ) : null}

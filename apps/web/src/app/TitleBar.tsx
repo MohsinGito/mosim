@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import { useComments } from "@/comments";
 import { useProject, useProjectId, useProjects, useSessions } from "@/data/project";
 import { useToolUpdates } from "@/data/queries";
-import { Kbd, Menu, type MenuItem, Spinner, Tooltip } from "@/kit";
+import { Kbd, Menu, type MenuItem, Popover, Spinner, Tooltip } from "@/kit";
 import {
   Bot,
   Check,
@@ -14,8 +14,10 @@ import {
   Plus,
   Search,
   Settings,
+  Sparkles,
 } from "@/kit/icons";
 import { cn } from "@/lib/utils";
+import { NewsList, useHasNew } from "@/news";
 import { useApp } from "@/stores/app";
 import { useKeymap } from "@/stores/keymap";
 import { dockHere } from "./areas";
@@ -146,6 +148,8 @@ function ProjectTools({
   const toolUpdates = useToolUpdates();
   const working = sessions?.filter((r) => r.status === "running" || r.status === "checking");
   const count = working?.length ?? 0;
+  const news = useHasNew();
+  const [newsOpen, setNewsOpen] = useState(false);
   return (
     <>
       <div className="flex flex-1 justify-center">
@@ -181,6 +185,15 @@ function ProjectTools({
             onClick={() => toggleDock()}
           />
         ) : null}
+        <Popover
+          open={newsOpen}
+          onOpenChange={setNewsOpen}
+          align="end"
+          className="w-80"
+          trigger={<TitleIcon icon={Sparkles} label="What's new" on={newsOpen} dot={news} />}
+        >
+          <NewsList />
+        </Popover>
         <TitleIcon
           icon={Settings}
           label="Settings"
@@ -193,7 +206,10 @@ function ProjectTools({
   );
 }
 
-/** A 30px icon button in the header (with a word beside the icon when `text` is given), with a warn dot when something there wants a look. */
+/**
+ * A 30px icon button in the header (with a word beside the icon when `text` is given), with a warn
+ * dot when something there wants a look. As a popover's trigger it takes the popover's props.
+ */
 function TitleIcon({
   icon: Icon,
   text,
@@ -202,7 +218,7 @@ function TitleIcon({
   on,
   dot,
   iris,
-  onClick,
+  ...rest
 }: {
   icon: IconType;
   text?: string;
@@ -211,15 +227,14 @@ function TitleIcon({
   on: boolean;
   dot?: boolean;
   iris?: boolean;
-  onClick: () => void;
-}) {
+} & Omit<ComponentProps<"button">, "children" | "className" | "type">) {
   return (
     <Tooltip content={label} shortcut={shortcut}>
       <button
         type="button"
+        {...rest}
         aria-label={label}
         aria-pressed={on}
-        onClick={onClick}
         className={cn(
           "relative flex h-[30px] items-center justify-center gap-1.5 rounded-[var(--radius-control)] text-muted",
           text ? "px-2.5 text-sm" : "w-[30px]",

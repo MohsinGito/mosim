@@ -1,6 +1,7 @@
-//! Where the user is in Mosim, in one sentence ("They're in Play › Level 2, with Spiky
-//! (`actor:spiky`) selected."). The editor keeps it in `.mosim/local/here.json`; the prompt hook
-//! adds it to a message when it changed since the last one sent.
+//! Where the user is in Mosim, in a line ("They're in Play › Level 2, with Spiky (`actor:spiky`)
+//! selected."). The editor keeps it in `.mosim/local/here.json`; the prompt hook adds it to a
+//! message when it changed since the last one sent. What they picked on a board is kept beside
+//! it with the board's key: a session's board is only its own session's to hear about.
 
 use std::fmt::Write as _;
 
@@ -14,8 +15,8 @@ use ts_rs::TS;
 pub struct Here {
     /// The place: `Play › Level 2`.
     pub label: String,
-    /// A view's own note (`Where: Docs › Combat (`docs/combat.md`). Change…`); its first sentence
-    /// is used instead of the label.
+    /// A view's own note (`Where: Releases › v0.2 (`…`). Open: task `t3`…`), used instead of the
+    /// label: its first sentence is the place, the rest what is open there.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub note: Option<String>,
@@ -67,11 +68,11 @@ pub struct Picked {
     pub context: Option<String>,
 }
 
-/// The sentence for `here`.
+/// Where the user is: the place and what they picked there, then the rest of the view's note.
 #[must_use]
 pub fn line(here: &Here) -> String {
-    let source = here.note.as_deref().unwrap_or(&here.label);
-    let first = first_sentence(source);
+    let source = here.note.as_deref().unwrap_or(&here.label).trim();
+    let (first, rest) = split_first(source);
     let place = first.strip_prefix("Where:").map_or(first, str::trim_start);
     let place = place.strip_suffix('.').unwrap_or(place);
     let mut out = format!("They're in {place}");
@@ -83,45 +84,54 @@ pub fn line(here: &Here) -> String {
         }
     }
     out.push('.');
-    if let Some(b) = here.board.as_ref().filter(|b| !b.items.is_empty()) {
-        let named: Vec<String> = b
-            .items
-            .iter()
-            .take(POINTED_MAX)
-            .map(|i| {
-                let label = i.label.trim();
-                if label.is_empty() {
-                    format!("`{}`", i.id)
-                } else {
-                    format!("`{}` ({label})", i.id)
-                }
-            })
-            .collect();
-        let more = b.items.len().saturating_sub(POINTED_MAX);
-        let _ = write!(
-            out,
-            " On the board `{}/` (`mosim board status {}`) they're pointing at {}{}: what they say is about {}.",
-            b.dir,
-            b.key,
-            named.join(", "),
-            if more > 0 {
-                format!(" and {more} more")
-            } else {
-                String::new()
-            },
-            if b.items.len() == 1 { "it" } else { "these" }
-        );
+    if !rest.is_empty() {
+        let _ = write!(out, " {rest}");
     }
     out
 }
 
-/// Up to and with the first full stop that has a space after it.
-fn first_sentence(text: &str) -> &str {
+/// What they point at on a board, in a sentence; `None` with nothing picked.
+#[must_use]
+pub fn board_line(b: &Pointing) -> Option<String> {
+    if b.items.is_empty() {
+        return None;
+    }
+    let named: Vec<String> = b
+        .items
+        .iter()
+        .take(POINTED_MAX)
+        .map(|i| {
+            let label = i.label.trim();
+            if label.is_empty() {
+                format!("`{}`", i.id)
+            } else {
+                format!("`{}` ({label})", i.id)
+            }
+        })
+        .collect();
+    let more = b.items.len().saturating_sub(POINTED_MAX);
+    Some(format!(
+        "On the board `{}/` (`mosim board status {}`) they're pointing at {}{}: what they say is about {}.",
+        b.dir,
+        b.key,
+        named.join(", "),
+        if more > 0 {
+            format!(" and {more} more")
+        } else {
+            String::new()
+        },
+        if b.items.len() == 1 { "it" } else { "these" }
+    ))
+}
+
+/// The first sentence (up to and with the first full stop that has a space after it) and what
+/// follows it.
+fn split_first(text: &str) -> (&str, &str) {
     let bytes = text.as_bytes();
     let end = (0..bytes.len().saturating_sub(1))
         .find(|&i| bytes[i] == b'.' && (bytes[i + 1] as char).is_whitespace())
         .map_or(text.len(), |i| i + 1);
-    text[..end].trim()
+    (text[..end].trim(), text[end..].trim())
 }
 
 /// What the prompt hook adds: the line when it differs from the last one sent and the prompt
@@ -138,6 +148,35 @@ pub fn addition(line: Option<&str>, sent: Option<&str>, prompt: &str) -> Option<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn says_the_place_then_what_is_open_there() {
+        let here = Here {
+            label: "Releases › v0.2".into(),
+            note: Some(
+                "Where: Releases › v0.2 (`.mosim/releases/v0-2/release.md`). Open: task `t3`."
+                    .into(),
+            ),
+            ..Here::default()
+        };
+        assert_eq!(
+            line(&here),
+            "They're in Releases › v0.2 (`.mosim/releases/v0-2/release.md`). Open: task `t3`."
+        );
+        let picked = Here {
+            label: "Play › Level 2".into(),
+            selection: Some(Picked {
+                reference: "actor:spiky@idle".into(),
+                label: "Spiky".into(),
+                context: None,
+            }),
+            ..Here::default()
+        };
+        assert_eq!(
+            line(&picked),
+            "They're in Play › Level 2, with Spiky (`actor:spiky`) selected."
+        );
+    }
 
     #[test]
     fn adds_the_line_once_and_never_when_said() {

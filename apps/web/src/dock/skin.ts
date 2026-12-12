@@ -25,9 +25,6 @@ export function skinAsk(skin: Skin, step?: string): GameAsk {
       at
         ? `The user is on the step ${title(at)}: ${STEP_INFO[at].question} (${STEP_INFO[at].ask}).`
         : "",
-      skin.status === "draft"
-        ? "The user decides it here, one step at a time, and picks each thing; nothing in the game changes until its release. `skin.md` is the skin's doc. The `mosim-game` skill, Reskin, has the folder and how options are made."
-        : "It is decided; changes now go to its release.",
       open.length > 0 && skin.status === "draft" ? `Steps still open: ${open.join(", ")}.` : "",
     ]
       .filter(Boolean)

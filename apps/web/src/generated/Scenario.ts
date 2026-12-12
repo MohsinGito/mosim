@@ -59,6 +59,10 @@ approved?: string,
  */
 checked?: number, 
 /**
+ * When its file last changed (Unix ms): What's new marks it updated.
+ */
+modified?: number, 
+/**
  * Its takes' ids, newest first.
  */
 takes: Array<string>, 

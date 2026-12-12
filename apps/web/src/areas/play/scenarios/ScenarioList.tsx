@@ -97,7 +97,7 @@ export function ScenarioList({
     const rest = all
       .map((g) => ({ ...g, items: g.items.filter((s) => !isNew(s)) }))
       .filter((g) => g.items.length > 0);
-    return [{ name: "New", items: fresh }, ...rest];
+    return [{ name: "New and updated", items: fresh }, ...rest];
   }, [list, filter, query, newIds]);
   // A chapter picked in the inspector keeps its Scenario's card picked.
   const chosenChapter = list.find((s) => s.id === selected && s.chapterOf);

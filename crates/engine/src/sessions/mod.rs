@@ -506,6 +506,30 @@ pub fn take_pending_context(session_dir: &Path) -> Option<String> {
     (!text.is_empty()).then(|| text.to_owned())
 }
 
+/// Where the user is in Mosim (`.mosim/local/here.json`, worded by `prompts::here`), for the
+/// agent of the session in `session_dir`: the place, then what they point at on a board, unless
+/// that board is another session's own.
+#[must_use]
+pub fn here_line(session_dir: &Path) -> Option<String> {
+    let sessions = session_dir.parent()?;
+    let text = std::fs::read_to_string(sessions.parent()?.join("here.json")).ok()?;
+    let here: Value = serde_json::from_str(&text).ok()?;
+    let mut line = here.get("line")?.as_str()?.trim().to_owned();
+    if line.is_empty() {
+        return None;
+    }
+    let board = here.get("board");
+    let key = board.and_then(|b| b.get("key")).and_then(Value::as_str);
+    let pointing = board.and_then(|b| b.get("line")).and_then(Value::as_str);
+    if let (Some(key), Some(pointing)) = (key, pointing) {
+        let mine = session_dir.file_name().and_then(|n| n.to_str()) == Some(key);
+        if mine || !sessions.join(key).is_dir() {
+            let _ = write!(line, " {pointing}");
+        }
+    }
+    Some(line)
+}
+
 /// The session's own scratch folder: tries, test renders, downloads and throwaway scripts go
 /// here, the way any agent uses `/tmp`, so the game only gets finished work. It sits in the
 /// session's folder (`.mosim/local/`, out of git) rather than the system temp folder: inside the

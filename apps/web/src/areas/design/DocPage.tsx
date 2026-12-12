@@ -13,6 +13,7 @@ import {
   Textarea,
 } from "@/kit";
 import { Pencil } from "@/kit/icons";
+import { useSeen } from "@/news";
 import { useApp } from "@/stores/app";
 import { StateLine } from "./Blueprint";
 import { DesignTop } from "./DesignArea";
@@ -27,6 +28,7 @@ export function DocPage({ id }: { id: string }) {
   const docs = useDocs();
   const project = useProjectId();
   const doc = docs?.find((d) => d.id === id);
+  useSeen("doc", id);
   return (
     <>
       <DesignTop />

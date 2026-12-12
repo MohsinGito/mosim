@@ -48,7 +48,7 @@ export function ArtViewer({
             return {
               what: b ? `${placeWords(b, size)} of ${comment.title}` : comment.title,
               detail: [
-                `The picture \`${comment.image}\` (${size[0]}×${size[1]} px) of the art request \`art:${comment.request}\` ("${comment.title}").`,
+                `The picture \`${comment.image}\` of the art request \`art:${comment.request}\` ("${comment.title}").`,
                 b ? `Where: ${whereOn(b, size)}.` : "Where: beside the picture, not on it.",
               ],
               refs: [`art:${comment.request}`],

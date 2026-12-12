@@ -414,14 +414,6 @@ fn invalid(msg: impl Into<String>) -> crate::api::RpcError {
 /// The longest message the terminal shows whole (doc 31); a longer one shows its first line.
 const SHORT_LINE: usize = 120;
 
-/// Where the user is in Mosim (`.mosim/local/here.json`), for CLIs without a prompt hook.
-fn here_line(project: &Project) -> Option<String> {
-    let text = std::fs::read_to_string(project.local_dir().join("here.json")).ok()?;
-    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let line = value.get("line")?.as_str()?.trim();
-    (!line.is_empty()).then(|| line.to_owned())
-}
-
 /// rest is (`.mosim/local/notes/<session>-<n>.md`).
 fn mosim_line(project: &Project, id: &str, text: &str) -> String {
     let text = text.trim();
@@ -2248,7 +2240,8 @@ impl Daemon {
             text.to_owned()
         } else {
             // No hook to hide it: typed after the words, with where the user is.
-            if let Some(here) = here_line(&handle.project()) {
+            let dir = sessions::session_dir(&handle.project(), &params.id)?;
+            if let Some(here) = sessions::here_line(&dir) {
                 hidden.push(here);
             }
             format!("{text}\n\n{}", hidden.join("\n\n"))

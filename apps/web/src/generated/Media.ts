@@ -6,7 +6,8 @@ import type { MediaPick } from "./MediaPick";
  */
 export type Media = { 
 /**
- * AI changes in the picture editor.
+ * Every image: art requests, the Art tab's changes and the picture editor's AI tools. An
+ * agent draws them, or the coding agent makes them with `mosim gen image` (direct).
  */
 image: MediaPick, video: MediaPick, 
 /**

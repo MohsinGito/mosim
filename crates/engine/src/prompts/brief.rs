@@ -23,6 +23,18 @@ use crate::util::estimate_tokens;
 /// Added to the core brief when the art agent can paint.
 const ART_READY: &str = "\n\n## Art agent\nOne is set up: when you want a picture of the game (a mockup, a concept, a painted screen, art for a board), ask it for one through `mosim-art` instead of drawing it yourself with code or shapes.";
 
+/// How a drawing job makes its images, from Settings' Image pick.
+const DRAW_WITH_AGENT: &str = "\n\n## Making images\nUse your built-in image generation, one call per file unless the request asks for one sheet.";
+const DRAW_DIRECT: &str = "\n\n## Making images\nMake each file with `mosim gen image \"<prompt>\" --out <file> [--image <picture to change or match>]`: it calls the picture service picked in Settings with the user's key and adds the cost to your session. One call per file; the prompt carries what the request and its references say, since the service sees only the prompt and the one `--image`.";
+
+fn draw_way(settings: &crate::settings::Settings) -> &'static str {
+    if settings.media.image.way == crate::settings::MediaWay::Direct {
+        DRAW_DIRECT
+    } else {
+        DRAW_WITH_AGENT
+    }
+}
+
 const MAX_GOLDENS: usize = 2;
 /// How many Scenarios a brief names; `mosim scenario list` has the rest.
 const MAX_SCENARIOS: usize = 3;
@@ -151,7 +163,9 @@ pub fn compile(cx: &BriefContext<'_>, request: &BriefRequest) -> Result<Brief> {
         return Ok(lean(cx, request, job.agent, section.skill_name()));
     }
     let mut core = CORE_BRIEF.trim().to_owned();
-    if crate::sessions::harness::art_ready(cx.settings) {
+    if job.agent == Role::Art {
+        core.push_str(draw_way(cx.settings));
+    } else if crate::sessions::harness::art_ready(cx.settings) {
         core.push_str(ART_READY);
     }
     let mut blocks = vec![
@@ -216,8 +230,13 @@ pub fn compile(cx: &BriefContext<'_>, request: &BriefRequest) -> Result<Brief> {
 /// follows carries the style and references, so no Direction, section or attachment list.
 fn lean(cx: &BriefContext<'_>, request: &BriefRequest, agent: Role, skill: String) -> Brief {
     let system = format!(
-        "{}\n\n# Game: {}",
+        "{}{}\n\n# Game: {}",
         DRAW_BRIEF.trim(),
+        if agent == Role::Art {
+            draw_way(cx.settings)
+        } else {
+            ""
+        },
         cx.project.config.name
     );
     let task = request.task.trim();

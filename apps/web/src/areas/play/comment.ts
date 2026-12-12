@@ -107,10 +107,10 @@ export function frameSurface({
       const found = likelyUnder(tree, rects, box, size);
       const scene = session?.status?.scene;
       const shown = target.ref?.startsWith("scene:") ? undefined : scene;
+      // The view's size is in the box's line.
       const view = [
         target.state ? `state \`${target.state}\`` : null,
         target.device ? `on ${target.device}` : null,
-        `${size[0]}×${size[1]} CSS px`,
         shown ? `scene on screen \`scene:${shown}\`` : null,
       ]
         .filter(Boolean)
@@ -136,7 +136,7 @@ export function frameSurface({
       const first = found[0]?.node;
       return {
         what: first ? first.name : placeWords(box, size),
-        detail: [`View: ${view}.`, `Box: ${whereOn(box, size)}.`, ...objects],
+        detail: [...(view ? [`View: ${view}.`] : []), `Where: ${whereOn(box, size)}.`, ...objects],
         refs,
       };
     },

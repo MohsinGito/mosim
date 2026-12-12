@@ -39,6 +39,8 @@ pub struct Action {
     pub icon: Option<String>,
     /// When the picture last changed (Unix ms), so a redrawn one shows.
     pub icon_at: Option<f64>,
+    /// When its file last changed (Unix ms): What's new marks it updated.
+    pub modified: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
@@ -60,11 +62,12 @@ pub fn list(project: &Project) -> ActionsState {
             let text = std::fs::read_to_string(&file).ok()?;
             let meta = action_meta(Lang::from_path(&path)?, &text);
             let svg = file.with_file_name(format!("{id}.svg"));
-            let icon_at = std::fs::metadata(&svg)
-                .and_then(|m| m.modified())
-                .ok()
-                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                .map(|d| d.as_secs_f64() * 1000.0);
+            let modified_ms = |p: &Path| {
+                let at = std::fs::metadata(p).and_then(|m| m.modified()).ok()?;
+                let since = at.duration_since(std::time::UNIX_EPOCH).ok()?;
+                Some(since.as_secs_f64() * 1000.0)
+            };
+            let icon_at = modified_ms(&svg);
             let icon = icon_at.and_then(|_| project.relative(&svg));
             Some(Action {
                 name: meta.name.unwrap_or_else(|| id.clone()),
@@ -76,6 +79,7 @@ pub fn list(project: &Project) -> ActionsState {
                 path,
                 icon,
                 icon_at,
+                modified: modified_ms(&file),
             })
         })
         .collect();

@@ -11,8 +11,8 @@ export type Here = {
  */
 label: string, 
 /**
- * A view's own note (`Where: Docs › Combat (`docs/combat.md`). Change…`); its first sentence
- * is used instead of the label.
+ * A view's own note (`Where: Releases › v0.2 (`…`). Open: task `t3`…`), used instead of the
+ * label: its first sentence is the place, the rest what is open there.
  */
 note?: string, 
 /**

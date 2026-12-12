@@ -7,7 +7,16 @@ import { CommentList, deliver, syncComments, useComments } from "@/comments";
 import { rpc } from "@/data/core";
 import { useArt, useProjectId, useSession, useSessions, useTerminals } from "@/data/project";
 import type { SessionRecord } from "@/generated/SessionRecord";
-import { Button, confirmDelete, IconButton, Menu, type MenuItem, Resizable, Skeleton } from "@/kit";
+import {
+  Button,
+  confirmDelete,
+  IconButton,
+  Menu,
+  type MenuItem,
+  Popover,
+  Resizable,
+  Skeleton,
+} from "@/kit";
 import {
   Check,
   ChevronDown,
@@ -23,6 +32,7 @@ import {
   X,
 } from "@/kit/icons";
 import { cn } from "@/lib/utils";
+import { MadeList, useMade, useNewsStore } from "@/news";
 import { useApp } from "@/stores/app";
 import { usePlace, useSectionJobs } from "./context";
 import { HelperBar, HelpersButton, helperName, PictureRow } from "./Helpers";
@@ -31,6 +41,9 @@ import { SessionBoard } from "./SessionBoard";
 import { send, type Target } from "./send";
 import { helperPictures, helpersOf } from "./spawned";
 import { type Attached, chatKey, chatSession, useDock } from "./store";
+
+/** No session yet: it wrote nothing. */
+const NO_FILES: readonly string[] = [];
 
 /** A plain terminal shown in the dock: its chat key's ref is `pty:<id>`. */
 const ptyOf = (chat: string) => {
@@ -85,6 +98,11 @@ export function MakeDock() {
     [sessions, recordId],
   );
   const pictures = useMemo(() => helperPictures(helpers, arts ?? []), [helpers, arts]);
+  // What this session made (the scenarios, actions, characters… its files are), to open from here.
+  const made = useMade(record?.touched ?? NO_FILES);
+  const madeCount = made.reduce((n, p) => n + p.rows.length, 0);
+  // The dot: it made something since its Made panel was last opened.
+  const madeLooked = useNewsStore((s) => (recordId ? s.looked[recordId] : undefined)) ?? 0;
   const [watching, setWatching] = useState<string | null>(null);
   const openArt = useApp((st) => st.openArt);
   const openPicture = useCallback(
@@ -399,6 +417,27 @@ export function MakeDock() {
               pictures={pictures}
               onOpen={setWatching}
             />
+          ) : null}
+          {recordId && !pty ? (
+            <Popover
+              align="end"
+              className="w-[420px]"
+              onOpenChange={() => useNewsStore.getState().look(recordId, madeCount)}
+              trigger={
+                <IconButton
+                  icon={Sparkles}
+                  label="What this agent made"
+                  size="sm"
+                  badge={
+                    madeCount > madeLooked ? (
+                      <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-warn ring-2 ring-bg" />
+                    ) : null
+                  }
+                />
+              }
+            >
+              <MadeList made={made} />
+            </Popover>
           ) : null}
           {boardFor ? (
             <IconButton

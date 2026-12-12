@@ -6,7 +6,7 @@ import type { Pointing } from "@/generated/Pointing";
  * What the user has picked on each board, kept outside the board so it lasts while the board is
  * off screen (a session's board flips back to its terminal so they can type). The board picked on
  * last is what the user points at as they talk: Mosim adds it to the "where you are" line the
- * agent gets with their next message.
+ * agent gets with their next message (a session's board: that session's agent only).
  */
 interface PointingState {
   /** Board key → picked item ids. */

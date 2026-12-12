@@ -15,11 +15,7 @@ agents: Agents,
  * Who makes pictures, video and sound (Settings · Agent): an agent, or Mosim calling a
  * service directly with the user's key.
  */
-media: Media, 
-/**
- * Accept learned lines straight away when the user's own words asked for a general change.
- */
-autoAcceptLearned: boolean, budgets: Budgets, 
+media: Media, budgets: Budgets, 
 /**
  * Commit the work when a Review task is accepted (never pushes).
  */

@@ -1,5 +1,5 @@
 //! Our recordings decode in a real player: ffmpeg makes H.264 + AAC, we write them as a
-//! recording, ffmpeg decodes every frame back. Skipped when ffmpeg isn't installed.
+//! recording, ffmpeg decodes every frame back. Skipped when ffmpeg can't make H.264.
 
 use std::process::Command;
 
@@ -11,6 +11,18 @@ fn ffmpeg(args: &[&str]) -> bool {
         .args(args)
         .status()
         .is_ok_and(|s| s.success())
+}
+
+/// The H.264 encoder this ffmpeg has: x264, else `OpenH264` (Fedora's ffmpeg; no B-frames).
+fn h264_encoder() -> Option<&'static str> {
+    let out = Command::new("ffmpeg")
+        .args(["-hide_banner", "-encoders"])
+        .output()
+        .ok()?;
+    let list = String::from_utf8_lossy(&out.stdout);
+    ["libx264", "libopenh264"]
+        .into_iter()
+        .find(|e| list.contains(e))
 }
 
 /// One access unit: whether it's a key frame, and its AVCC bytes.
@@ -95,10 +107,10 @@ fn adts_frames(aac: &[u8]) -> (Vec<Vec<u8>>, Vec<u8>) {
 #[test]
 #[allow(clippy::too_many_lines)]
 fn ffmpeg_decodes_every_frame() {
-    if Command::new("ffmpeg").arg("-version").output().is_err() {
-        eprintln!("ffmpeg not installed: skipped");
+    let Some(encoder) = h264_encoder() else {
+        eprintln!("no ffmpeg with an H.264 encoder: skipped");
         return;
-    }
+    };
     let dir = tempfile::tempdir().unwrap();
     let h264 = dir.path().join("v.h264");
     let aac = dir.path().join("a.aac");
@@ -110,13 +122,15 @@ fn ffmpeg_decodes_every_frame() {
         "-t",
         "3",
         "-c:v",
-        "libx264",
+        encoder,
+        "-profile:v",
+        "high",
         "-bf",
         "0",
         "-g",
         "60",
-        "-x264-params",
-        "aud=1",
+        "-bsf:v",
+        "h264_metadata=aud=insert",
         "-pix_fmt",
         "yuv420p",
         "-f",

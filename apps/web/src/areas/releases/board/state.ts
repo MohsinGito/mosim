@@ -296,11 +296,11 @@ export function usePlanBoard(
     const kept = now.filter((id) => present.some((i) => i.id === id));
     if (kept.length !== now.length || st.pointing?.key === key) setPicks(kept);
   }, [present, key, setPicks]);
-  // A release's board forgets them when it leaves the screen; a session's keeps them while the
-  // dock shows its terminal.
+  // A board forgets them when it leaves the screen; only a session's (its key is the session's
+  // id, `s…`) keeps them while the dock shows its terminal.
   useEffect(
     () => () => {
-      if (key.startsWith("v")) usePointing.getState().drop(key);
+      if (!key.startsWith("s")) usePointing.getState().drop(key);
     },
     [key],
   );

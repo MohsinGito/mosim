@@ -1,5 +1,5 @@
 //! The sample index matches ffprobe's packet list on files ffmpeg makes: a plain MP4 with
-//! B-frames, a fragmented one, and a `QuickTime` file. Skipped when ffmpeg isn't installed.
+//! B-frames, a fragmented one, and a `QuickTime` file. Skipped when ffmpeg can't make H.264.
 
 use std::path::Path;
 use std::process::Command;
@@ -10,6 +10,18 @@ fn ffmpeg(args: &[&str]) -> bool {
         .args(args)
         .status()
         .is_ok_and(|s| s.success())
+}
+
+/// The H.264 encoder this ffmpeg has: x264, else `OpenH264` (Fedora's ffmpeg; no B-frames).
+fn h264_encoder() -> Option<&'static str> {
+    let out = Command::new("ffmpeg")
+        .args(["-hide_banner", "-encoders"])
+        .output()
+        .ok()?;
+    let list = String::from_utf8_lossy(&out.stdout);
+    ["libx264", "libopenh264"]
+        .into_iter()
+        .find(|e| list.contains(e))
 }
 
 /// (pos, size, pts µs, dts µs, key) per packet of one stream, in file order.
@@ -103,10 +115,10 @@ fn check(file: &Path) {
 
 #[test]
 fn matches_ffprobe() {
-    if Command::new("ffmpeg").arg("-version").output().is_err() {
-        eprintln!("ffmpeg not installed: skipped");
+    let Some(encoder) = h264_encoder() else {
+        eprintln!("no ffmpeg with an H.264 encoder: skipped");
         return;
-    }
+    };
     let dir = tempfile::tempdir().unwrap();
     for (name, flags) in [
         ("plain.mp4", vec!["-movflags", "+faststart"]),
@@ -129,7 +141,9 @@ fn matches_ffprobe() {
             "-t",
             "2",
             "-c:v",
-            "libx264",
+            encoder,
+            "-profile:v",
+            "high",
             "-bf",
             "2",
             "-g",

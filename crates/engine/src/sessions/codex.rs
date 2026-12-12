@@ -12,7 +12,9 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
-use super::harness::{AgentEvent, CommandSpec, Harness, Launch, Role, TurnEnd, Usage, clip, home};
+use super::harness::{
+    AgentEvent, CommandSpec, Harness, Launch, Role, TurnEnd, Usage, clip, env_dir, exe_names, home,
+};
 
 pub struct Codex;
 
@@ -253,18 +255,36 @@ impl Harness for Codex {
         Some("@openai/codex")
     }
 
-    /// The Codex the ChatGPT and Codex desktop apps ship.
+    /// The Codex the ChatGPT and Codex desktop apps ship, and where its install script puts it.
     fn known_installs(&self) -> Vec<PathBuf> {
         let mut apps = vec![PathBuf::from("/Applications")];
         apps.extend(home().map(|h| h.join("Applications")));
-        apps.iter()
+        let mut found: Vec<PathBuf> = apps
+            .iter()
             .flat_map(|a| {
                 [
                     a.join("ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"),
                     a.join("Codex.app/Contents/Resources/codex"),
                 ]
             })
-            .collect()
+            .collect();
+        // Not the ChatGPT app's Linux copy (`/usr/lib/chatgpt/resources/codex`): it runs only
+        // inside that app and stops at once without a full Codex install.
+        // Codex's own install script: a link in CODEX_INSTALL_DIR to its copy in CODEX_HOME.
+        let codex_home = env_dir("CODEX_HOME").or_else(|| home().map(|h| h.join(".codex")));
+        let bin_dirs = [
+            env_dir("CODEX_INSTALL_DIR"),
+            codex_home.map(|h| h.join("packages/standalone/current/bin")),
+            env_dir("LOCALAPPDATA").map(|l| l.join("Programs/OpenAI/Codex/bin")),
+            env_dir("LOCALAPPDATA").map(|l| l.join("OpenAI/Codex/bin")),
+        ];
+        found.extend(
+            bin_dirs
+                .into_iter()
+                .flatten()
+                .flat_map(|d| exe_names("codex").into_iter().map(move |n| d.join(n))),
+        );
+        found
     }
 
     /// `auth.json` in Codex's home: `chatgpt` is a ChatGPT plan login.

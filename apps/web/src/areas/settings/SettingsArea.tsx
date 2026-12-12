@@ -3,9 +3,7 @@ import { useRpc, useToolUpdates } from "@/data/queries";
 import { Badge, Kbd, Resizable, TreeRow } from "@/kit";
 import {
   Camera,
-  CircleCheck,
   Cpu,
-  Crosshair,
   Folder,
   Gauge,
   Hammer,
@@ -19,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { useApp } from "@/stores/app";
 import { Accounts } from "./Accounts";
 import { Agent } from "./Agent";
-import { Budgets, Checks, DirectionSettings } from "./Engine";
+import { Budgets } from "./Engine";
 import { Appearance, ProjectSettings } from "./Project";
 import { Recording } from "./Recording";
 import { Shortcuts } from "./Shortcuts";
@@ -100,22 +98,6 @@ const GROUPS: { label: string; pages: Page[] }[] = [
         finds: "cost spend money sessions",
         Body: CostView,
         wide: true,
-      },
-      {
-        id: "checks",
-        label: "Checks",
-        icon: CircleCheck,
-        says: "The build after an agent finishes, handoffs and commits.",
-        finds: "build gate handoff commit code",
-        Body: Checks,
-      },
-      {
-        id: "direction",
-        label: "Direction",
-        icon: Crosshair,
-        says: "What agents learn from your choices.",
-        finds: "learned lines auto-accept",
-        Body: DirectionSettings,
       },
     ],
   },

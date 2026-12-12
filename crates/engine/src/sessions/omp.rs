@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use super::harness::{
     AgentEvent, CommandSpec, Harness, Launch, Role, TurnEnd, UpdatePlan, Usage, VersionSource,
-    clip, default_update, home,
+    clip, default_update, env_dir, home,
 };
 
 pub struct Omp;
@@ -116,7 +116,16 @@ function run(argv: string[], input: unknown) {{
 }}
 
 function hook(kind: string, payload: Record<string, unknown>) {{
-  if (HOOK) run([...HOOK, kind], payload);
+  return HOOK ? run([...HOOK, kind], payload) : undefined;
+}}
+
+/** What Mosim's prompt hook adds out of sight (where the user is, what changed on a board). */
+function added(out: string | undefined): string | undefined {{
+  try {{
+    return JSON.parse(out ?? "").hookSpecificOutput?.additionalContext || undefined;
+  }} catch {{
+    return undefined;
+  }}
 }}
 
 function where(ctx: any) {{
@@ -133,7 +142,10 @@ export default function (pi: any) {{
     hook("start", where(ctx));
   }});
   pi.on("before_agent_start", async (event: any, ctx: any) => {{
-    if (event.reason === "prompt") hook("prompt", {{ ...where(ctx), prompt: event.prompt }});
+    if (event.reason !== "prompt") return undefined;
+    const note = added(hook("prompt", {{ ...where(ctx), prompt: event.prompt }})?.stdout);
+    // A message only the agent sees, sent with the user's.
+    return note ? {{ message: {{ customType: "mosim", content: note, display: false }} }} : undefined;
   }});
   pi.on("tool_call", async (event: any) => {{
     const call = {{ tool_name: event.toolName, tool_input: event.input }};
@@ -180,9 +192,15 @@ impl Harness for Omp {
     }
 
     fn known_installs(&self) -> Vec<PathBuf> {
-        home()
-            .map(|h| vec![h.join(".bun/bin/omp")])
-            .unwrap_or_default()
+        // Its install script (`PI_INSTALL_DIR`, else the usual bin folders) and its Windows one.
+        [
+            env_dir("PI_INSTALL_DIR").map(|d| d.join("omp")),
+            home().map(|h| h.join(".bun/bin/omp")),
+            env_dir("LOCALAPPDATA").map(|l| l.join("omp/omp.exe")),
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
     }
 
     fn npm_package(&self) -> Option<&'static str> {

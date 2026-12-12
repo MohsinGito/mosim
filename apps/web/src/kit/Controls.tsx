@@ -179,13 +179,15 @@ export function Select<T extends string>({
       <S.Trigger
         aria-label={label}
         className={cn(
-          "inline-flex items-center justify-between gap-2 rounded-[var(--radius-control)] border border-line bg-surface-2 text-fg shadow-raised hover:border-line-2 focus:outline-none data-[state=open]:border-line-2",
+          "inline-flex min-w-0 items-center justify-between gap-2 rounded-[var(--radius-control)] border border-line bg-surface-2 text-fg shadow-raised hover:border-line-2 focus:outline-none data-[state=open]:border-line-2",
           size === "sm" ? "h-6 pr-2.5 pl-2 text-xs" : "h-[var(--control-h)] pr-3 pl-2.5 text-base",
           className,
         )}
       >
-        <S.Value>{display}</S.Value>
-        <S.Icon>
+        <span className="min-w-0 flex-1 truncate text-left">
+          <S.Value>{display}</S.Value>
+        </span>
+        <S.Icon className="shrink-0">
           <ChevronDown className="size-3.5 text-faint" />
         </S.Icon>
       </S.Trigger>

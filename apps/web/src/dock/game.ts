@@ -11,7 +11,7 @@ export interface GameAsk {
   job: string;
   targets: string[];
   attachments: string[];
-  /** Added to the request after what the user typed. */
+  /** Where the user is and what is open there, for the agent (`Where: …. Open: …`). */
   note: string;
   /** The Direction card a taste line from here belongs on. */
   card?: string;
@@ -111,7 +111,7 @@ export function gameAsk(
       job: "balance",
       targets: [],
       attachments: [],
-      note: `Where: Economy › ${view}. Change the economy data in \`.mosim/content/economy/\`, then say in one line what changes for the player.`,
+      note: `Where: Economy › ${view} (\`.mosim/content/economy/\`).`,
     };
   }
   if (tab === "progression") {
@@ -128,7 +128,7 @@ export function gameAsk(
       job: "balance",
       targets: curve ? [`curve:${curve}`] : [],
       attachments: [],
-      note: `Where: Progression${curve ? ` › curve \`${curve}\` (\`.mosim/content/economy/curves/${curve}.csv\`)` : open === "unlocks" ? " › Unlocks (`.mosim/content/economy/unlocks.json`)" : ""}. Change curves and unlocks, then say in one line what changes for the player.`,
+      note: `Where: Progression${curve ? ` › curve \`${curve}\` (\`.mosim/content/economy/curves/${curve}.csv\`)` : open === "unlocks" ? " › Unlocks (`.mosim/content/economy/unlocks.json`)" : ""}.`,
     };
   }
   return roadmap();

@@ -13,20 +13,19 @@ import { Badge, Button, Card, Dialog, HarnessLogo, Input, Segmented, Select } fr
 import { Trash2 } from "@/kit/icons";
 import { TextCommit, useSettings } from "./common";
 
-const ROLES: { role: Role; title: string }[] = [
-  { role: "coding", title: "Coding" },
-  { role: "art", title: "Art" },
-];
-
 const MEDIA: { job: keyof Media; title: string; kinds: string[]; role: Role }[] = [
-  { job: "image", title: "Image edits", kinds: ["image"], role: "art" },
+  { job: "image", title: "Image", kinds: ["image"], role: "art" },
   { job: "video", title: "Video", kinds: ["video"], role: "coding" },
   { job: "sound", title: "Sound", kinds: ["sfx", "music", "voice"], role: "coding" },
 ];
 
 const WAYS: { value: MediaWay; label: string; hint: string }[] = [
   { value: "agent", label: "Agent", hint: "An agent makes it with its own tools" },
-  { value: "direct", label: "Direct", hint: "Mosim calls the service with your key" },
+  {
+    value: "direct",
+    label: "Direct",
+    hint: "Mosim calls the service with your key (for images, the coding agent asks it)",
+  },
 ];
 
 /** One job: its name, Agent or Direct, who does it, the model, and one status or button. */
@@ -96,15 +95,16 @@ export function Agent() {
           ) : null
         }
         model={
-          picked && !picked.available ? (
-            <PathInput
+          picked ? (
+            <Location
+              key={picked.id}
               info={picked}
               saved={settings.harnessPaths[picked.id]}
               onSave={(path) => {
                 const harnessPaths = { ...settings.harnessPaths };
                 if (path) harnessPaths[picked.id] = path;
                 else delete harnessPaths[picked.id];
-                void save({ harnessPaths });
+                void save({ harnessPaths }).then(() => harnesses.refetch());
               }}
             />
           ) : null
@@ -122,13 +122,11 @@ export function Agent() {
   return (
     <>
       <Card className="grid divide-y divide-line">
-        {ROLES.map(({ role, title }) =>
-          agentRow(
-            title,
-            list.filter((h) => h.roles.includes(role)),
-            settings.agents[role],
-            (v) => void save({ agents: { ...settings.agents, [role]: v } }),
-          ),
+        {agentRow(
+          "Coding",
+          list.filter((h) => h.roles.includes("coding")),
+          settings.agents.coding,
+          (coding) => void save({ agents: { ...settings.agents, coding } }),
         )}
         {MEDIA.map((m) => {
           const pick = settings.media[m.job];
@@ -201,6 +199,16 @@ export function Agent() {
           );
         })}
       </Card>
+      <div className="flex justify-end pt-2">
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={harnesses.isFetching}
+          onClick={() => void harnesses.refetch()}
+        >
+          {harnesses.isFetching ? "Looking…" : "Look for agents again"}
+        </Button>
+      </div>
       <KeyDialog
         provider={keyFor}
         info={keyFor ? keyOf(keyFor.key) : undefined}
@@ -330,8 +338,11 @@ function KeyDialog({
   );
 }
 
-/** Where an agent that wasn't found lives (remembered in Settings). */
-function PathInput({
+const OTHER = "__other__";
+
+/** Which copy of an agent Mosim runs: one it found on this computer, or a path the user types
+ * (remembered in Settings). The first one found is used when nothing is picked. */
+function Location({
   info: h,
   saved,
   onSave,
@@ -340,13 +351,49 @@ function PathInput({
   saved: string | undefined;
   onSave: (path: string | null) => void;
 }) {
+  const [typing, setTyping] = useState(false);
+  const first = h.installs[0];
+  const typed = saved !== undefined && !h.installs.includes(saved);
+  if (typing || typed || first === undefined) {
+    return (
+      <TextCommit
+        mono
+        value={saved ?? ""}
+        placeholder={`Path to ${h.binary}`}
+        className="w-full max-w-72"
+        onCommit={(v) => {
+          const path = v.trim();
+          onSave(path || null);
+          if (!path) setTyping(false);
+        }}
+      />
+    );
+  }
   return (
-    <TextCommit
-      mono
-      value={saved ?? ""}
-      placeholder={`Path to ${h.binary}`}
+    <Select
+      size="sm"
+      label={`Where ${h.label} is`}
+      value={saved ?? first}
+      display={<PathText path={saved ?? first} />}
+      onChange={(v) => {
+        if (v === OTHER) setTyping(true);
+        else onSave(v === first ? null : v);
+      }}
+      options={[
+        ...h.installs.map((p) => ({ value: p, label: p })),
+        { value: OTHER, label: "Other location…" },
+      ]}
       className="w-full max-w-72"
-      onCommit={(v) => onSave(v.trim() || null)}
     />
+  );
+}
+
+/** A long path cut from the start, so the end (`…/bin/codex`) stays readable; the whole path
+ * shows on hover. */
+function PathText({ path }: { path: string }) {
+  return (
+    <span title={path} className="block truncate font-mono [direction:rtl]">
+      <bdi>{path}</bdi>
+    </span>
   );
 }

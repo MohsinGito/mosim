@@ -7,8 +7,6 @@ use mosim_project::fsutil;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::sessions::harness::Role;
-
 /// How long a gate command (the game's typecheck, tests, build) may run, in seconds.
 pub const GATE_TIMEOUT_SECS: u64 = 600;
 
@@ -33,8 +31,6 @@ pub struct Settings {
     /// Who makes pictures, video and sound (Settings · Agent): an agent, or Mosim calling a
     /// service directly with the user's key.
     pub media: Media,
-    /// Accept learned lines straight away when the user's own words asked for a general change.
-    pub auto_accept_learned: bool,
     pub budgets: Budgets,
     /// Commit the work when a Review task is accepted (never pushes).
     pub commit_on_accept: bool,
@@ -63,31 +59,18 @@ pub struct Settings {
     pub authoring: AuthoringStyle,
 }
 
-/// The harness id picked for each role (Settings · Agent).
+/// The coding agent's harness id (Settings · Agent). Who draws is `media.image`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
 #[ts(export)]
 pub struct Agents {
     pub coding: String,
-    pub art: String,
 }
 
 impl Default for Agents {
     fn default() -> Self {
         Self {
             coding: "claude-code".into(),
-            art: "codex".into(),
-        }
-    }
-}
-
-impl Agents {
-    /// The harness id picked for `role`.
-    #[must_use]
-    pub fn get(&self, role: Role) -> &str {
-        match role {
-            Role::Coding => &self.coding,
-            Role::Art => &self.art,
         }
     }
 }
@@ -134,7 +117,8 @@ impl MediaPick {
 #[serde(rename_all = "camelCase", default)]
 #[ts(export)]
 pub struct Media {
-    /// AI changes in the picture editor.
+    /// Every image: art requests, the Art tab's changes and the picture editor's AI tools. An
+    /// agent draws them, or the coding agent makes them with `mosim gen image` (direct).
     pub image: MediaPick,
     pub video: MediaPick,
     /// Sound effects, music and voice.
@@ -190,7 +174,6 @@ impl Default for Settings {
         Self {
             agents: Agents::default(),
             media: Media::default(),
-            auto_accept_learned: false,
             budgets: Budgets::default(),
             commit_on_accept: false,
             auto_build: false,
@@ -240,13 +223,10 @@ mod tests {
     fn old_settings_still_load_and_agents_default() {
         let old = r#"{"majorModel":"opus","perJob":true,"models":{"ui.tweak":"haiku"},"escalate":true,"nudges":1,"gateTimeoutSecs":60}"#;
         let s: Settings = serde_json::from_str(old).unwrap();
-        assert_eq!(s.agents.get(Role::Coding), "claude-code");
-        assert_eq!(s.agents.get(Role::Art), "codex");
-        let s: Settings = serde_json::from_str(r#"{"agents":{"coding":"omp"}}"#).unwrap();
-        assert_eq!(
-            (s.agents.coding.as_str(), s.agents.art.as_str()),
-            ("omp", "codex")
-        );
+        assert_eq!(s.agents.coding, "claude-code");
+        let s: Settings =
+            serde_json::from_str(r#"{"agents":{"coding":"omp","art":"codex"}}"#).unwrap();
+        assert_eq!(s.agents.coding, "omp");
         assert_eq!(s.media, Media::default());
     }
 
@@ -261,5 +241,14 @@ mod tests {
             serde_json::from_str(r#"{"media":{"sound":{"way":"agent","agent":"codex"}}}"#).unwrap();
         assert_eq!(s.media.sound.way, MediaWay::Agent);
         assert_eq!(s.media.image, Media::default().image);
+    }
+
+    #[test]
+    fn image_way_picks_who_draws() {
+        use crate::sessions::harness::{Role, for_role};
+        let mut s = Settings::default();
+        assert_eq!(for_role(Role::Art, &s).id(), "codex");
+        s.media.image.way = MediaWay::Direct;
+        assert_eq!(for_role(Role::Art, &s).id(), "claude-code");
     }
 }

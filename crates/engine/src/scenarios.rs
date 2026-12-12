@@ -122,6 +122,10 @@ pub struct Scenario {
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checked: Option<f64>,
+    /// When its file last changed (Unix ms): What's new marks it updated.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modified: Option<f64>,
     /// Its takes' ids, newest first.
     pub takes: Vec<String>,
     /// What it used and the steps it named, the last time the editor's game ran it.
@@ -558,8 +562,8 @@ pub fn state(project: &Project, index: &Index, running: &[String]) -> Result<Sce
             picture: picture.as_ref().map(|p| rel(project, p)),
             picture_at: picture.as_deref().and_then(modified_ms),
             approved: approved.is_file().then(|| rel(project, &approved)),
-            #[allow(clippy::cast_precision_loss)]
             checked: checked.as_ref().map(|c| c.at),
+            modified: modified_ms(&project.root().join(path)),
             takes: takes
                 .iter()
                 .filter(|(_, t)| t.scenario.as_deref() == Some(id))

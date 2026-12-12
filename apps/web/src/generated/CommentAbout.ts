@@ -13,7 +13,7 @@ words: string,
  */
 surface: string, 
 /**
- * What is under the box, when known: `Buy in scene:level`.
+ * What is under the box, when known (`Buy in scene:level`): what a reference points at.
  */
 what?: string, 
 /**

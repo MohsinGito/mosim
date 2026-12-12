@@ -119,8 +119,8 @@ animation section's work, not this tab's.
 ## The art agent: drawing a request
 
 When the task is to draw a request (the `generate` job), you are the drawer. Read `request.md`; the reference
-images are attached. Use built-in image generation, one call per distinct file unless the brief asks for one
-sheet. Save exactly the files it names, as PNG, into the `results/v<n>/` folder the task names; real transparency
+images are attached. Make the images the way your task's "Making images" says (your built-in image generation,
+or `mosim gen image` when Settings sends images to a picture service). Save exactly the files it names, as PNG, into the `results/v<n>/` folder the task names; real transparency
 when it asks. The asker judges what the model drew, so hand it over as drawn rather than resized, recoloured or
 redrawn with code. If you can't make an image, say which and why.
 

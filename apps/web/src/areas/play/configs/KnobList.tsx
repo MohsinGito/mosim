@@ -7,6 +7,7 @@ import type { Knob } from "@/generated/Knob";
 import { Badge, Chip, NumberField, Row, SearchInput, Segmented, Select, Switch } from "@/kit";
 import { AlertTriangle, ArrowUpRight, ChevronDown, ChevronRight } from "@/kit/icons";
 import { cn } from "@/lib/utils";
+import { NewDot } from "@/news";
 import {
   axisLabels,
   folder,
@@ -26,6 +27,7 @@ import {
  */
 export function KnobList({
   files,
+  news = [],
   elsewhere,
   selected,
   currentOf,
@@ -40,6 +42,8 @@ export function KnobList({
   empty,
 }: {
   files: ConfigFile[];
+  /** Knobs new or updated this visit, from any file: listed on top. */
+  news?: (readonly [ConfigFile, Knob])[];
   elsewhere: ElsewhereGroup[];
   selected: string | undefined;
   currentOf: (knob: Knob) => unknown;
@@ -97,6 +101,24 @@ export function KnobList({
           />
         ) : (
           <>
+            {news.length > 0 ? (
+              <section>
+                <h3 className="flex h-8 items-center border-b border-line px-2 text-xs font-semibold text-fg">
+                  New and updated
+                </h3>
+                <div className="grid pt-1 pb-1.5">
+                  {news.map(([f, k]) =>
+                    row(
+                      f,
+                      k,
+                      <>
+                        {k.name} <span className="text-2xs text-faint">{f.name}</span>
+                      </>,
+                    ),
+                  )}
+                </div>
+              </section>
+            ) : null}
             {files.length === 0 ? empty : null}
             {files.map((f) => (
               <Section
@@ -243,6 +265,7 @@ function KnobRow({
         )}
       >
         <span className="truncate">{label ?? knob.name}</span>
+        <NewDot kind="knob" id={fullPath(knob)} />
         {unseen ? (
           <AlertTriangle
             aria-label="No scenario shows this yet"

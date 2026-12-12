@@ -411,12 +411,15 @@ export function PanelToggle({
   side,
   open,
   name,
+  dot = false,
   onToggle,
   className,
 }: {
   side: "left" | "right" | "bottom";
   open: boolean;
   name: string;
+  /** A small warn dot while the panel is hidden: something in it wants a look. */
+  dot?: boolean;
   onToggle: () => void;
   className?: string;
 }) {
@@ -443,6 +446,9 @@ export function PanelToggle({
       )}
     >
       <ChevronRight className={cn("size-3.5", turn)} aria-hidden />
+      {dot && !open ? (
+        <span className="absolute -top-1 -right-1 size-2 rounded-full bg-warn" />
+      ) : null}
     </button>
   );
 }
