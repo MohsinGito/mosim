@@ -2,7 +2,9 @@
  * `@mosim/runtime/vite`: the Vite plugin (doc 04).
  *
  * - `import content from "virtual:mosim"` gives the game everything under `.mosim/content/` as one object
- *   (bundled into the build; no runtime fetches).
+ *   (bundled into the build). Baked rigs are the exception in a build: each ships as its own file
+ *   and the game loads it with `loadRigs` (in dev they stay inline).
+ * - Asset URLs start from Vite's `base`, so a build with `base: "./"` works from any folder.
  * - In dev, a change to a content file reaches the running game as a `mosim:reload` event and is
  *   applied in place (no page reload), so Mosim's edits show up live.
  * - The live link and editor only load behind `import.meta.env.DEV`, so production builds never
@@ -43,7 +45,7 @@ interface ProjectInfo {
   root: string;
   contentDir: string;
   design: { width: number; height: number; match: number };
-  assets: { images: string; audio: string; models: string };
+  assets: { images: string; audio: string; models: string; root: string };
   engine: string;
   /** The images folder, absolute, when the project names one. */
   imagesDir: string | undefined;
@@ -67,9 +69,14 @@ function readJson(path: string): unknown {
   }
 }
 
-/** URL base for an asset folder: `public/assets` is served at `/assets/`. */
-function urlBase(folder: string | undefined, publicDir: string, root: string): string {
-  if (!folder) return "/";
+/** URL base for an asset folder: `public/assets` is served at `<served>assets/`. */
+function urlBase(
+  folder: string | undefined,
+  publicDir: string,
+  root: string,
+  served: string,
+): string {
+  if (!folder) return served;
   const abs = resolve(root, folder);
   const rel = relative(publicDir, abs);
   const path = !rel.startsWith("..") && !rel.startsWith(sep) ? rel : relative(root, abs);
@@ -77,8 +84,17 @@ function urlBase(folder: string | undefined, publicDir: string, root: string): s
     .split(sep)
     .join("/")
     .replace(/^\/+|\/+$/g, "");
-  return clean ? `/${clean}/` : "/";
+  return clean ? `${served}${clean}/` : served;
 }
+
+/** Vite's base (`/` in dev, `./` in a build with a relative base), so a build works from any folder. */
+function servedAt(config: ResolvedConfig): string {
+  const base = config.base || "/";
+  return base.endsWith("/") ? base : `${base}/`;
+}
+
+/** A baked rig's id from its content path (`characters/<id>.rig.json`). */
+const RIG_FILE = /^characters\/([^/]+)\.rig\.json$/;
 
 function projectInfo(root: string, config: ResolvedConfig): ProjectInfo {
   const p = (readJson(join(root, ".mosim", "project.json")) ?? {}) as {
@@ -88,6 +104,7 @@ function projectInfo(root: string, config: ResolvedConfig): ProjectInfo {
     assets?: { images?: string; audio?: string; models?: string };
   };
   const publicDir = config.publicDir || join(config.root, "public");
+  const served = servedAt(config);
   return {
     root,
     contentDir: join(root, p.content ?? "mosim"),
@@ -97,9 +114,10 @@ function projectInfo(root: string, config: ResolvedConfig): ProjectInfo {
       match: p.design?.match ?? 0.5,
     },
     assets: {
-      images: urlBase(p.assets?.images, publicDir, root),
-      audio: urlBase(p.assets?.audio, publicDir, root),
-      models: urlBase(p.assets?.models, publicDir, root),
+      images: urlBase(p.assets?.images, publicDir, root, served),
+      audio: urlBase(p.assets?.audio, publicDir, root, served),
+      models: urlBase(p.assets?.models, publicDir, root, served),
+      root: served,
     },
     engine: p.engine ?? "other",
     imagesDir: p.assets?.images ? resolve(root, p.assets.images) : undefined,
@@ -360,6 +378,21 @@ function gamePlugin(options: MosimPluginOptions): Plugin {
       if (id !== RESOLVED_ID) return undefined;
       const all = info ? readContent(info.contentDir) : {};
       const files = server ? all : forBuild(all);
+      // A build ships each baked rig as its own file, loaded when the game asks (`loadRigs`):
+      // rigs are most of a game's content and would otherwise make the bundle huge.
+      const rigUrls: string[] = [];
+      if (!server)
+        for (const [rel, rig] of Object.entries(files)) {
+          const rigId = RIG_FILE.exec(rel)?.[1];
+          if (!rigId) continue;
+          delete files[rel];
+          const ref = this.emitFile({
+            type: "asset",
+            name: `${rigId}.rig.json`,
+            source: JSON.stringify(rig),
+          });
+          rigUrls.push(`${JSON.stringify(rigId)}: import.meta.ROLLUP_FILE_URL_${ref}`);
+        }
       const base = info ? { design: info.design, assets: info.assets, ...playtestBase() } : {};
       // A game with a custom boot declares `mosim.boot.ts` next to its project.json folder.
       const bootFile = info
@@ -379,7 +412,7 @@ if (import.meta.hot) {
 }`
         : "";
       return `import { contentFromFiles } from "@mosim/runtime";
-const content = contentFromFiles(${JSON.stringify(files)}, ${JSON.stringify(base)});
+const content = contentFromFiles(${JSON.stringify(files)}, { ...${JSON.stringify(base)}, rigUrls: { ${rigUrls.join(", ")} } });
 ${boot}export default content;${hot}
 `;
     },

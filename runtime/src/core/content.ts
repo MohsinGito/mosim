@@ -35,6 +35,8 @@ export interface AssetBases {
   images: string;
   audio: string;
   models: string;
+  /** Where the game's `public/` folder is served (`/` in dev, `./` in a build with a relative base). Unset: `/`. */
+  root?: string;
   /**
    * Where the game's project folder is served when Mosim draws content on its own stage (no game
    * server): project paths (aliases, sheets) load from here. Unset in the game, which serves its
@@ -68,6 +70,8 @@ export interface Content {
   characters: Record<string, JsonObject>;
   /** Baked rigs by character id (`characters/<id>.rig.json`, doc 19): what rig characters play. */
   rigs: Record<string, JsonObject>;
+  /** A build ships rigs as their own files: where each loads from (`loadRigs`), by character id. */
+  rigUrls: Record<string, string>;
   audio: { events: Record<string, JsonObject>; buses: Record<string, JsonObject> };
   catalog: JsonObject;
   ops: Record<string, Json>;
@@ -162,6 +166,7 @@ export function emptyContent(): Content {
     flows: {},
     characters: {},
     rigs: {},
+    rigUrls: {},
     audio: { events: {}, buses: {} },
     catalog: {},
     ops: {},
@@ -635,18 +640,29 @@ export function sheetsUrl(content: Content): string {
     return raw ? `${files}${raw}/` : files;
   }
   const folder = content.sheets.folder.replace(/^public\//, "").replace(/^\/+|\/+$/g, "");
-  return folder ? `/${folder}/` : "/";
+  return folder ? `${publicRoot(content)}${folder}/` : publicRoot(content);
+}
+
+/** Where the game's `public/` folder is served, with a trailing `/`. */
+export function publicRoot(content: Content): string {
+  return content.assets.root ?? "/";
+}
+
+/** URL of a `public/` file by its project path (`public/assets/x.png` or `assets/x.png`). */
+export function publicUrl(content: Content, path: string): string {
+  return publicRoot(content) + path.replace(/^\/+/, "").replace(/^public\//, "");
 }
 
 /** Builds a bundle from `{ "ui/shop.layout.json": json, … }` or `{ "/src/ui/shop.screen.json": json, … }`. */
 export function contentFromFiles(
   files: Record<string, Json>,
-  base: Partial<Pick<Content, "design" | "assets" | "playtest">> = {},
+  base: Partial<Pick<Content, "design" | "assets" | "playtest" | "rigUrls">> = {},
 ): Content {
   const content = emptyContent();
   if (base.design) content.design = base.design;
   if (base.assets) content.assets = base.assets;
   if (base.playtest) content.playtest = base.playtest;
+  if (base.rigUrls) content.rigUrls = base.rigUrls;
   for (const [rel, json] of Object.entries(files)) applyFile(content, rel, json);
   return content;
 }
@@ -654,7 +670,7 @@ export function contentFromFiles(
 /** URL of an `assets.json` file (project-relative): the game serves `public/` at `/`. */
 function aliasUrl(content: Content, alias: string): string {
   const files = content.assets.files;
-  return files ? `${files}${alias.replace(/^\/+/, "")}` : `/${alias.replace(/^public\//, "")}`;
+  return files ? `${files}${alias.replace(/^\/+/, "")}` : publicUrl(content, alias);
 }
 
 /** URL for an image path from content (`ui/gem.png`), honouring `assets.json` aliases. */

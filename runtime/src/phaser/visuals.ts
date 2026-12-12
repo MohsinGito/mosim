@@ -165,7 +165,11 @@ export function createVisual(ctx: VisualCtx, spec: VisualSpec): Visual | undefin
       return box.setData("mosim:slice", sliceKey(node));
     }
     case "sprite": {
-      if (typeof node.character === "string") return characterVisual?.(ctx, spec);
+      if (typeof node.character === "string") {
+        const visual = characterVisual?.(ctx, spec);
+        visual?.setData(CHARACTER_SOURCE, characterSource(ctx, spec));
+        return visual;
+      }
       const image = spec.image ?? str(node.image);
       const tex = image ? ctx.assets.texture(scene, image, ctx.retry) : undefined;
       if (!tex) return undefined;
@@ -205,6 +209,14 @@ export function createVisual(ctx: VisualCtx, spec: VisualSpec): Visual | undefin
 export type CharacterVisual = (ctx: VisualCtx, spec: VisualSpec) => Visual | undefined;
 
 let characterVisual: CharacterVisual | undefined;
+
+const CHARACTER_SOURCE = "mosim:characterSource";
+
+/** What a character visual is drawn from: its node, its definition and its rig. */
+function characterSource(ctx: VisualCtx, spec: VisualSpec): unknown[] {
+  const id = str(spec.node.character) ?? "";
+  return [JSON.stringify([spec.node, spec.size]), ctx.content.characters[id], ctx.content.rigs[id]];
+}
 
 export function setCharacterVisual(fn: CharacterVisual): void {
   characterVisual = fn;
@@ -292,8 +304,10 @@ export function updateVisual(ctx: VisualCtx, visual: Visual, spec: VisualSpec): 
     return true;
   }
   if (spec.type === "sprite" && typeof spec.node.character === "string") {
-    // Rebuild when the character, clip or its definition changed (cheap: one sprite).
-    return false;
+    // Kept while nothing it is drawn from changed, so a data update doesn't restart its animation.
+    const was = visual.getData(CHARACTER_SOURCE) as unknown[] | undefined;
+    const now = characterSource(ctx, spec);
+    return was?.length === now.length && was.every((v, i) => v === now[i]);
   }
   if (visual instanceof Phaser.GameObjects.Image && spec.type === "sprite") {
     const image = spec.image ?? str(spec.node.image);

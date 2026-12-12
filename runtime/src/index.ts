@@ -61,6 +61,8 @@ export {
   imageUrl,
   KIT_PARTS,
   kitFontFiles,
+  publicRoot,
+  publicUrl,
   sheetFrame,
   sheetsUrl,
 } from "./core/content";
@@ -111,6 +113,7 @@ export type {
 } from "./core/link";
 export { captureConsole, forwardProbes, Link, readMode } from "./core/link";
 export { lintLayout } from "./core/lint";
+export { loadRigs, rigsToLoad } from "./core/loadRigs";
 export { canvasMeasure, fontStack, readSafeArea } from "./core/measure";
 export type { PatchOp } from "./core/patch";
 export { applyPatch, getPointer, pointerSegment } from "./core/patch";

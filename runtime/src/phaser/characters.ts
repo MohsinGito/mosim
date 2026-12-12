@@ -97,7 +97,11 @@ function rigSprite(ctx: VisualCtx, spec: VisualSpec, id: string): RigSprite | un
   const node = spec.node;
   const file = asShippedRig(content.rigs[id]);
   if (!file) {
-    console.warn(`[mosim] character "${id}" has no baked rig yet (Use in game bakes it)`);
+    console.warn(
+      content.rigUrls[id]
+        ? `[mosim] character "${id}": its rig isn't loaded yet (await loadRigs first)`
+        : `[mosim] character "${id}" has no baked rig yet (Use in game bakes it)`,
+    );
     return undefined;
   }
   const rig = new RigSprite(scene, id, file);

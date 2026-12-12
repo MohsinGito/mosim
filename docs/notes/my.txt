@@ -1,0 +1,4 @@
+Agents make less bones, if needs mor einteractivy needs more bones, 
+Agents dont sync bones if leg have three bones weght shoudl be divided so the images show weigth of leg movement, sometimes it add two bones for two legs part, but upper lege attached with upper 
+body needs a bone, and a back bone to controll that it misses, 
+
