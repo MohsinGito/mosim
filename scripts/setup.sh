@@ -90,7 +90,7 @@ else
 fi
 
 # --- Rust ----------------------------------------------------------------------------------
-step "Rust (stable, from rust-toolchain.toml)"
+step "Rust (version from rust-toolchain.toml)"
 [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 if ! command -v rustup >/dev/null; then
   if confirm "rustup isn't installed. Install it from https://rustup.rs?"; then

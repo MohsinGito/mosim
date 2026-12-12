@@ -855,7 +855,13 @@ function MomentFrames({ moment }: { moment: string }) {
     setError(null);
     rpc("show.render", {
       project,
-      show: { what: `moment:${moment}`, sheet: false, silhouette: false, xray: false },
+      show: {
+        what: `moment:${moment}`,
+        sheet: false,
+        silhouette: false,
+        xray: false,
+        graph: false,
+      },
     })
       .then((s) => {
         setShown(s);

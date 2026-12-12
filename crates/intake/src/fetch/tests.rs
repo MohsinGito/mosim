@@ -28,7 +28,6 @@ fn recorded() -> Recorded {
 // ---------------------------------------------------------------------------------------------
 // The order, with fake tools
 
-#[cfg(unix)]
 fn script(path: &Path, body: &str) -> PathBuf {
     use std::os::unix::fs::PermissionsExt as _;
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -49,7 +48,6 @@ impl Accounts for OneAccount {
     }
 }
 
-#[cfg(unix)]
 #[test]
 #[allow(clippy::too_many_lines)]
 fn the_order_falls_back_until_a_way_works() {
@@ -165,7 +163,6 @@ echo "$GOOPDL_CONFIG_DIR" > "$out/../config-dir.txt""#,
     assert_eq!(again.made, Vec::<String>::new());
 }
 
-#[cfg(unix)]
 #[test]
 fn a_broken_way_is_skipped_and_accounts_stay_secret() {
     let tmp = tempfile::tempdir().unwrap();

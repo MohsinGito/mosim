@@ -49,6 +49,7 @@ export function Show({ view }: { view: CardView }) {
         sheet: false,
         silhouette: false,
         xray: false,
+        graph: false,
       },
     })
       .then((s) => {

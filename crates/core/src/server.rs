@@ -441,7 +441,7 @@ async fn serve_project_file(
             }
             response
         }
-        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
+        Err(never) => match never {},
     }
 }
 
@@ -1014,7 +1014,7 @@ async fn remote_artifact(
     };
     match ServeFile::new(file).oneshot(request).await {
         Ok(response) => response.into_response(),
-        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
+        Err(never) => match never {},
     }
 }
 

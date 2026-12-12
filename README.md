@@ -75,7 +75,7 @@ Every command takes `--json`. In a game folder, `-C` is not needed: commands fin
 ## Prerequisites
 
 - **Node.js 22** (`nvm use` reads `.nvmrc`) and npm 10+
-- **Rust stable** via [rustup](https://rustup.rs). `rust-toolchain.toml` pins the channel and components.
+- **Rust** via [rustup](https://rustup.rs). `rust-toolchain.toml` pins the version and components, so your machine and CI use the same compiler.
 - **cargo-nextest** for Rust tests: `cargo install cargo-nextest --locked`
   (or a [prebuilt binary](https://nexte.st/docs/installation/pre-built-binaries/))
 - Platform build tools for Rust: Xcode Command Line Tools (macOS), the MSVC build tools (Windows),
@@ -162,5 +162,5 @@ folder with `npx serve apps/desktop/release/feed -l 8080`, and launch the older 
 macOS updates only work for signed and notarized builds. electron-builder reads `CSC_LINK`,
 `CSC_KEY_PASSWORD` and the `APPLE_*` notarization variables from the environment.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, the build and packaging on macOS,
-Windows and Linux, and uploads the installers as artifacts.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and the web and Electron builds on
+macOS, Windows and Linux.

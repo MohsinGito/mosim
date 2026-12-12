@@ -214,19 +214,19 @@ fn git_commit(root: &Path) -> Option<String> {
 
 fn shell(cmd: &str) -> Command {
     #[cfg(windows)]
-    let mut c = {
+    let c = {
         let mut c = Command::new("cmd");
         c.args(["/C", cmd]);
         c
     };
     #[cfg(not(windows))]
-    let mut c = {
+    let c = {
         let mut c = Command::new("sh");
         c.args(["-c", cmd]);
+        #[cfg(unix)]
+        std::os::unix::process::CommandExt::process_group(&mut c, 0);
         c
     };
-    #[cfg(unix)]
-    std::os::unix::process::CommandExt::process_group(&mut c, 0);
     c
 }
 

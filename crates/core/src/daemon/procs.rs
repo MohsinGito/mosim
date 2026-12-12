@@ -777,11 +777,10 @@ impl Daemon {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 
-    #[cfg(unix)]
     #[tokio::test]
     async fn a_new_daemon_stops_servers_the_last_one_left() {
         let dir = tempfile::tempdir().unwrap();

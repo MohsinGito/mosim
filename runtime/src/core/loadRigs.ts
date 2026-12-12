@@ -20,9 +20,11 @@ export function loadRigs(
   ids?: readonly string[],
   onLoaded?: (id: string) => void,
 ): Promise<void> {
-  let inFlight = pending.get(content);
-  if (!inFlight) pending.set(content, (inFlight = new Map()));
-  const map = inFlight;
+  let map = pending.get(content);
+  if (!map) {
+    map = new Map();
+    pending.set(content, map);
+  }
   const one = (id: string): Promise<void> => {
     let p = map.get(id);
     if (!p) {
