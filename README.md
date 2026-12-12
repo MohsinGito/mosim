@@ -75,7 +75,7 @@ Every command takes `--json`. In a game folder, `-C` is not needed: commands fin
 ## Prerequisites
 
 - **Node.js 22** (`nvm use` reads `.nvmrc`) and npm 10+
-- **Rust stable** via [rustup](https://rustup.rs). `rust-toolchain.toml` pins the channel and components.
+- **Rust** via [rustup](https://rustup.rs). `rust-toolchain.toml` pins the version and components, so your machine and CI use the same compiler.
 - **cargo-nextest** for Rust tests: `cargo install cargo-nextest --locked`
   (or a [prebuilt binary](https://nexte.st/docs/installation/pre-built-binaries/))
 - Platform build tools for Rust: Xcode Command Line Tools (macOS), the MSVC build tools (Windows),

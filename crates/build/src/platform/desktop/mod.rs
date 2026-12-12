@@ -973,6 +973,7 @@ impl Platform for Desktop {
     }
 
     fn stats(&self, _device: &Device, target: &Target) -> DeviceStats {
+        #[cfg_attr(not(unix), allow(unused_mut))]
         let mut stats = DeviceStats::default();
         #[cfg(unix)]
         if let Some(pid) = app_pid(target) {
