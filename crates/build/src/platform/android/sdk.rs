@@ -1085,11 +1085,10 @@ pub fn accept(ids: &[String]) -> Result<Vec<Licence>> {
         .collect())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 
-    #[cfg(unix)]
     #[test]
     fn answers_each_licence_as_clicked() {
         use std::os::unix::fs::PermissionsExt as _;

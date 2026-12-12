@@ -1062,5 +1062,5 @@ fn classify(text: &str) -> FetchError {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests;
